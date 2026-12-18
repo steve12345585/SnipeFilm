@@ -1,8 +1,8 @@
-use filmcraft_engine::project::ItemId;
+use snipefilm_engine::project::ItemId;
 
-use super::{FilmcraftApp, json};
+use super::{SnipeFilmApp, json};
 
-impl FilmcraftApp {
+impl SnipeFilmApp {
     /// Import the files the window took: those the dock's windows and the window's drop veil
     /// reported last frame (`window_files`), which no panel's own target took. Files with a path
     /// import into the bin; a by-reference page drop (a handle, no path and no bytes) goes to the
@@ -66,7 +66,7 @@ impl FilmcraftApp {
     }
 }
 
-/// Whether a dropped file is a FilmCraft project (opened, not imported).
+/// Whether a dropped file is a SnipeFilm project (opened, not imported).
 fn is_project_file(path: &str) -> bool {
-    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("fcproj"))
+    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("snipefilm") || e.eq_ignore_ascii_case("fcproj"))
 }

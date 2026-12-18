@@ -1338,7 +1338,7 @@ dependencies = [
 [[package]]
 name = "cpal"
 version = "0.18.2"
-source = "git+https://github.com/storytold/cpal?rev=46a1628163deed5c3304e042897cf061df6e6ab1#46a1628163deed5c3304e042897cf061df6e6ab1"
+source = "git+https://github.com/steve12345585/snipe-cpal?rev=46a1628163deed5c3304e042897cf061df6e6ab1#46a1628163deed5c3304e042897cf061df6e6ab1"
 dependencies = [
  "alsa",
  "block2 0.6.2",
@@ -1404,7 +1404,7 @@ dependencies = [
 [[package]]
 name = "craft"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-audio",
  "craft-automation",
@@ -1413,6 +1413,7 @@ dependencies = [
  "craft-color-ui",
  "craft-control",
  "craft-control-protocol",
+ "craft-develop-model",
  "craft-dialogs",
  "craft-draw",
  "craft-font-catalog",
@@ -1448,7 +1449,7 @@ dependencies = [
 [[package]]
 name = "craft-aaf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-audio",
  "craft-cfb",
@@ -1459,7 +1460,7 @@ dependencies = [
 [[package]]
 name = "craft-ai-agents"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-ai-integrations?rev=d94a3593adcff504eaaad9e5aee4c84fd2f07a72#d94a3593adcff504eaaad9e5aee4c84fd2f07a72"
+source = "git+https://github.com/steve12345585/snipe-ai-integrations?rev=7f9ef3616bb14cfdb126a4f35c762c58bd708bd4#7f9ef3616bb14cfdb126a4f35c762c58bd708bd4"
 dependencies = [
  "dirs",
  "serde",
@@ -1469,7 +1470,7 @@ dependencies = [
 [[package]]
 name = "craft-appkit"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "block2 0.6.2",
  "objc2 0.6.5",
@@ -1481,7 +1482,7 @@ dependencies = [
 [[package]]
 name = "craft-asr"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -1499,7 +1500,7 @@ dependencies = [
 [[package]]
 name = "craft-atomic"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "rustix 1.1.6",
  "winapi-util",
@@ -1508,7 +1509,7 @@ dependencies = [
 [[package]]
 name = "craft-audio"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-media",
@@ -1525,7 +1526,7 @@ dependencies = [
 [[package]]
 name = "craft-automation"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -1550,7 +1551,7 @@ dependencies = [
 [[package]]
 name = "craft-behavior"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "accesskit",
  "bitflags 2.13.2",
@@ -1569,7 +1570,7 @@ dependencies = [
 [[package]]
 name = "craft-browse"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-docpath",
@@ -1588,7 +1589,7 @@ dependencies = [
 [[package]]
 name = "craft-captions"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-timeline",
  "craft-xml",
@@ -1598,12 +1599,12 @@ dependencies = [
 [[package]]
 name = "craft-cfb"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[package]]
 name = "craft-cloud-ui"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "egui",
 ]
@@ -1611,7 +1612,7 @@ dependencies = [
 [[package]]
 name = "craft-cms"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "md-5 0.10.6",
  "rayon",
@@ -1620,12 +1621,12 @@ dependencies = [
 [[package]]
 name = "craft-codepage"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[package]]
 name = "craft-color"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde",
 ]
@@ -1633,7 +1634,7 @@ dependencies = [
 [[package]]
 name = "craft-color-ui"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-cms",
@@ -1653,7 +1654,7 @@ dependencies = [
 [[package]]
 name = "craft-control"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-ai-agents",
  "craft-atomic",
@@ -1669,7 +1670,7 @@ dependencies = [
 [[package]]
 name = "craft-control-protocol"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1677,9 +1678,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-crop-geom"
+version = "0.1.0"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "craft-develop-model"
+version = "0.1.0"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
+dependencies = [
+ "craft-crop-geom",
+ "craft-metadata",
+ "miniz_oxide 0.9.1",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "craft-dialogs"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "block2 0.6.2",
  "craft-appkit",
@@ -1705,7 +1726,7 @@ dependencies = [
 [[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde",
 ]
@@ -1713,7 +1734,7 @@ dependencies = [
 [[package]]
 name = "craft-dpx"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1721,7 +1742,7 @@ dependencies = [
 [[package]]
 name = "craft-draw"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-color-ui",
@@ -1740,7 +1761,7 @@ dependencies = [
 [[package]]
 name = "craft-exr"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "exr",
  "flate2",
@@ -1753,7 +1774,7 @@ dependencies = [
 [[package]]
 name = "craft-fcproj-format"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde",
  "serde_json",
@@ -1763,7 +1784,7 @@ dependencies = [
 [[package]]
 name = "craft-flags"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-atomic",
  "dirs",
@@ -1773,7 +1794,7 @@ dependencies = [
 [[package]]
 name = "craft-font-catalog"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-font-os-windows",
  "fontique",
@@ -1789,7 +1810,7 @@ dependencies = [
 [[package]]
 name = "craft-font-manager"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -1808,7 +1829,7 @@ dependencies = [
 [[package]]
 name = "craft-font-os-windows"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "windows",
  "windows-registry",
@@ -1818,7 +1839,7 @@ dependencies = [
 [[package]]
 name = "craft-font-store"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "cap-primitives",
  "craft-atomic",
@@ -1841,12 +1862,12 @@ dependencies = [
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[package]]
 name = "craft-frame"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-color",
  "craft-time",
@@ -1857,7 +1878,7 @@ dependencies = [
 [[package]]
 name = "craft-geom"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "kurbo",
  "serde",
@@ -1866,7 +1887,7 @@ dependencies = [
 [[package]]
 name = "craft-gpu"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-atomic",
  "eframe",
@@ -1882,7 +1903,7 @@ dependencies = [
 [[package]]
 name = "craft-hdr"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1890,7 +1911,7 @@ dependencies = [
 [[package]]
 name = "craft-host"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "bitflags 2.13.2",
  "craft-i18n",
@@ -1904,7 +1925,7 @@ dependencies = [
 [[package]]
 name = "craft-i18n"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -1934,14 +1955,16 @@ dependencies = [
 [[package]]
 name = "craft-imaging"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-color",
  "craft-color-ui",
+ "craft-develop-model",
  "craft-host",
  "craft-i18n",
  "craft-keymap",
+ "craft-naming",
  "craft-theme",
  "craft-ui",
  "egui",
@@ -1953,7 +1976,7 @@ dependencies = [
 [[package]]
 name = "craft-jpeg"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1961,7 +1984,7 @@ dependencies = [
 [[package]]
 name = "craft-jsonrpc"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde_json",
  "tokio",
@@ -1970,7 +1993,7 @@ dependencies = [
 [[package]]
 name = "craft-keymap"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-host",
  "craft-i18n",
@@ -1985,7 +2008,7 @@ dependencies = [
 [[package]]
 name = "craft-media"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "chrono",
  "thiserror 2.0.21",
@@ -1994,7 +2017,7 @@ dependencies = [
 [[package]]
 name = "craft-media-source"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-audio",
  "craft-color",
@@ -2009,7 +2032,7 @@ dependencies = [
 [[package]]
 name = "craft-menu"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2025,9 +2048,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-metadata"
+version = "0.1.0"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
+dependencies = [
+ "brotli-decompressor",
+ "chrono",
+ "craft-tiff",
+ "quick-xml 0.41.0",
+ "serde",
+]
+
+[[package]]
+name = "craft-naming"
+version = "0.1.0"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "craft-nightly"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "uds_windows",
  "winsafe",
@@ -2036,7 +2079,7 @@ dependencies = [
 [[package]]
 name = "craft-pages"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2052,7 +2095,7 @@ dependencies = [
 [[package]]
 name = "craft-pathops"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-geom",
  "kurbo",
@@ -2063,7 +2106,7 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "aes 0.9.4",
  "chrono",
@@ -2083,7 +2126,7 @@ dependencies = [
 [[package]]
 name = "craft-platform"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "arboard",
  "async-channel",
@@ -2126,7 +2169,7 @@ dependencies = [
 [[package]]
 name = "craft-plist"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2134,7 +2177,7 @@ dependencies = [
 [[package]]
 name = "craft-png"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "png 0.18.1",
  "thiserror 2.0.21",
@@ -2143,7 +2186,7 @@ dependencies = [
 [[package]]
 name = "craft-print"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2171,7 +2214,7 @@ dependencies = [
 [[package]]
 name = "craft-prproj"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "base64 0.23.1",
  "craft-timeline",
@@ -2185,7 +2228,7 @@ dependencies = [
 [[package]]
 name = "craft-psd"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -2196,7 +2239,7 @@ dependencies = [
 [[package]]
 name = "craft-quit"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "dispatch2",
  "egui",
@@ -2209,7 +2252,7 @@ dependencies = [
 [[package]]
 name = "craft-raw"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-tiff",
  "miniz_oxide 0.9.1",
@@ -2223,7 +2266,7 @@ dependencies = [
 [[package]]
 name = "craft-review"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "base64 0.23.1",
  "craft-behavior",
@@ -2242,7 +2285,7 @@ dependencies = [
 [[package]]
 name = "craft-settings"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-atomic",
  "craft-host",
@@ -2259,23 +2302,23 @@ dependencies = [
 [[package]]
 name = "craft-sniff"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[package]]
 name = "craft-stream-codecs"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "fax",
  "hayro-ccitt",
- "hayro-jbig2",
+ "hayro-jbig2 0.3.0 (git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48)",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "craft-svg"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-geom",
  "craft-pathops",
@@ -2292,7 +2335,7 @@ dependencies = [
 [[package]]
 name = "craft-table"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2304,7 +2347,7 @@ dependencies = [
 [[package]]
 name = "craft-text"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2324,7 +2367,7 @@ dependencies = [
 [[package]]
 name = "craft-tga"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2332,7 +2375,7 @@ dependencies = [
 [[package]]
 name = "craft-theme"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "bitflags 2.13.2",
  "craft-tracked",
@@ -2347,7 +2390,7 @@ dependencies = [
 [[package]]
 name = "craft-theme-store"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-atomic",
  "craft-behavior",
@@ -2362,7 +2405,7 @@ dependencies = [
 [[package]]
 name = "craft-tiff"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -2372,7 +2415,7 @@ dependencies = [
 [[package]]
 name = "craft-time"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -2381,7 +2424,7 @@ dependencies = [
 [[package]]
 name = "craft-timeline"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-keymap",
@@ -2398,12 +2441,12 @@ dependencies = [
 [[package]]
 name = "craft-tracked"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-cloud-ui",
  "craft-ui-canvas",
@@ -2417,7 +2460,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-canvas"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-font-catalog",
@@ -2434,7 +2477,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-contract"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "accesskit",
  "craft-behavior",
@@ -2472,7 +2515,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-macros"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2483,7 +2526,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-panels"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2501,7 +2544,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-patterns"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2523,7 +2566,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-shell"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2546,7 +2589,7 @@ dependencies = [
 [[package]]
 name = "craft-ui-widgets"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-behavior",
  "craft-host",
@@ -2566,7 +2609,7 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2598,7 +2641,7 @@ dependencies = [
 [[package]]
 name = "craft-video"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-media",
  "rav1e",
@@ -2609,7 +2652,7 @@ dependencies = [
 [[package]]
 name = "craft-web-api"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -2620,7 +2663,7 @@ dependencies = [
 [[package]]
 name = "craft-web-host"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-host",
  "craft-platform",
@@ -2632,7 +2675,7 @@ dependencies = [
 [[package]]
 name = "craft-win32"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "windows-sys 0.61.2",
  "winsafe",
@@ -2641,7 +2684,7 @@ dependencies = [
 [[package]]
 name = "craft-window"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "craft-appkit",
  "craft-atomic",
@@ -2665,7 +2708,7 @@ dependencies = [
 [[package]]
 name = "craft-winprint-gdi"
 version = "0.1.0"
-source = "git+https://github.com/storytold/winprint.rs?rev=64e7afd4d1483512385012c340ecaaaf0f3beb7f#64e7afd4d1483512385012c340ecaaaf0f3beb7f"
+source = "git+https://github.com/steve12345585/snipe-winprint?rev=64e7afd4d1483512385012c340ecaaaf0f3beb7f#64e7afd4d1483512385012c340ecaaaf0f3beb7f"
 dependencies = [
  "windows-sys 0.61.2",
 ]
@@ -2673,7 +2716,7 @@ dependencies = [
 [[package]]
 name = "craft-xml"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "quick-xml 0.41.0",
  "serde",
@@ -2683,7 +2726,7 @@ dependencies = [
 [[package]]
 name = "craft-y4m"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -3184,7 +3227,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "bytemuck",
  "emath",
@@ -3242,7 +3285,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3277,7 +3320,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "accesskit",
  "ahash",
@@ -3296,7 +3339,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3315,7 +3358,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -3340,7 +3383,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "bytemuck",
  "egui",
@@ -3353,7 +3396,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "eframe",
  "egui",
@@ -3397,7 +3440,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "bytemuck",
 ]
@@ -3481,7 +3524,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -3507,7 +3550,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 dependencies = [
  "brotli",
  "brotli-decompressor",
@@ -3691,587 +3734,6 @@ checksum = "5c287a33c7f0a620c38e641e7f60827713987b3c0f26e8ddc9462cc69cf75759"
 dependencies = [
  "cfg-if",
  "libc",
-]
-
-[[package]]
-name = "filmcraft"
-version = "0.21.1"
-dependencies = [
- "chrono",
- "cpal",
- "craft",
- "eframe",
- "egui",
- "filmcraft-engine",
- "filmcraft-export",
- "filmcraft-format",
- "filmcraft-gpu",
- "filmcraft-platform",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-time",
- "filmcraft-ui-egui",
- "log",
- "objc2-foundation 0.3.2",
- "rfd",
- "serde_json",
- "thiserror 2.0.21",
- "winresource",
- "winsafe",
-]
-
-[[package]]
-name = "filmcraft-audio-dsp"
-version = "0.21.1"
-dependencies = [
- "filmcraft-testkit",
-]
-
-[[package]]
-name = "filmcraft-automation"
-version = "0.21.1"
-dependencies = [
- "base64 0.23.1",
- "craft",
- "filmcraft-engine",
- "filmcraft-time",
- "image",
- "rmcp",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
-name = "filmcraft-bitstream"
-version = "0.21.1"
-dependencies = [
- "craft-media",
-]
-
-[[package]]
-name = "filmcraft-captions"
-version = "0.21.1"
-dependencies = [
- "craft-captions",
- "filmcraft-color",
- "filmcraft-project",
- "filmcraft-text",
- "filmcraft-time",
-]
-
-[[package]]
-name = "filmcraft-cfb"
-version = "0.21.1"
-dependencies = [
- "craft-cfb",
-]
-
-[[package]]
-name = "filmcraft-cli"
-version = "0.21.1"
-dependencies = [
- "craft-media",
- "filmcraft-automation",
- "filmcraft-codecs",
- "filmcraft-engine",
- "filmcraft-export",
- "filmcraft-gpu",
- "filmcraft-media",
- "filmcraft-platform",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-testkit",
- "filmcraft-time",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "filmcraft-codecs"
-version = "0.21.1"
-dependencies = [
- "craft-audio",
- "craft-jpeg",
- "craft-media",
- "craft-video",
- "craft-y4m",
- "filmcraft-bitstream",
- "filmcraft-color",
- "filmcraft-dng",
- "filmcraft-frame",
- "filmcraft-isobmff",
- "filmcraft-matroska",
- "filmcraft-media",
- "filmcraft-testkit",
- "filmcraft-time",
- "image",
- "log",
- "rayon",
- "serde_json",
- "symphonia 0.5.5",
- "tempfile",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "filmcraft-color"
-version = "0.21.1"
-dependencies = [
- "proptest",
- "serde",
-]
-
-[[package]]
-name = "filmcraft-dng"
-version = "0.21.1"
-dependencies = [
- "craft-raw",
- "craft-tiff",
- "filmcraft-dng",
- "image",
- "rayon",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "filmcraft-edit"
-version = "0.21.1"
-dependencies = [
- "filmcraft-geom",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-time",
- "proptest",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "filmcraft-engine"
-version = "0.21.1"
-dependencies = [
- "chrono",
- "craft",
- "craft-asr",
- "craft-docpath",
- "craft-media",
- "filmcraft-audio-dsp",
- "filmcraft-captions",
- "filmcraft-codecs",
- "filmcraft-color",
- "filmcraft-dng",
- "filmcraft-edit",
- "filmcraft-export",
- "filmcraft-format",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-interchange",
- "filmcraft-isobmff",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-scopes",
- "filmcraft-testkit",
- "filmcraft-text",
- "filmcraft-time",
- "filmcraft-tts",
- "image",
- "log",
- "rayon",
- "roxmltree",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "filmcraft-export"
-version = "0.21.1"
-dependencies = [
- "craft-audio",
- "craft-dpx",
- "craft-exr",
- "craft-jpeg",
- "craft-media",
- "craft-png",
- "craft-tga",
- "craft-tiff",
- "craft-video",
- "filmcraft-audio-dsp",
- "filmcraft-codecs",
- "filmcraft-color",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-isobmff",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-testkit",
- "filmcraft-text",
- "filmcraft-time",
- "flate2",
- "image",
- "log",
- "rayon",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "filmcraft-format"
-version = "0.21.1"
-dependencies = [
- "chrono",
- "craft-docpath",
- "craft-fcproj-format",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-time",
- "log",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
-]
-
-[[package]]
-name = "filmcraft-frame"
-version = "0.21.1"
-dependencies = [
- "filmcraft-color",
- "filmcraft-time",
- "rayon",
- "serde",
-]
-
-[[package]]
-name = "filmcraft-geom"
-version = "0.21.1"
-dependencies = [
- "proptest",
- "serde",
-]
-
-[[package]]
-name = "filmcraft-golden"
-version = "0.21.1"
-dependencies = [
- "filmcraft-color",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-gpu",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-testkit",
- "filmcraft-time",
- "pollster 1.0.1",
- "wgpu",
-]
-
-[[package]]
-name = "filmcraft-gpu"
-version = "0.21.1"
-dependencies = [
- "bytemuck",
- "filmcraft-color",
- "filmcraft-export",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-time",
- "image",
- "log",
- "pollster 1.0.1",
- "rayon",
- "tempfile",
- "wgpu",
-]
-
-[[package]]
-name = "filmcraft-interchange"
-version = "0.21.1"
-dependencies = [
- "craft-aaf",
- "craft-audio",
- "craft-prproj",
- "craft-timeline",
- "filmcraft-cfb",
- "filmcraft-color",
- "filmcraft-geom",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-time",
- "proptest",
- "roxmltree",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "filmcraft-isobmff"
-version = "0.21.1"
-dependencies = [
- "craft-media",
- "filmcraft-testkit",
- "proptest",
- "serde_json",
-]
-
-[[package]]
-name = "filmcraft-matroska"
-version = "0.21.1"
-dependencies = [
- "craft-media",
- "filmcraft-testkit",
- "serde_json",
-]
-
-[[package]]
-name = "filmcraft-media"
-version = "0.21.1"
-dependencies = [
- "craft-audio",
- "craft-dpx",
- "craft-exr",
- "craft-hdr",
- "craft-media",
- "craft-media-source",
- "craft-psd",
- "craft-sniff",
- "craft-tga",
- "craft-tiff",
- "exr",
- "filmcraft-color",
- "filmcraft-dng",
- "filmcraft-frame",
- "filmcraft-testkit",
- "filmcraft-time",
- "image",
- "png 0.18.1",
- "rayon",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "filmcraft-platform"
-version = "0.21.1"
-dependencies = [
- "craft-video",
- "filmcraft-bitstream",
- "filmcraft-codecs",
- "filmcraft-color",
- "filmcraft-export",
- "filmcraft-frame",
- "filmcraft-isobmff",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-testkit",
- "filmcraft-time",
- "libc",
- "libloading",
- "log",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-quartz-core 0.3.2",
- "objc2-video-toolbox",
- "tempfile",
- "windows",
-]
-
-[[package]]
-name = "filmcraft-project"
-version = "0.21.1"
-dependencies = [
- "filmcraft-color",
- "filmcraft-geom",
- "filmcraft-media",
- "filmcraft-time",
- "proptest",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "url",
-]
-
-[[package]]
-name = "filmcraft-render"
-version = "0.21.1"
-dependencies = [
- "filmcraft-audio-dsp",
- "filmcraft-captions",
- "filmcraft-color",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-media",
- "filmcraft-project",
- "filmcraft-text",
- "filmcraft-time",
- "image",
- "rayon",
- "rustix 1.1.6",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "filmcraft-scopes"
-version = "0.21.1"
-dependencies = [
- "filmcraft-color",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "filmcraft-testkit"
-version = "0.21.1"
-dependencies = [
- "chrono",
- "png 0.18.1",
- "tempfile",
-]
-
-[[package]]
-name = "filmcraft-text"
-version = "0.21.1"
-dependencies = [
- "craft",
- "filmcraft-color",
- "harfrust 0.12.0",
- "skrifa 0.44.0",
- "tempfile",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "filmcraft-time"
-version = "0.21.1"
-dependencies = [
- "craft-time",
- "craft-timeline",
-]
-
-[[package]]
-name = "filmcraft-tts"
-version = "0.21.1"
-dependencies = [
- "candle-core",
- "candle-nn",
- "filmcraft-audio-dsp",
- "filmcraft-tts-text",
- "rustls",
- "rustls-rustcrypto",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "ureq",
- "zip",
-]
-
-[[package]]
-name = "filmcraft-tts-text"
-version = "0.21.1"
-dependencies = [
- "chrono",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "filmcraft-ui-egui"
-version = "0.21.1"
-dependencies = [
- "cpu-time",
- "craft",
- "craft-asr",
- "craft-behavior",
- "craft-ui",
- "eframe",
- "egui",
- "egui_kittest",
- "filmcraft-audio-dsp",
- "filmcraft-captions",
- "filmcraft-codecs",
- "filmcraft-color",
- "filmcraft-dng",
- "filmcraft-edit",
- "filmcraft-engine",
- "filmcraft-export",
- "filmcraft-frame",
- "filmcraft-geom",
- "filmcraft-gpu",
- "filmcraft-interchange",
- "filmcraft-media",
- "filmcraft-platform",
- "filmcraft-project",
- "filmcraft-render",
- "filmcraft-scopes",
- "filmcraft-testkit",
- "filmcraft-text",
- "filmcraft-time",
- "filmcraft-tts",
- "image",
- "log",
- "pollster 1.0.1",
- "rayon",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "tempfile",
- "toml",
- "web-time",
-]
-
-[[package]]
-name = "filmcraft-web"
-version = "0.21.1"
-dependencies = [
- "craft",
- "eframe",
- "egui",
- "filmcraft-codecs",
- "filmcraft-color",
- "filmcraft-engine",
- "filmcraft-format",
- "filmcraft-frame",
- "filmcraft-isobmff",
- "filmcraft-media",
- "filmcraft-time",
- "filmcraft-ui-egui",
- "js-sys",
- "log",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
 ]
 
 [[package]]
@@ -5000,7 +4462,7 @@ checksum = "9f4d0e94ddd48749f06bbe4e5389fb9799a0c45bcaf00495042076ef05e3241a"
 [[package]]
 name = "hayro-jbig2"
 version = "0.3.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "hayro-ccitt",
 ]
@@ -5014,9 +4476,9 @@ checksum = "c75ab947623ef4ccaa7acf0579edf7cbb5a73838e3839a7be73335e522f433a1"
 [[package]]
 name = "hayro-syntax"
 version = "0.7.2"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
- "hayro-jbig2",
+ "hayro-jbig2 0.3.0 (git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48)",
  "hayro-jpeg2000",
  "rustc-hash 2.1.3",
  "smallvec",
@@ -5820,7 +5282,7 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 [[package]]
 name = "linesweeper"
 version = "0.5.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 dependencies = [
  "arrayvec",
  "kurbo",
@@ -8724,6 +8186,587 @@ dependencies = [
 ]
 
 [[package]]
+name = "snipefilm"
+version = "0.21.3"
+dependencies = [
+ "chrono",
+ "cpal",
+ "craft",
+ "eframe",
+ "egui",
+ "log",
+ "objc2-foundation 0.3.2",
+ "rfd",
+ "serde_json",
+ "snipefilm-engine",
+ "snipefilm-export",
+ "snipefilm-format",
+ "snipefilm-gpu",
+ "snipefilm-platform",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-time",
+ "snipefilm-ui-egui",
+ "thiserror 2.0.21",
+ "winresource",
+ "winsafe",
+]
+
+[[package]]
+name = "snipefilm-audio-dsp"
+version = "0.21.3"
+dependencies = [
+ "snipefilm-testkit",
+]
+
+[[package]]
+name = "snipefilm-automation"
+version = "0.21.3"
+dependencies = [
+ "base64 0.23.1",
+ "craft",
+ "image",
+ "rmcp",
+ "schemars",
+ "serde",
+ "serde_json",
+ "snipefilm-engine",
+ "snipefilm-time",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "snipefilm-bitstream"
+version = "0.21.3"
+dependencies = [
+ "craft-media",
+]
+
+[[package]]
+name = "snipefilm-captions"
+version = "0.21.3"
+dependencies = [
+ "craft-captions",
+ "snipefilm-color",
+ "snipefilm-project",
+ "snipefilm-text",
+ "snipefilm-time",
+]
+
+[[package]]
+name = "snipefilm-cfb"
+version = "0.21.3"
+dependencies = [
+ "craft-cfb",
+]
+
+[[package]]
+name = "snipefilm-cli"
+version = "0.21.3"
+dependencies = [
+ "craft-media",
+ "serde_json",
+ "snipefilm-automation",
+ "snipefilm-codecs",
+ "snipefilm-engine",
+ "snipefilm-export",
+ "snipefilm-gpu",
+ "snipefilm-media",
+ "snipefilm-platform",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-testkit",
+ "snipefilm-time",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "snipefilm-codecs"
+version = "0.21.3"
+dependencies = [
+ "craft-audio",
+ "craft-jpeg",
+ "craft-media",
+ "craft-video",
+ "craft-y4m",
+ "image",
+ "log",
+ "rayon",
+ "serde_json",
+ "snipefilm-bitstream",
+ "snipefilm-color",
+ "snipefilm-dng",
+ "snipefilm-frame",
+ "snipefilm-isobmff",
+ "snipefilm-matroska",
+ "snipefilm-media",
+ "snipefilm-testkit",
+ "snipefilm-time",
+ "symphonia 0.5.5",
+ "tempfile",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "snipefilm-color"
+version = "0.21.3"
+dependencies = [
+ "proptest",
+ "serde",
+]
+
+[[package]]
+name = "snipefilm-dng"
+version = "0.21.3"
+dependencies = [
+ "craft-raw",
+ "craft-tiff",
+ "image",
+ "rayon",
+ "serde",
+ "serde_json",
+ "snipefilm-dng",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipefilm-edit"
+version = "0.21.3"
+dependencies = [
+ "proptest",
+ "serde_json",
+ "snipefilm-geom",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-time",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipefilm-engine"
+version = "0.21.3"
+dependencies = [
+ "chrono",
+ "craft",
+ "craft-asr",
+ "craft-docpath",
+ "craft-media",
+ "image",
+ "log",
+ "rayon",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "snipefilm-audio-dsp",
+ "snipefilm-captions",
+ "snipefilm-codecs",
+ "snipefilm-color",
+ "snipefilm-dng",
+ "snipefilm-edit",
+ "snipefilm-export",
+ "snipefilm-format",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-interchange",
+ "snipefilm-isobmff",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-scopes",
+ "snipefilm-testkit",
+ "snipefilm-text",
+ "snipefilm-time",
+ "snipefilm-tts",
+ "tempfile",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "snipefilm-export"
+version = "0.21.3"
+dependencies = [
+ "craft-audio",
+ "craft-dpx",
+ "craft-exr",
+ "craft-jpeg",
+ "craft-media",
+ "craft-png",
+ "craft-tga",
+ "craft-tiff",
+ "craft-video",
+ "flate2",
+ "image",
+ "log",
+ "rayon",
+ "serde",
+ "serde_json",
+ "snipefilm-audio-dsp",
+ "snipefilm-codecs",
+ "snipefilm-color",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-isobmff",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-testkit",
+ "snipefilm-text",
+ "snipefilm-time",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "snipefilm-format"
+version = "0.21.3"
+dependencies = [
+ "chrono",
+ "craft-docpath",
+ "craft-fcproj-format",
+ "log",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-time",
+ "tempfile",
+]
+
+[[package]]
+name = "snipefilm-frame"
+version = "0.21.3"
+dependencies = [
+ "rayon",
+ "serde",
+ "snipefilm-color",
+ "snipefilm-time",
+]
+
+[[package]]
+name = "snipefilm-geom"
+version = "0.21.3"
+dependencies = [
+ "proptest",
+ "serde",
+]
+
+[[package]]
+name = "snipefilm-golden"
+version = "0.21.3"
+dependencies = [
+ "pollster 1.0.1",
+ "snipefilm-color",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-gpu",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-testkit",
+ "snipefilm-time",
+ "wgpu",
+]
+
+[[package]]
+name = "snipefilm-gpu"
+version = "0.21.3"
+dependencies = [
+ "bytemuck",
+ "image",
+ "log",
+ "pollster 1.0.1",
+ "rayon",
+ "snipefilm-color",
+ "snipefilm-export",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-time",
+ "tempfile",
+ "wgpu",
+]
+
+[[package]]
+name = "snipefilm-interchange"
+version = "0.21.3"
+dependencies = [
+ "craft-aaf",
+ "craft-audio",
+ "craft-prproj",
+ "craft-timeline",
+ "proptest",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "snipefilm-cfb",
+ "snipefilm-color",
+ "snipefilm-geom",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-time",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipefilm-isobmff"
+version = "0.21.3"
+dependencies = [
+ "craft-media",
+ "proptest",
+ "serde_json",
+ "snipefilm-testkit",
+]
+
+[[package]]
+name = "snipefilm-matroska"
+version = "0.21.3"
+dependencies = [
+ "craft-media",
+ "serde_json",
+ "snipefilm-testkit",
+]
+
+[[package]]
+name = "snipefilm-media"
+version = "0.21.3"
+dependencies = [
+ "craft-audio",
+ "craft-dpx",
+ "craft-exr",
+ "craft-hdr",
+ "craft-media",
+ "craft-media-source",
+ "craft-psd",
+ "craft-sniff",
+ "craft-tga",
+ "craft-tiff",
+ "exr",
+ "image",
+ "png 0.18.1",
+ "rayon",
+ "serde",
+ "serde_json",
+ "snipefilm-color",
+ "snipefilm-dng",
+ "snipefilm-frame",
+ "snipefilm-testkit",
+ "snipefilm-time",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipefilm-platform"
+version = "0.21.3"
+dependencies = [
+ "craft-video",
+ "libc",
+ "libloading",
+ "log",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-quartz-core 0.3.2",
+ "objc2-video-toolbox",
+ "snipefilm-bitstream",
+ "snipefilm-codecs",
+ "snipefilm-color",
+ "snipefilm-export",
+ "snipefilm-frame",
+ "snipefilm-isobmff",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-testkit",
+ "snipefilm-time",
+ "tempfile",
+ "windows",
+]
+
+[[package]]
+name = "snipefilm-project"
+version = "0.21.3"
+dependencies = [
+ "proptest",
+ "serde",
+ "serde_json",
+ "snipefilm-color",
+ "snipefilm-geom",
+ "snipefilm-media",
+ "snipefilm-time",
+ "thiserror 2.0.21",
+ "url",
+]
+
+[[package]]
+name = "snipefilm-render"
+version = "0.21.3"
+dependencies = [
+ "image",
+ "rayon",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "snipefilm-audio-dsp",
+ "snipefilm-captions",
+ "snipefilm-color",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-media",
+ "snipefilm-project",
+ "snipefilm-text",
+ "snipefilm-time",
+]
+
+[[package]]
+name = "snipefilm-scopes"
+version = "0.21.3"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snipefilm-color",
+]
+
+[[package]]
+name = "snipefilm-testkit"
+version = "0.21.3"
+dependencies = [
+ "chrono",
+ "png 0.18.1",
+ "tempfile",
+]
+
+[[package]]
+name = "snipefilm-text"
+version = "0.21.3"
+dependencies = [
+ "craft",
+ "harfrust 0.12.0",
+ "skrifa 0.44.0",
+ "snipefilm-color",
+ "tempfile",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "snipefilm-time"
+version = "0.21.3"
+dependencies = [
+ "craft-time",
+ "craft-timeline",
+]
+
+[[package]]
+name = "snipefilm-tts"
+version = "0.21.3"
+dependencies = [
+ "candle-core",
+ "candle-nn",
+ "rustls",
+ "rustls-rustcrypto",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "snipefilm-audio-dsp",
+ "snipefilm-tts-text",
+ "tempfile",
+ "thiserror 2.0.21",
+ "ureq",
+ "zip",
+]
+
+[[package]]
+name = "snipefilm-tts-text"
+version = "0.21.3"
+dependencies = [
+ "chrono",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipefilm-ui-egui"
+version = "0.21.3"
+dependencies = [
+ "cpu-time",
+ "craft",
+ "craft-asr",
+ "craft-behavior",
+ "craft-ui",
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "image",
+ "log",
+ "pollster 1.0.1",
+ "rayon",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "snipefilm-audio-dsp",
+ "snipefilm-captions",
+ "snipefilm-codecs",
+ "snipefilm-color",
+ "snipefilm-dng",
+ "snipefilm-edit",
+ "snipefilm-engine",
+ "snipefilm-export",
+ "snipefilm-frame",
+ "snipefilm-geom",
+ "snipefilm-gpu",
+ "snipefilm-interchange",
+ "snipefilm-media",
+ "snipefilm-platform",
+ "snipefilm-project",
+ "snipefilm-render",
+ "snipefilm-scopes",
+ "snipefilm-testkit",
+ "snipefilm-text",
+ "snipefilm-time",
+ "snipefilm-tts",
+ "tempfile",
+ "toml",
+ "web-time",
+]
+
+[[package]]
+name = "snipefilm-web"
+version = "0.21.3"
+dependencies = [
+ "craft",
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "serde_json",
+ "snipefilm-codecs",
+ "snipefilm-color",
+ "snipefilm-engine",
+ "snipefilm-format",
+ "snipefilm-frame",
+ "snipefilm-isobmff",
+ "snipefilm-media",
+ "snipefilm-time",
+ "snipefilm-ui-egui",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
 name = "socket2"
 version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10637,7 +10680,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/storytold/winit.git?rev=3fd7ae64762f82a73b78bd24f453f82c4291067d#3fd7ae64762f82a73b78bd24f453f82c4291067d"
+source = "git+https://github.com/steve12345585/snipe-winit?rev=3fd7ae64762f82a73b78bd24f453f82c4291067d#3fd7ae64762f82a73b78bd24f453f82c4291067d"
 dependencies = [
  "ahash",
  "android-activity",
@@ -10695,7 +10738,7 @@ dependencies = [
 [[package]]
 name = "winprint"
 version = "0.2.1"
-source = "git+https://github.com/storytold/winprint.rs?rev=96e4a323c54622a05e907c27cb90feb36fb380c7#96e4a323c54622a05e907c27cb90feb36fb380c7"
+source = "git+https://github.com/steve12345585/snipe-winprint?rev=96e4a323c54622a05e907c27cb90feb36fb380c7#96e4a323c54622a05e907c27cb90feb36fb380c7"
 dependencies = [
  "fmt-derive",
  "scopeguard",
@@ -10917,10 +10960,10 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.21.1"
+version = "0.21.3"
 dependencies = [
- "filmcraft-testkit",
  "serde_json",
+ "snipefilm-testkit",
 ]
 
 [[package]]
@@ -11272,54 +11315,55 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 
 [[patch.unused]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/storytold/egui.git?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
+source = "git+https://github.com/steve12345585/snipe-egui?rev=c4550042e06a4bb43b2c453464b21e247e295dff#c4550042e06a4bb43b2c453464b21e247e295dff"
 
 [[patch.unused]]
 name = "hayro"
 version = "0.7.1"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "hayro-cmap"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "hayro-interpret"
 version = "0.7.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "hayro-postscript"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "krilla"
 version = "0.8.2"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "vello_common"
 version = "0.0.8"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
 
 [[patch.unused]]
 name = "vello_cpu"
 version = "0.0.8"
-source = "git+https://github.com/storytold/craft-libs?rev=3509e578ce1c5aa2e133346212502dadf204711b#3509e578ce1c5aa2e133346212502dadf204711b"
+source = "git+https://github.com/steve12345585/snipe-libs?rev=58ec84fbcff4e92afb72cd27483ea1526528db48#58ec84fbcff4e92afb72cd27483ea1526528db48"
+

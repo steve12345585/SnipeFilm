@@ -1,65 +1,38 @@
 {
-  "title": "FilmCraft nightly deep-background icons",
-  "author": "@skylartaylor",
-  "license": "MIT OR Apache-2.0",
-  "source_commit": null,
-  "inputs": [
-    {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.filmcraft.png",
-      "sha256": "f07f1390c0467ab7e357f7bc102658caed40ec931e3614b255031c6adf555a2b",
-      "purpose": "Windows/Linux native256 master"
+  "generated_by": "scripts/snipefilm_icons.py",
+  "masters": {
+    "icon": {
+      "source": "logo-assets-export/Craft/SNIPEFilm-icon.png",
+      "sha256": "9cf5f7603c8955f5e1fe1c66c8122746286fd74094efc875241c086f3dd6fd0f"
     },
-    {
-      "path": "assets/app-icon/filmcraft-1024.png",
-      "sha256": "c3c301e00618c2ae391815cfaf330488d45bcfc79584b9680c434e4cfb99e13f",
-      "purpose": "native 1024 px master for the .icns slots (not an upscale)"
-    },
-    {
-      "path": "assets/app-icon/filmcraft-macos-512.png",
-      "sha256": "7c406fc67a309ad230b748b4e418ec973070572ec054acfd13d72b4a7e09fdb6",
-      "purpose": "runtime macOS Dock icon master"
+    "wordmark": {
+      "source": "logo-assets-export/Craft/SNIPEFILM-WORD.png",
+      "sha256": "dcfac790c6ca9cbbee76a85bebd11a66c9b503f85d36459853a1c9de1eee3d85"
     }
-  ],
-  "method": {
-    "kind": "original code-generated derivative of the project-owned icon",
-    "original_palette": {
-      "ink": "#0b0b0c",
-      "paper": "#efe9dc",
-      "background": "#8b5cf6"
-    },
-    "nightly_background": "#3c2a63",
-    "transform": "Fit each pixel as a mixture of the three palette colours (least squares, clamped to the simplex) and change only the background contribution. Foreground detail, alpha and Mac padding are preserved byte for byte. Frame sizes are area-averaged in premultiplied alpha from the unchanged-resolution masters and packed into ICO/ICNS. No crescent, letter or badge."
   },
-  "outputs": {
-    "filmcraft-nightly.png": "23c9759a41e11f2b4e55dd51e6eee625fd066ddf245fa87e8f3a094a55aa71bf",
-    "filmcraft-nightly.ico": "f130e590c84d45f98346e4f5dc86ea0eaa52b97138084c296f17c9220c385621",
-    "filmcraft-nightly-1024.png": "8a5b6f246d45256587d8a80881add5dcae3e25aff41ca72ec6530e0e99434d1c",
-    "filmcraft-nightly.icns": "62bf4c076de84a1a4564647441bb4077482afa97658f66a9e2b3883936c910a8",
-    "filmcraft-nightly-macos-512.png": "779fd833b25b40a4a9118f071551ed040dce8c55f186b787426da1bda3f1cb8e"
-  },
-  "ico_frame_sizes": [
-    16,
-    20,
-    24,
-    32,
-    40,
-    48,
-    64,
-    128,
-    256
-  ],
-  "icns_png_slots": {
-    "icp4": 16,
-    "icp5": 32,
-    "ic11": 32,
-    "icp6": 64,
-    "ic12": 64,
-    "ic07": 128,
-    "ic08": 256,
-    "ic13": 256,
-    "ic09": 512,
-    "ic14": 512,
-    "ic10": 1024
-  },
-  "validation": "PNG CRCs and dimensions, ICO directory entries and ICNS slot lengths checked; the recolour leaves every foreground pixel identical (27 995 of 65 536 pixels in the 256 px master untouched) and maps the pure background colour to the Nightly field. Explorer/Finder/iconutil qualification remains unrun."
+  "slots": {
+    "LICENSE.txt": "16c29ff745af4aa44b8334e995101921c257a3318996537d06b20bec09305879",
+    "README.md": "0e93ea27ed63bca8f5a756e2d53732e0f77dd5fda3a39b5b4b6d6ba08299965c",
+    "snipefilm-1024.png": "c439e00599d0c1e0ecbce8e9616a3063926e7b0f0933c5675d6d010ff6524378",
+    "snipefilm-macos-512.png": "7c406fc67a309ad230b748b4e418ec973070572ec054acfd13d72b4a7e09fdb6",
+    "snipefilm-nightly-1024.png": "c439e00599d0c1e0ecbce8e9616a3063926e7b0f0933c5675d6d010ff6524378",
+    "snipefilm-nightly-macos-512.png": "779fd833b25b40a4a9118f071551ed040dce8c55f186b787426da1bda3f1cb8e",
+    "snipefilm-nightly.icns": "4ee028423bcd0607932f5febed49c21e9f82bcd9d70dfae9d067cb1b4e7b742d",
+    "snipefilm-nightly.ico": "c24b62fbe48b968347512a18eb243ec3c3d61435cd5f1a8e416f100d190d65b2",
+    "snipefilm-nightly.png": "8f00b203c681250b9212b5b5317eecae96f174c39053557d4db95bf0d06b2ec8",
+    "snipefilm-nightly.svg": "0b94eb02be76bfa06c6918c50208c0cedb3af6e25560e5509edc4c365d9928bf",
+    "snipefilm-small.svg": "0b94eb02be76bfa06c6918c50208c0cedb3af6e25560e5509edc4c365d9928bf",
+    "snipefilm.icns": "4ee028423bcd0607932f5febed49c21e9f82bcd9d70dfae9d067cb1b4e7b742d",
+    "snipefilm.ico": "c24b62fbe48b968347512a18eb243ec3c3d61435cd5f1a8e416f100d190d65b2",
+    "snipefilm.svg": "0b94eb02be76bfa06c6918c50208c0cedb3af6e25560e5509edc4c365d9928bf",
+    "hicolor/128x128/apps/com.snipebrowser.snipefilm.png": "d7a9cb9d6126bdcc8c4e4684e1315c5c2f97e1abf5b35ec983ca2065de4985fc",
+    "hicolor/16x16/apps/com.snipebrowser.snipefilm.png": "1e9e026549cfbd10a6fdfd581e9f39821b4d9176b80282c5ac51ee5365019422",
+    "hicolor/24x24/apps/com.snipebrowser.snipefilm.png": "c16f838e4909b1429b82f13753f6260ff9b554554fb63c326ba61533f84a0553",
+    "hicolor/256x256/apps/com.snipebrowser.snipefilm.png": "8f00b203c681250b9212b5b5317eecae96f174c39053557d4db95bf0d06b2ec8",
+    "hicolor/32x32/apps/com.snipebrowser.snipefilm.png": "7e28eef258adeea37af0cbbb9307f25eba6a124b4e8ca179047c77abec848b51",
+    "hicolor/48x48/apps/com.snipebrowser.snipefilm.png": "6b53d0e2dc5192a643a218041622420956dec63e05b3137d86df83fefb8167fc",
+    "hicolor/512x512/apps/com.snipebrowser.snipefilm.png": "ad17d1f681bcc38a8fb5612f3a213ffa043e8af6445261e1052f1699ddaa2fcf",
+    "hicolor/64x64/apps/com.snipebrowser.snipefilm.png": "30e426e302d49c26c582b874e1690926d2aa57e4c8b5ad107956b2019a3df48f",
+    "hicolor/scalable/apps/com.snipebrowser.snipefilm.svg": "0b94eb02be76bfa06c6918c50208c0cedb3af6e25560e5509edc4c365d9928bf"
+  }
 }

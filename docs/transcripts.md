@@ -1,6 +1,6 @@
 # Transcripts and text-based editing
 
-FilmCraft's Text panel ▸ **Transcript** tab shows the dialogue of the open sequence as text. Select
+SnipeFilm's Text panel ▸ **Transcript** tab shows the dialogue of the open sequence as text. Select
 words to mark In/Out, then extract or lift them; remove filler words and long pauses in one step;
 turn the transcript into captions. Every action is an engine command (`transcript.*`), so the CLI,
 the control channel and MCP agents can do the same.
@@ -11,7 +11,7 @@ the control channel and MCP agents can do the same.
   schema v9). It lists **words** with media-time bounds (`Tick`s), an optional speaker index and a
   confidence, plus the speaker names and the language. Because the times are media time, the
   transcript stays valid however the clip is trimmed, moved, sped up or reused.
-- The **sequence transcript** is derived, never stored (`filmcraft_edit::transcript::sequence_words`):
+- The **sequence transcript** is derived, never stored (`snipefilm_edit::transcript::sequence_words`):
   audio tracks are read top first; a word is heard through the first enabled clip whose range
   covers the word's midpoint (duplicates of the same dialogue on lower tracks read once); disabled,
   reversed and frame-hold clips contribute nothing. A clip of a subclip reads the transcript of the
@@ -65,7 +65,7 @@ the control channel and MCP agents can do the same.
 
 ## Speech recognition
 
-Recognition goes through the `Transcriber` trait of [craft-asr](https://github.com/storytold/craft-libs/tree/main/crates/asr)
+Recognition goes through the `Transcriber` trait of [craft-asr](https://github.com/steve12345585/snipe-libs/tree/main/crates/asr)
 (`craft_asr::transcribe`, shared with the other Craft apps; the engine converts each result to the
 project's `Transcript`, which has the same fields). The built-in recogniser is
 OpenAI's Whisper, run in pure Rust on [candle](https://github.com/huggingface/candle) on the CPU,
@@ -79,7 +79,7 @@ clustering per-chunk MFCC statistics (`craft_asr::transcribe::diarize`); no mode
 
 Both are **optional features**, off by default and never built for the web:
 
-- `whisper` (on `filmcraft-engine`, and the `filmcraft` / `filmcraft-cli` apps, where it also
+- `whisper` (on `snipefilm-engine`, and the `snipefilm` / `snipefilm-cli` apps, where it also
   enables downloads; craft-asr's `candle`): candle inference.
 - `speech-download` (on the engine; craft-asr's `download`): HTTPS model downloads through
   craft-asr's consent-gated downloader. Running `transcript.downloadModel` is the user's consent:
@@ -104,7 +104,7 @@ install any recogniser in `Session::transcriber`, which enables transcription in
 ### Models
 
 Weights are **never** bundled or committed. They are downloaded on request into
-`<data dir>/models/<id>/` (see `filmcraft_engine::autosave::default_data_dir`), each file pinned to a
+`<data dir>/models/<id>/` (see `snipefilm_engine::autosave::default_data_dir`), each file pinned to a
 revision of OpenAI's Hugging Face repositories and checked against its SHA-256:
 
 | Id | Languages | Licence |

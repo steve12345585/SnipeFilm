@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-09 · **Change:** minor (Hindi catalog; previously minor: Bosnian covers the strings added since it landed; German covers the whole interface; Czech and Polish interface catalogs; Swedish and Russian cover the whole interface; Turkish catalog; Bosnian covers the whole interface) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
-Per-language status of FilmCraft's interface. Premiere 26.5.2 ships 10 interface languages (the
+Per-language status of SnipeFilm's interface. Premiere 26.5.2 ships 10 interface languages (the
 installed bundle's `.lproj` folders): German, English, Spanish, French, Italian, Japanese, Korean,
 Portuguese (Brazil), Russian, Simplified Chinese.
 
@@ -22,7 +22,7 @@ label; `ja.tsv`, `fr.tsv`, `pt-br.tsv` and `de.tsv` have the same entries but ar
 entry without a Spanish one). Engine error messages, the
 control channel, the CLI and MCP stay English.
 
-Fonts come from [craft-fonts](https://github.com/storytold/craft-fonts) (`CRAFT_FONTS_DIR`, all
+Fonts come from [craft-fonts](https://github.com/steve12345585/snipe-fonts) (`CRAFT_FONTS_DIR`, all
 official releases) or an installed system face; without one, switching to Japanese or Chinese is
 refused with a message. Simplified Chinese is picked for `zh`, `zh-CN`, `zh-SG`, `zh-Hans`, not
 Traditional locales. Ukrainian uses the bundled Cyrillic interface fonts. Vertical text in titles

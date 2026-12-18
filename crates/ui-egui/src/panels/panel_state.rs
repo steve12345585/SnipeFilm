@@ -3,9 +3,9 @@
 //! it with `ui.set {"panels": {"scopes": {...}, "timecode": {...}, ...}}` (fields merged).
 
 use craft::ui::list::EventLevel;
-use filmcraft_engine::panels::Level;
-use filmcraft_scopes::{Brightness, ColorSpace, ParadeType, Scale, ScopeKind, Targets, WaveformType};
-use filmcraft_time::TimeDisplay;
+use snipefilm_engine::panels::Level;
+use snipefilm_scopes::{Brightness, ColorSpace, ParadeType, Scale, ScopeKind, Targets, WaveformType};
+use snipefilm_time::TimeDisplay;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

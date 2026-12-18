@@ -4,7 +4,7 @@
 //! docs/project-files.md.
 use crate::{MAX_PROJECT_BYTES, atomic_write_new};
 use craft_fcproj_format::records::ProjectRecords;
-use filmcraft_media::reader::read_regular_file_bounded;
+use snipefilm_media::reader::read_regular_file_bounded;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -22,7 +22,7 @@ pub use revisions::{checkout, publish, save, save_records, save_with};
 
 /// The manifest file inside a project folder. Publishing it commits a conversion or revision.
 pub const ROOT: &str = "project.fcmod";
-const FORMAT: &str = "filmcraft.project-folder";
+const FORMAT: &str = "snipefilm.project-folder";
 const MANIFEST_LIMIT: u64 = 16 << 20;
 const RECORD_LIMIT: usize = 100_000;
 
@@ -121,7 +121,7 @@ fn encode_at(folder: &Path, records: ProjectRecords, destination: &Path) -> io::
 
 /// The standard document for `records` at `destination`, and the project the ordinary reader
 /// makes of it (with its repairs, such as a raised `next_id`).
-fn decode_at(folder: &Path, mut records: ProjectRecords, destination: &Path) -> io::Result<(Vec<u8>, filmcraft_project::Project)> {
+fn decode_at(folder: &Path, mut records: ProjectRecords, destination: &Path) -> io::Result<(Vec<u8>, snipefilm_project::Project)> {
     paths::rebase(&mut records, &folder.join(ROOT), destination)?;
     let document = records.into_document().map_err(invalid)?;
     let bytes = serde_json::to_vec(&document)?;

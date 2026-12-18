@@ -1,5 +1,5 @@
-use filmcraft_project::{EffectInstance, ParamValue};
-use filmcraft_render::transitions::wipe::HalftoneWipe;
+use snipefilm_project::{EffectInstance, ParamValue};
+use snipefilm_render::transitions::wipe::HalftoneWipe;
 
 pub(crate) struct TransitionStage {
     pipeline: wgpu::RenderPipeline,

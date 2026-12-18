@@ -3,11 +3,11 @@
 use craft::behavior::IconId;
 use craft::timeline::ui::{TransportBar, TransportBarSettings, TransportButton as B};
 use craft::ui::contract::Bind;
-use filmcraft_time::Tick;
+use snipefilm_time::Tick;
 use serde_json::json;
 
 use crate::{
-    FilmcraftApp,
+    SnipeFilmApp,
     panels::{monitor::Which, monitor_view},
 };
 
@@ -66,12 +66,12 @@ pub(crate) fn hidden_ids(saved: &[String], edited: &TransportBarSettings, which:
 }
 
 /// Whether looping is on for `which`.
-pub(crate) fn loop_on(app: &FilmcraftApp, which: Which) -> bool {
+pub(crate) fn loop_on(app: &SnipeFilmApp, which: Which) -> bool {
     if which == Which::Source { app.source_playback.clock.looping } else { app.playback.looping }
 }
 
 /// The transport row of `which`.
-pub(crate) fn row(app: &mut FilmcraftApp, ui: &mut egui::Ui, which: Which) {
+pub(crate) fn row(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which) {
     let entries = entries(which);
     let buttons: Vec<_> = entries.iter().map(|(button, _)| button.clone()).collect();
     let ids: Vec<_> = entries.iter().map(|(button, id)| (button.clone(), *id)).collect();
@@ -101,7 +101,7 @@ pub(crate) fn row(app: &mut FilmcraftApp, ui: &mut egui::Ui, which: Which) {
     }
 }
 
-fn invoke(app: &mut FilmcraftApp, ctx: &egui::Context, which: Which, command: &str) {
+fn invoke(app: &mut SnipeFilmApp, ctx: &egui::Context, which: Which, command: &str) {
     let monitor = if which == Which::Source { "source" } else { "program" };
     let result = match command {
         "src.markIn" => app.session.execute("markers.markIn", json!({"target":"source"})).map_err(|e| e.to_string()),
@@ -115,9 +115,9 @@ fn invoke(app: &mut FilmcraftApp, ctx: &egui::Context, which: Which, command: &s
     }
 }
 
-fn source_nav(app: &mut FilmcraftApp, command: &str) -> Result<serde_json::Value, impl std::fmt::Display> {
+fn source_nav(app: &mut SnipeFilmApp, command: &str) -> Result<serde_json::Value, impl std::fmt::Display> {
     let Some(item) = app.session.state.source_item else { return Ok(serde_json::Value::Null) };
-    let Some(view) = filmcraft_engine::clip_ops::source_view(&app.session, item) else { return Ok(serde_json::Value::Null) };
+    let Some(view) = snipefilm_engine::clip_ops::source_view(&app.session, item) else { return Ok(serde_json::Value::Null) };
     let rate = view.rate;
     let current = app.session.state.source_playhead;
     let time = match command {
@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn loop_command_turns_the_monitor_loop_state_on_and_off() {
         let ctx = egui::Context::default();
-        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+        let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
         for (which, other, name) in [(Which::Program, Which::Source, "program"), (Which::Source, Which::Program, "source")] {
             assert!(!loop_on(&app, which));
             crate::menus::invoke(&mut app, &ctx, "playback.loop", json!({"monitor":name})).unwrap();

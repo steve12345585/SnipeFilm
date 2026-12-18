@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
-use filmcraft_media::{FrameRequest, MediaSource, SharedSource};
+use snipefilm_media::{FrameRequest, MediaSource, SharedSource};
 use serde_json::json;
 
 use crate::Session;
 use craft_asr::transcribe::FixedTranscriber;
-use filmcraft_project::{ItemId, MediaRef, Transcript, Word};
-use filmcraft_time::Tick;
+use snipefilm_project::{ItemId, MediaRef, Transcript, Word};
+use snipefilm_time::Tick;
 
 struct CountingTranscriber {
     calls: std::sync::atomic::AtomicUsize,
@@ -177,8 +177,8 @@ fn set_delete_and_models() {
     assert!(s.execute("transcript.set", json!({"item": item.0, "transcript": {"words": 3}})).is_err());
 
     // survives save/load
-    let bytes = filmcraft_format::encode(&s.project, true);
-    let back = filmcraft_format::decode(&bytes).unwrap();
+    let bytes = snipefilm_format::encode(&s.project, true);
+    let back = snipefilm_format::decode(&bytes).unwrap();
     assert_eq!(back.project.transcripts[&item].words.len(), 2);
 
     s.execute("transcript.delete", json!({"items": [item.0]})).unwrap();
@@ -255,7 +255,7 @@ fn generate_uses_an_online_proxy_after_the_original_was_missing() {
 
     let slate = s.source(item).unwrap();
     assert!(slate.is_offline_slate());
-    assert_eq!(s.media.offline_status(item).unwrap().reason, filmcraft_render::offline::OfflineReason::Missing);
+    assert_eq!(s.media.offline_status(item).unwrap().reason, snipefilm_render::offline::OfflineReason::Missing);
 
     Arc::make_mut(&mut s.project).item_mut(item).unwrap().as_media_mut().unwrap().proxy = Some(MediaRef::File { path: "online-proxy.testproxy".into() });
     s.media.set_use_proxies(true);
@@ -320,15 +320,15 @@ impl crate::Services for MissingOriginalWithProxy {
     }
 }
 
-fn online_proxy_opener(name: &str, _: Arc<[u8]>) -> Option<filmcraft_media::Result<SharedSource>> {
+fn online_proxy_opener(name: &str, _: Arc<[u8]>) -> Option<snipefilm_media::Result<SharedSource>> {
     if !name.ends_with(".testproxy") {
         return None;
     }
-    let src = filmcraft_media::generators::GeneratorSource::new(
-        filmcraft_media::Generator::Demo(filmcraft_media::DemoScene::Aurora),
+    let src = snipefilm_media::generators::GeneratorSource::new(
+        snipefilm_media::Generator::Demo(snipefilm_media::DemoScene::Aurora),
         64,
         32,
-        filmcraft_time::FrameRate::FPS_24,
+        snipefilm_time::FrameRate::FPS_24,
         Tick::from_seconds_f64(4.0),
     );
     Some(Ok(Arc::new(src)))
@@ -361,7 +361,7 @@ fn generate_keeps_audio_when_only_video_decode_is_unreadable() {
     let src = s.source(item).unwrap();
 
     assert!(src.video_frame(FrameRequest { time: Tick::ZERO, scale: 1.0 }).is_ok());
-    assert_eq!(s.media.offline_status(item).unwrap().reason, filmcraft_render::offline::OfflineReason::Unreadable);
+    assert_eq!(s.media.offline_status(item).unwrap().reason, snipefilm_render::offline::OfflineReason::Unreadable);
     let audio = src.audio(0, 4_000, 16_000).unwrap();
     assert!(audio.channels.iter().flatten().any(|sample| *sample != 0.0), "source audio is readable, not the silent slate fallback");
 
@@ -374,15 +374,15 @@ struct UnsupportedVideoWithAudio {
     inner: SharedSource,
 }
 
-fn unsupported_video_opener(name: &str, _: Arc<[u8]>) -> Option<filmcraft_media::Result<SharedSource>> {
+fn unsupported_video_opener(name: &str, _: Arc<[u8]>) -> Option<snipefilm_media::Result<SharedSource>> {
     if !name.ends_with(".testav") {
         return None;
     }
-    let inner: SharedSource = Arc::new(filmcraft_media::generators::GeneratorSource::new(
-        filmcraft_media::Generator::Demo(filmcraft_media::DemoScene::Aurora),
+    let inner: SharedSource = Arc::new(snipefilm_media::generators::GeneratorSource::new(
+        snipefilm_media::Generator::Demo(snipefilm_media::DemoScene::Aurora),
         64,
         32,
-        filmcraft_time::FrameRate::FPS_24,
+        snipefilm_time::FrameRate::FPS_24,
         Tick::from_seconds_f64(4.0),
     ));
     Some(Ok(Arc::new(UnsupportedVideoWithAudio { inner }) as SharedSource))
@@ -401,15 +401,15 @@ impl crate::Services for TestMediaServices {
 }
 
 impl MediaSource for UnsupportedVideoWithAudio {
-    fn info(&self) -> &filmcraft_media::MediaInfo {
+    fn info(&self) -> &snipefilm_media::MediaInfo {
         self.inner.info()
     }
 
-    fn video_frame(&self, _: FrameRequest) -> filmcraft_media::Result<Arc<filmcraft_frame::VideoFrame>> {
-        Err(filmcraft_media::MediaError::Unsupported("test video codec".into()))
+    fn video_frame(&self, _: FrameRequest) -> snipefilm_media::Result<Arc<snipefilm_frame::VideoFrame>> {
+        Err(snipefilm_media::MediaError::Unsupported("test video codec".into()))
     }
 
-    fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+    fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
         self.inner.audio(start, frames, sample_rate)
     }
 }

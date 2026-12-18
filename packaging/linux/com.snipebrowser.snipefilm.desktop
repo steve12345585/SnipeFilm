@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=SnipeFilm
+GenericName=Video Editor
+Comment=Edit video, color and sound
+Exec=snipefilm %F
+TryExec=snipefilm
+Icon=com.snipebrowser.snipefilm
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.snipebrowser.snipefilm
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-snipefilm;video/mp4;video/x-m4v;video/quicktime;video/x-matroska;video/webm;video/vnd.avi;video/x-msvideo;application/mxf;video/mp2t;video/mpeg;video/3gpp;
+Keywords=video;editor;film;timeline;color;grading;nle;

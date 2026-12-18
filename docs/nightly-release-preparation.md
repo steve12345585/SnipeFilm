@@ -1,7 +1,7 @@
 # Windows, Linux and macOS release-ref nightly: source preparation
 
-This is the FilmCraft port of the ArtCraft Nightly kit (PhotoCraft #16335, #16559, #16459), landed on
-top of the Linux packaging work (`storytold/filmcraft#5225`). The producer and signer are enabled for
+This is the SnipeFilm port of the ArtCraft Nightly kit (PhotoCraft #16335, #16559, #16459), landed on
+top of the Linux packaging work (`steve12345585/SnipeFilm#5225`). The producer and signer are enabled for
 supervised manual dispatch only: there is no schedule, `.github/nightly-signing-policy.json` is
 installed with the five release managers as its only manual actors, and no run has signed or
 published anything yet.
@@ -18,14 +18,14 @@ unproven end to end. The unsigned reusable caller's maximum OIDC/attestation
 permissions are for its isolated attester; its compiler narrows to contents and Actions read
 only, with no OIDC, attestation write, release environment or platform signing secrets.
 Shared tooling is pinned to `be00e5ccd18b68e950c8a08532f2230e7c3d0cba`, the craft-common-actions
-main commit that merged [#371](https://github.com/storytold/craft-common-actions/pull/371) (the
+main commit that merged [#371](https://github.com/steve12345585/snipe-common-actions/pull/371) (the
 candidate is admitted on the built commit's own Sonar analysis, not main's latest) after
-[#370](https://github.com/storytold/craft-common-actions/pull/370) (the Windows and macOS nightly
+[#370](https://github.com/steve12345585/snipe-common-actions/pull/370) (the Windows and macOS nightly
 registry rows for the 14 apps) and
-[#369](https://github.com/storytold/craft-common-actions/pull/369) (shared helper checkouts kept out
+[#369](https://github.com/steve12345585/snipe-common-actions/pull/369) (shared helper checkouts kept out
 of the app's clean-source check, and macOS on `macos-15`), following
-[#364](https://github.com/storytold/craft-common-actions/pull/364) (the signer may run on the
-policy's signer branch) and [#363](https://github.com/storytold/craft-common-actions/pull/363) (the
+[#364](https://github.com/steve12345585/snipe-common-actions/pull/364) (the signer may run on the
+policy's signer branch) and [#363](https://github.com/steve12345585/snipe-common-actions/pull/363) (the
 multi-app pipeline, which makes the signer's `app-name` input required and admits any reviewed
 registry app), with #342 (`a4f6fd51`, policy v3 and the `platforms` input) and #339 (`605d5876`)
 earlier. Both callers name it in `uses` and `tooling-revision`, and the installed policy names it as
@@ -53,11 +53,11 @@ builds every listed platform for one all-or-nothing release (one failed or
 skipped platform stops that night's release, Windows included), and the release-ref signer admits
 platforms only from the protected policy, so there is no separate Linux or macOS caller job and
 the signer caller has no platform input. The shared Linux leg runs the app's
-`packaging/linux/nightly.sh --arch x86_64` (GUI-only `filmcraft-<version>-linux-x86_64-nightly.tar.gz`)
+`packaging/linux/nightly.sh --arch x86_64` (GUI-only `snipefilm-<version>-linux-x86_64-nightly.tar.gz`)
 and signs with the stable OpenPGP key; the macOS leg runs `packaging/macos/nightly.sh --arch aarch64`
 unsigned on main, then `packaging/macos/nightly-sign.sh` (stable `import-cert.sh`, Developer ID,
 hardened runtime, notarization and stapling) and `nightly-verify.sh` from the protected `nightly-signer`
-checkout. Those scripts are owned by FilmCraft's Linux and macOS packaging authors, not by these
+checkout. Those scripts are owned by SnipeFilm's Linux and macOS packaging authors, not by these
 callers. Neither leg has run on hosted runners: launch, profile isolation beside stable and the
 Launcher install still need Linux and macOS desktop QA.
 This is not a hosted no-key test, a native signing result or a working nightly feed.
@@ -65,7 +65,7 @@ This is not a hosted no-key test, a native signing result or a working nightly f
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: manual-dispatch producer on default main, named
-  `FilmCraft unsigned nightly`, restricted to the five release managers; no signing secrets may be
+  `SnipeFilm unsigned nightly`, restricted to the five release managers; no signing secrets may be
   passed or inherited.
 - `.github/workflows/nightly-dispatch.yml`: completion transport. It accepts
   only a successful same-repository/main first producer attempt, then sends only
@@ -74,7 +74,7 @@ This is not a hosted no-key test, a native signing result or a working nightly f
   No checkout, artifact parsing, application code or release environment is used here.
   Its filters are not authorization: a writer can edit main transport.
 - `.github/nightly-linux-signing-key.asc`: the stable Linux release public key, byte for byte the
-  `release-signing-key.asc` published with the newest stable FilmCraft release (one ed25519 primary key,
+  `release-signing-key.asc` published with the newest stable SnipeFilm release (one ed25519 primary key,
   `2B76741B414AAD6CD33E631213A005C0B9D7C3ED`, with one signing subkey). The shared Linux verifier
   reads it from the protected `nightly-signer` checkout, never from a release asset. Public material only.
 - `.github/workflows/nightly-sign.yml`: manual-dispatch signer on `nightly-signer`, which only ever
@@ -83,12 +83,12 @@ This is not a hosted no-key test, a native signing result or a working nightly f
   cancellation is off and `queue: max` must be hosted-qualified. No credentials can be reached
   by this preparation.
 - Shared reusable entrypoints are `nightly-unsigned.yml` and `nightly-release.yml` in
-  `storytold/craft-common-actions`. Both must resolve to a **real reviewed public immutable
+  `steve12345585/snipe-common-actions`. Both must resolve to a **real reviewed public immutable
   commit**; the defining workflow SHA and tooling input must match. The release callee's
   request inputs are consistently `producer_run_id` and `producer_run_attempt`, while
   `tooling-revision` keeps its existing hyphen spelling. Confirm the final landed interface
   before any future pin update or activation. Unsigned inputs are `tooling-revision`, `app-name`,
-  `manual-actors` (default `[]`), `craft-fonts-ref` and `platforms`; FilmCraft's title is reviewed source,
+  `manual-actors` (default `[]`), `craft-fonts-ref` and `platforms`; SnipeFilm's title is reviewed source,
   not an `app-title` input. The reusable caller grants maximum permissions only; each
   callee job must narrow them independently.
   Shared code owns attestation validation, candidate quality, archive bounds, native signing,
@@ -106,7 +106,7 @@ empty debt set or invented workflow ID, and installing it is a separate activati
 [`nightly-signing-policy.example.json`](nightly-signing-policy.example.json) is intentionally
 invalid (`null` unresolved values), not installable configuration. Its `platforms` rows do carry
 the reviewed public values: each fixed `nightly-unsigned-<platform>` artifact kind and stable's
-identities, read from the newest stable FilmCraft release (Windows Authenticode leaf subject in Windows form,
+identities, read from the newest stable SnipeFilm release (Windows Authenticode leaf subject in Windows form,
 the Linux release key's primary fingerprint, and the Developer ID team `DJ6XS33FX8` from the
 macOS CLI's code signature). Install only independently
 read, reviewed real values under explicit schema `craft-nightly-release-policy/v3` (v2 top-level fields
@@ -114,7 +114,7 @@ without `platform`, `unsigned_artifact_name` and `windows_publisher_subject`, pl
 
 | Field | Required source of authority |
 |---|---|
-| `repository`, `repository_id` | Exact FilmCraft repository and authenticated numeric ID |
+| `repository`, `repository_id` | Exact SnipeFilm repository and authenticated numeric ID |
 | `producer_workflow_id`, `producer_workflow_path` | Real default-branch registration ID and `.github/workflows/nightly.yml` |
 | `producer_tooling_revision`, `producer_workflow_ref` | Approved shared unsigned producer/attester commit and exact reusable path at that commit |
 | `signer_workflow_path`, `signer_tooling_revision` | `.github/workflows/nightly-sign.yml` and reviewed public shared signer commit |
@@ -230,27 +230,27 @@ per-run human approval is introduced by candidate-v3; provider gaps remain block
 ## Linux Nightly launchers (on top of the Linux packaging PR)
 
 A Nightly build refuses to start without its private profile, and refuses the stable
-`FILMCRAFT_DATA_DIR` override, so every Linux format starts the GUI through the Launcher's literal
+`SNIPEFILM_DATA_DIR` override, so every Linux format starts the GUI through the Launcher's literal
 protocol `--launch-profile nightly-v1 --profile-root <dir> -- <files>`. The deb/rpm wrapper, the
 AppImage's `AppRun`, the Arch handoff and the Flatpak use
-`${XDG_DATA_HOME:-$HOME/.local/share}/filmcraft-nightly/profile` (outside stable's folders and
+`${XDG_DATA_HOME:-$HOME/.local/share}/snipefilm-nightly/profile` (outside stable's folders and
 outside the installed copy, which the app's own fence would reject). The plain tar is the exception:
-its `filmcraft` is craft-common-actions' shared launcher template, rendered for this app, whose
-default root is `${XDG_DATA_HOME:-$HOME/.local/share}/ai.storyteller.filmcraft.nightly`. A
+its `snipefilm` is craft-common-actions' shared launcher template, rendered for this app, whose
+default root is `${XDG_DATA_HOME:-$HOME/.local/share}/com.snipebrowser.snipefilm.nightly`. A
 first-argument `--version` or `-V` still answers, and a first-argument `--launch-profile` pair is
 forwarded unchanged; the packaged launchers also pass `--profile-root`, `--help` and `-h` through
 untouched, which the plain tar's narrower template does not.
 
 | Format | Shape |
 |---|---|
-| deb/rpm | GUI in `/usr/lib/filmcraft-nightly/filmcraft`, launcher at `/usr/bin/filmcraft-nightly`, CLI at `/usr/bin/filmcraft-nightly-cli` |
+| deb/rpm | GUI in `/usr/lib/snipefilm-nightly/snipefilm`, launcher at `/usr/bin/snipefilm-nightly`, CLI at `/usr/bin/snipefilm-nightly-cli` |
 | AppImage | `AppRun` is a script (never a symlink): desktop integration plus the profile launch; `package.sh` switches its `DESK_ID` and `CHANNEL` for Nightly |
-| Arch handoff | `bin/filmcraft-nightly` launcher, GUI in `bin/.filmcraft-nightly/` |
-| Flatpak | GUI in `/app/libexec/filmcraft`, launcher in `/app/bin/filmcraft`; the Nightly bundle id is the only `FLATPAK_ID` the fence accepts |
-| plain tar | `filmcraft` launcher beside `filmcraft-bin`, and `install.sh` installs both |
+| Arch handoff | `bin/snipefilm-nightly` launcher, GUI in `bin/.snipefilm-nightly/` |
+| Flatpak | GUI in `/app/libexec/snipefilm`, launcher in `/app/bin/snipefilm`; the Nightly bundle id is the only `FLATPAK_ID` the fence accepts |
+| plain tar | `snipefilm` launcher beside `snipefilm-bin`, and `install.sh` installs both |
 
 Nightly packages claim no MIME associations (desktop and metainfo), ship the channel icon, and keep
-the `filmcraft/neural-voices` feature the official package builds with.
+the `snipefilm/neural-voices` feature the official package builds with.
 `packaging/linux/nightly-launch-test.sh`, `apprun-test.sh` and `nightly-arch-tar-test.sh` check the
 launchers with argv recorders (packaging lint runs them).
 
@@ -268,7 +268,7 @@ It also checks the installed policy against the callers (paths and tooling revis
 release managers as the only manual actors in both places, platforms, candidate workflows and the
 Sonar identity). The same suite covers all three callers for the no-cache/no-platform-secret
 boundary, holds each enabled job to its exact context guard, and refuses any registered nightly
-schedule. It also rejects changed root serialization: the fixed FilmCraft nightly group and
+schedule. It also rejects changed root serialization: the fixed SnipeFilm nightly group and
 `cancel-in-progress: false` must remain literal, and a `queue` entry, when present, must be `max`.
 Mutation regressions reject invalid queue values, cancellation and request-dependent groups. Packaging lint runs this suite in its
 independent contents-read-only `nightly-source-contract` job, including config-only changes;

@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use base64::Engine as _;
-use filmcraft_engine::Session;
+use snipefilm_engine::Session;
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, ContentBlock as Content};
@@ -22,7 +22,7 @@ pub enum Backend {
     Live(Arc<Live>),
 }
 
-/// Where one tool call runs, found once per call ([`FilmcraftMcp::on`]). A call made of several
+/// Where one tool call runs, found once per call ([`SnipeFilmMcp::on`]). A call made of several
 /// requests (a batch, a long export's polls, a frame render) keeps it, so a live session that finds
 /// the app gone halfway doesn't finish the call in another session.
 #[derive(Clone)]
@@ -45,7 +45,7 @@ fn join_error(e: tokio::task::JoinError) -> AutomationError {
 }
 
 #[derive(Clone)]
-pub struct FilmcraftMcp {
+pub struct SnipeFilmMcp {
     backend: Arc<Backend>,
     /// Bridge `render_frame` moves the app's one playhead and screenshots the one Program monitor, so
     /// calls (which MCP clients may send in parallel) take turns instead of seeing each other's frame.
@@ -210,7 +210,7 @@ fn wrap(r: Result<Value, AutomationError>) -> Result<CallToolResult, McpError> {
     })
 }
 
-impl FilmcraftMcp {
+impl SnipeFilmMcp {
     pub fn headless(session: Session) -> Self {
         Self { backend: Arc::new(Backend::Headless(Arc::new(Mutex::new(session)))), render_lock: Arc::default(), tool_router: Self::tool_router() }
     }
@@ -316,14 +316,14 @@ impl FilmcraftMcp {
     /// Why a tool that needs the open window has none in this session.
     fn no_window(&self) -> String {
         match &*self.backend {
-            Backend::Live(_) => "this tool needs the open FilmCraft window, and this MCP session works without one: agents aren't turned on \
-                 for FilmCraft (Settings ▸ AI Integrations, or with the suite's AI-MCP flag the ArtCraft Launcher's AI agents switch), \
-                 or FilmCraft was closed and Settings ▸ AI Integrations ▸ When FilmCraft \
+            Backend::Live(_) => "this tool needs the open SnipeFilm window, and this MCP session works without one: agents aren't turned on \
+                 for SnipeFilm (Settings ▸ AI Integrations, or with the suite's AI-MCP flag the ArtCraft Launcher's AI agents switch), \
+                 or SnipeFilm was closed and Settings ▸ AI Integrations ▸ When SnipeFilm \
                  Is Closed is set to work without a window (or `--when-closed headless`). The session stays without a window; start a new \
-                 MCP session once FilmCraft is open"
+                 MCP session once SnipeFilm is open"
                 .into(),
-            _ => "this tool needs the open FilmCraft window: turn on agents in FilmCraft's Settings ▸ AI Integrations (with the suite's \
-                 AI-MCP flag: ArtCraft Launcher › Settings › AI agents) and run plain `filmcraft-cli mcp` (without --headless)"
+            _ => "this tool needs the open SnipeFilm window: turn on agents in SnipeFilm's Settings ▸ AI Integrations (with the suite's \
+                 AI-MCP flag: ArtCraft Launcher › Settings › AI agents) and run plain `snipefilm-cli mcp` (without --headless)"
                 .into(),
         }
     }
@@ -337,7 +337,7 @@ impl FilmcraftMcp {
 }
 
 #[tool_router]
-impl FilmcraftMcp {
+impl SnipeFilmMcp {
     #[tool(
         title = "List commands",
         description = "List every command (id, label, menu path, shortcut, parameter doc, enabled now). Menus, shortcuts, panels and timeline gestures all map to these ids.",
@@ -464,7 +464,7 @@ impl FilmcraftMcp {
                 let r = tokio::task::spawn_blocking(move || -> Result<Vec<u8>, AutomationError> {
                     let g = s.lock().unwrap_or_else(PoisonError::into_inner);
                     // read-only: render at `seconds` without moving the playhead (#114)
-                    let t = p.seconds.map_or_else(|| g.playhead(), filmcraft_time::Tick::from_seconds_f64);
+                    let t = p.seconds.map_or_else(|| g.playhead(), snipefilm_time::Tick::from_seconds_f64);
                     let (w, h) =
                         g.active_sequence().map(|q| (q.settings.width, q.settings.height)).ok_or_else(|| AutomationError::Other("no sequence".into()))?;
                     let scale = render_scale(max, w, h);
@@ -597,7 +597,7 @@ impl FilmcraftMcp {
 
     #[tool(
         title = "Agent folders",
-        description = "Where FilmCraft opens and saves files for agents. Put files FilmCraft should open in read_folder (or a folder below it) and find what it saves in write_folder. Both are usually FilmCraft's agent folder in Documents/ArtCraft/Agents; the person may have set others in Settings > AI Integrations. null means there is no such folder now. `confined` says whether FilmCraft holds agents to these folders.",
+        description = "Where SnipeFilm opens and saves files for agents. Put files SnipeFilm should open in read_folder (or a folder below it) and find what it saves in write_folder. Both are usually SnipeFilm's agent folder in Documents/ArtCraft/Agents; the person may have set others in Settings > AI Integrations. null means there is no such folder now. `confined` says whether SnipeFilm holds agents to these folders.",
         annotations(read_only_hint = true, destructive_hint = false, idempotent_hint = true, open_world_hint = false)
     )]
     async fn agent_folders(&self) -> Result<CallToolResult, McpError> {
@@ -623,17 +623,17 @@ fn headless_folders(f: &craft::control::agents::HeadlessFolders) -> craft::contr
     folders
 }
 
-/// `agent_folders`' answer: the folders, and that FilmCraft does not hold agents to them yet, so the
+/// `agent_folders`' answer: the folders, and that SnipeFilm does not hold agents to them yet, so the
 /// agent is not told a limit is enforced that isn't.
 fn folders_reply(mut folders: Value) -> Value {
     folders["confined"] = json!(false);
     folders["note"] = json!(
-        "Use these folders for the files you give FilmCraft and the files you ask it to save. FilmCraft does not yet refuse paths outside them, so stay inside them yourself."
+        "Use these folders for the files you give SnipeFilm and the files you ask it to save. SnipeFilm does not yet refuse paths outside them, so stay inside them yourself."
     );
     folders
 }
 
-impl FilmcraftMcp {
+impl SnipeFilmMcp {
     async fn screenshot(&self, b: &BridgeClient, panel: Option<String>, max: u32) -> Result<CallToolResult, McpError> {
         // The desktop bridge needs a pathname, so use a freshly-created,
         // owner-only directory rather than exposing image bytes at a
@@ -658,11 +658,11 @@ impl FilmcraftMcp {
             }
             Err(_) => bytes,
         };
-        Ok(png_result(&bytes, "screenshot of the live FilmCraft window"))
+        Ok(png_result(&bytes, "screenshot of the live SnipeFilm window"))
     }
 }
 
-impl FilmcraftMcp {
+impl SnipeFilmMcp {
     /// The first argument `tool` doesn't take, as a message naming the ones it does.
     fn unknown_arg(&self, tool: &str, args: Option<&rmcp::model::JsonObject>) -> Option<String> {
         let def = self.tool_router.get(tool)?;
@@ -674,11 +674,11 @@ impl FilmcraftMcp {
     }
 }
 
-const INSTRUCTIONS: &str = "FilmCraft video editor (Premiere Pro-class). Every edit is an engine command: `command_list` to discover ids/params, `command_run` to execute (undoable; `command_batch` runs several). `doc_inspect` (or `project_inspect`/`sequence_inspect`) returns ids you can pass to commands; `render_preview` shows the result; `agent_folders` tells where to put files for FilmCraft and where it saves. With the open app the `ui_*` tools drive its window: `ui_elements` lists clickable ids, `ui_click`/`ui_drag`/`ui_key` operate it, `ui_screenshot` shows it. Time is in ticks: 254016000000 per second (commands also accept `seconds`, `frame` or `timecode`).";
+const INSTRUCTIONS: &str = "SnipeFilm video editor (Premiere Pro-class). Every edit is an engine command: `command_list` to discover ids/params, `command_run` to execute (undoable; `command_batch` runs several). `doc_inspect` (or `project_inspect`/`sequence_inspect`) returns ids you can pass to commands; `render_preview` shows the result; `agent_folders` tells where to put files for SnipeFilm and where it saves. With the open app the `ui_*` tools drive its window: `ui_elements` lists clickable ids, `ui_click`/`ui_drag`/`ui_key` operate it, `ui_screenshot` shows it. Time is in ticks: 254016000000 per second (commands also accept `seconds`, `frame` or `timecode`).";
 
 /// Resources: the project (as `doc_inspect`) and the command catalog (as `command_list`).
-const DOCUMENT_URI: &str = "filmcraft://document";
-const COMMANDS_URI: &str = "filmcraft://commands";
+const DOCUMENT_URI: &str = "snipefilm://document";
+const COMMANDS_URI: &str = "snipefilm://commands";
 
 /// MCP 2026-07-28 clients (current Claude Code) require `ttlMs` and `cacheScope` on list and read
 /// results; rmcp fills `resultType` and leaves the cache hints to the server, as the generated
@@ -688,10 +688,10 @@ fn cache_hints(context: &rmcp::service::RequestContext<rmcp::RoleServer>, ttl_ms
 }
 
 #[tool_handler(router = self.tool_router)]
-impl ServerHandler for FilmcraftMcp {
+impl ServerHandler for SnipeFilmMcp {
     fn get_info(&self) -> rmcp::model::ServerConfig {
         rmcp::model::ServerConfig::new(rmcp::model::ServerCapabilities::builder().enable_tools().enable_resources().build())
-            .with_server_info(rmcp::model::Implementation::new("filmcraft", env!("CARGO_PKG_VERSION")))
+            .with_server_info(rmcp::model::Implementation::new("snipefilm", env!("CARGO_PKG_VERSION")))
             .with_instructions(INSTRUCTIONS.to_string())
     }
 

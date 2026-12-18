@@ -1,5 +1,5 @@
 [package]
-name = "filmcraft-codecs"
+name = "snipefilm-codecs"
 description = "Container + codec hub: MP4/MOV, Matroska, MXF, Ogg and MPEG TS/PS sources, image sequences, GOP-aware seeking, decoder registry, audio decoding"
 version.workspace = true
 edition.workspace = true
@@ -13,15 +13,15 @@ workspace = true
 craft-y4m = { workspace = true }
 craft-audio = { workspace = true }
 craft-video = { workspace = true }
-filmcraft-time = { workspace = true }
-filmcraft-color = { workspace = true }
-filmcraft-frame = { workspace = true }
-filmcraft-media = { workspace = true }
-filmcraft-isobmff = { workspace = true }
-filmcraft-matroska = { workspace = true }
+snipefilm-time = { workspace = true }
+snipefilm-color = { workspace = true }
+snipefilm-frame = { workspace = true }
+snipefilm-media = { workspace = true }
+snipefilm-isobmff = { workspace = true }
+snipefilm-matroska = { workspace = true }
 craft-media = { workspace = true, features = ["avi", "mpegts", "mxf", "ogg"] }
-filmcraft-bitstream = { workspace = true }
-craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "3509e578ce1c5aa2e133346212502dadf204711b" }
+snipefilm-bitstream = { workspace = true }
+craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "58ec84fbcff4e92afb72cd27483ea1526528db48" }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
@@ -31,9 +31,9 @@ web-time = "1"
 symphonia = { version = "0.5.5", default-features = false, features = ["aac", "mp1", "mp2", "mp3", "flac", "alac", "pcm", "wav", "aiff", "ogg", "vorbis", "isomp4"] }
 
 [dev-dependencies]
-filmcraft-testkit = { workspace = true }
+snipefilm-testkit = { workspace = true }
 # synthetic DNG frames for the CinemaDNG-in-MXF tests
-filmcraft-dng = { workspace = true, features = ["writer"] }
+snipefilm-dng = { workspace = true, features = ["writer"] }
 serde_json = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 tempfile = "3.27"

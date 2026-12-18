@@ -29,7 +29,7 @@ concurrency:
 jobs:
   windows-scope:
     if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
-    uses: storytold/craft-common-actions/.github/workflows/changed-paths.yml@main
+    uses: steve12345585/snipe-common-actions/.github/workflows/changed-paths.yml@main
     with:
       label: full-ci
       # The crates and files with `cfg(windows)` code or Windows-only behaviour, and what decides
@@ -37,7 +37,7 @@ jobs:
       # can break only Windows).
       paths: |
         .github/workflows/ci-windows.yml
-        apps/filmcraft/*
+        apps/snipefilm/*
         crates/platform/*
         crates/media/*
         crates/engine/src/autosave*
@@ -60,7 +60,7 @@ jobs:
     needs: windows-scope
     if: needs.windows-scope.outputs.matched == 'true'
     # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    uses: steve12345585/snipe-common-actions/.github/workflows/gate.yml@main
     with:
       os: '["windows-latest"]'
       # Same craft-fonts commit as ci.yml and release.yml.
@@ -71,6 +71,6 @@ jobs:
       # tests of one binary share a process, rayon's global pool included, so one test's work
       # waits behind another's and the timing-bound UI tests fail now and then.
       windows-command: |
-        pkgs=(-p filmcraft -p filmcraft-platform -p filmcraft-media -p filmcraft-engine -p filmcraft-gpu -p filmcraft-ui-egui)
+        pkgs=(-p snipefilm -p snipefilm-platform -p snipefilm-media -p snipefilm-engine -p snipefilm-gpu -p snipefilm-ui-egui)
         cargo clippy "${pkgs[@]}" --all-targets --locked --keep-going -- -D warnings
         cargo nextest run "${pkgs[@]}" --locked --lib --bins --tests --no-fail-fast

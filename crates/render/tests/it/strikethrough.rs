@@ -1,10 +1,10 @@
 //! Graphic text with strikethrough (letter o, 60 px): the stroke crosses the letter.
-use filmcraft_geom::{Affine, Vec2};
-use filmcraft_project::graphic::{new_text_layer, new_vertical_text_layer};
-use filmcraft_project::{EffectInstance, ParamValue};
-use filmcraft_render::graphic_clip::render_graphic_layers;
-use filmcraft_render::image::Image;
-use filmcraft_time::Tick;
+use snipefilm_geom::{Affine, Vec2};
+use snipefilm_project::graphic::{new_text_layer, new_vertical_text_layer};
+use snipefilm_project::{EffectInstance, ParamValue};
+use snipefilm_render::graphic_clip::render_graphic_layers;
+use snipefilm_render::image::Image;
+use snipefilm_time::Tick;
 
 fn set(e: &mut EffectInstance, k: &str, v: ParamValue) {
     e.params.get_mut(k).unwrap_or_else(|| panic!("{k}")).value = v;

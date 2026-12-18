@@ -1,5 +1,5 @@
 [package]
-name = "filmcraft-geom"
+name = "snipefilm-geom"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

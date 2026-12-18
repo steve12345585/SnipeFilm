@@ -1,0 +1,6 @@
+asset:        com.snipebrowser.snipefilm.svg
+title:        SnipeFilm app icon
+author:       Snipe project
+source:       SnipeFilm master (SNIPEFilm-icon.png), rendered or vector-traced
+license:      MIT OR Apache-2.0
+license-file: assets/app-icon/LICENSE.txt

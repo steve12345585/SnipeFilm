@@ -1,4 +1,4 @@
-//! Help ▸ About FilmCraft: the framework's About dialog over FilmCraft's name, version, ArtCraft
+//! Help ▸ About SnipeFilm: the framework's About dialog over SnipeFilm's name, version, ArtCraft
 //! links and the contributor and model credits baked in at build time (`build.rs`). The dialog
 //! opens its own links (`Cx::open_url`); its automation ids are `AboutDialog`'s.
 
@@ -8,7 +8,7 @@ use craft::behavior::IconId;
 use craft::ui::contract::Bind;
 use craft::ui::patterns::form_dialogs::{AboutColumn, AboutDialog, AboutImage, AboutInfo, AboutLayout, AboutLink, Contributor, Credits, ModelCredit};
 
-use crate::FilmcraftApp;
+use crate::SnipeFilmApp;
 use crate::links;
 
 /// A contributor row of the generated table: commit stats and, only when that person chose them
@@ -72,7 +72,7 @@ static NO_CREDITS: LazyLock<Credits> = LazyLock::new(Credits::default);
 
 /// Draws the dialog while it is open; true while it stays open (OK, Enter, Escape and the close
 /// box close it).
-pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
+pub(crate) fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui) -> bool {
     let info = info();
     let credits = if app.holds.credits_empty { &*NO_CREDITS } else { credits() };
     let mut open = true;
@@ -87,14 +87,14 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) -> bool {
     open && out.closed.is_none()
 }
 
-/// The ArtCraft wordmark, black on a light interface and white on a dark one: the one source of
+/// The Snipe wordmark, black on a light interface and white on a dark one: the one source of
 /// it, for the About dialog and the Import screen.
 pub(crate) fn wordmark() -> AboutImage {
-    AboutImage::svg("ArtCraft", include_bytes!("../../../../docs/brand/artcraft-logo.svg"))
-        .dark(include_bytes!("../../../../docs/brand/artcraft-logo-white.svg"))
+    AboutImage::svg("Snipe", include_bytes!("../../../../docs/brand/snipe-logo.svg"))
+        .dark(include_bytes!("../../../../docs/brand/snipe-logo-white.svg"))
 }
 
-/// The name, version and links the dialog shows: the ArtCraft Discord first and accented, then
+/// The name, version and links the dialog shows: the Snipe Discord first and accented, then
 /// the websites and the source links, then the licence line.
 pub(crate) fn info() -> AboutInfo {
     let globe = || IconId::new("globe");
@@ -105,10 +105,10 @@ pub(crate) fn info() -> AboutInfo {
         crate::os_window::display_version(),
     )
     .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the ArtCraft Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+    .community(AboutLink::new(tl!("Join the Snipe Discord").to_owned(), links::DISCORD).icon(IconId::new("chat")))
     .links([
-        AboutLink::new("getartcraft.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmCraft on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
+        AboutLink::new("snipebrowser.com", links::WEBSITE).icon(globe()),
+        AboutLink::new(tl!("SnipeFilm on snipebrowser.com").to_owned(), links::APP_PAGE).icon(globe()),
         AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
         AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
     ])

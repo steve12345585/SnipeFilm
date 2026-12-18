@@ -21,7 +21,7 @@ use std::path::{Component, Path, PathBuf};
 
 use std::collections::BTreeMap;
 
-use filmcraft_project::{MediaRef, Project, SavedMediaPaths};
+use snipefilm_project::{MediaRef, Project, SavedMediaPaths};
 
 pub use craft_docpath::Refused;
 
@@ -383,13 +383,13 @@ mod tests {
         let mut p = Project::new("t");
         let id = p.add_item(
             "a",
-            filmcraft_project::Label::Blue,
-            filmcraft_project::ItemKind::Media(Box::new(filmcraft_project::MediaClip {
+            snipefilm_project::Label::Blue,
+            snipefilm_project::ItemKind::Media(Box::new(snipefilm_project::MediaClip {
                 media: MediaRef::File { path: "media/a.mp4".into() },
-                info: filmcraft_media::MediaInfo {
+                info: snipefilm_media::MediaInfo {
                     name: "a.mp4".into(),
-                    kind: filmcraft_media::MediaKind::Movie,
-                    duration: filmcraft_time::Tick(1),
+                    kind: snipefilm_media::MediaKind::Movie,
+                    duration: snipefilm_time::Tick(1),
                     video: None,
                     audio_streams: vec![],
                     container: String::new(),
@@ -430,10 +430,10 @@ mod tests {
         let dir = std::env::temp_dir().join("films");
         let doc = dir.join("cut.fcproj");
         let mut p = Project::new("t");
-        let info = filmcraft_media::MediaInfo {
+        let info = snipefilm_media::MediaInfo {
             name: "a.mp4".into(),
-            kind: filmcraft_media::MediaKind::Movie,
-            duration: filmcraft_time::Tick(1),
+            kind: snipefilm_media::MediaKind::Movie,
+            duration: snipefilm_time::Tick(1),
             video: None,
             audio_streams: vec![],
             container: String::new(),
@@ -442,8 +442,8 @@ mod tests {
         };
         let id = p.add_item(
             "a",
-            filmcraft_project::Label::Blue,
-            filmcraft_project::ItemKind::Media(Box::new(filmcraft_project::MediaClip {
+            snipefilm_project::Label::Blue,
+            snipefilm_project::ItemKind::Media(Box::new(snipefilm_project::MediaClip {
                 media: MediaRef::File { path: dir.join("a.mp4").to_string_lossy().into_owned() },
                 info,
                 interpret: Default::default(),

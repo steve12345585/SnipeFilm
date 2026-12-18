@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-09 · **Change:** minor (H.264 10-bit / 4:2:2: where the hardware declines it, software decodes progressive High 10 / High 4:2:2) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
-> **Naming update (2026-11-08):** First-party feature labels now follow the selected ArtCraft naming scheme in [PR #1880](https://github.com/storytold/filmcraft/pull/1880). Capabilities, estimates and parity scores were not re-measured.
+> **Naming update (2026-11-08):** First-party feature labels now follow the selected ArtCraft naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
 
 Each hardware feature Premiere uses, per platform, against ours. Implementation detail lives in
 [`crates/platform/README.md`](../crates/platform/README.md) (decode / encode backends, the one
@@ -89,7 +89,7 @@ one encoder ~4–8 h ([target-app-parity.md](target-app-parity.md#calibration)).
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-09 | minor | H.264 10-bit / 4:2:2: where the hardware declines it, software decodes progressive High 10 / High 4:2:2 (storytold/craft-libs#7041, #5761); interlaced and 4:4:4 still fail ([G3](gaps.md#g3-interlaced-and-444-camera-media-needs-hardware)) |
+| 2026-12-09 | minor | H.264 10-bit / 4:2:2: where the hardware declines it, software decodes progressive High 10 / High 4:2:2 (steve12345585/snipe-libs#7041, #5761); interlaced and 4:4:4 still fail ([G3](gaps.md#g3-interlaced-and-444-camera-media-needs-hardware)) |
 | 2026-10-24 | minor | VA-API read-back through vaDeriveImage |
 | 2026-10-23 | minor | Adjustment layers row: full-frame, opaque, Normal ones with GPU effects run on the GPU compositor |
 | 2026-10-10 | major | Created from ROADMAP.md's performance-and-hardware row and `crates/platform/README.md`; added Linux NVDEC (#549), GPU export and Color Grading on the GPU (#421), Premiere's per-platform hardware list, devices and I/O |

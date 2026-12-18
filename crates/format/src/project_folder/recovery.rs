@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{MAX_PROJECT_BYTES, atomic_write_new};
 use craft_fcproj_format::records::ProjectRecords;
-use filmcraft_project::{ItemId, ItemKind, Narration, Project, ProjectItem, ProjectLut, SourceGraphic, Transcript};
+use snipefilm_project::{ItemId, ItemKind, Narration, Project, ProjectItem, ProjectLut, SourceGraphic, Transcript};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};

@@ -1,9 +1,9 @@
 //! Premiere Pro projects through `file.import`: the user's path from the document on disk to a
-//! saved FilmCraft project that opens again, with the media the project names linked.
+//! saved SnipeFilm project that opens again, with the media the project names linked.
 
-use filmcraft_media::DemoScene;
-use filmcraft_project::ItemId;
-use filmcraft_time::{TICKS_PER_SECOND, Tick};
+use snipefilm_media::DemoScene;
+use snipefilm_project::ItemId;
+use snipefilm_time::{TICKS_PER_SECOND, Tick};
 use serde_json::json;
 
 use crate::Session;
@@ -14,7 +14,7 @@ const MARKER_RGB: [u8; 3] = [0xe9, 0x6f, 0x24];
 
 /// One sequence with a linked video and audio clip of `media` (3 s to 5 s, from 1 s into the
 /// media) and an orange marker at 2 s, in Premiere's uncompressed project XML. The same document
-/// as craft-prproj's `linked_av_xml` mapping test (storytold/craft-libs#6573) with its media path a
+/// as craft-prproj's `linked_av_xml` mapping test (steve12345585/snipe-libs#6573) with its media path a
 /// parameter, plus a marker record in the shape of craft-prproj's `marker_fixture`.
 pub(crate) fn linked_av_project(media: &str) -> String {
     let t = TICKS_PER_SECOND;
@@ -67,7 +67,7 @@ fn a_premiere_project_imports_with_its_media_linked_and_the_saved_project_opens_
     s.execute("file.saveAs", json!({"path": path})).unwrap();
     let mut t = Session::default();
     t.execute("file.open", json!({"path": path})).unwrap();
-    assert_eq!(filmcraft_format::encode(&t.project, false), filmcraft_format::encode(&s.project, false));
+    assert_eq!(snipefilm_format::encode(&t.project, false), snipefilm_format::encode(&s.project, false));
     let _ = std::fs::remove_dir_all(&d);
 }
 

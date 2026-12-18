@@ -1,5 +1,5 @@
-//! Developer-only CLI over `filmcraft_format::project_folder`. See docs/project-files.md.
-use filmcraft_format::{
+//! Developer-only CLI over `snipefilm_format::project_folder`. See docs/project-files.md.
+use snipefilm_format::{
     atomic_write_new,
     project_folder::{checkout, history, pack, rescue, restore_copy, save, unpack},
 };
