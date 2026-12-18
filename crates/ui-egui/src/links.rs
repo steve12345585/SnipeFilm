@@ -33,7 +33,7 @@ pub const FORUM: &str = "https://snipesearch.proboards.com/board/15/snipefilm";
 pub const LINED_SCRIPT_HELP: &str = "https://github.com/steve12345585/SnipeFilm/blob/main/docs/lined-script.md";
 
 /// (command id, label, url) for every link, in menu order.
-pub const ALL: [(&str, &str, &str); 5] = [
+pub const ALL: [(&str, &str, &str); 6] = [
     ("help.discord", "Join the Snipe Discord…", DISCORD),
     ("help.support", "Support Forums…", FORUM),
     ("help.website", "Snipe Website", WEBSITE),
