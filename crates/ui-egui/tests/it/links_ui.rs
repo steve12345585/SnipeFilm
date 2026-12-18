@@ -44,7 +44,7 @@ fn community_links_everywhere() {
     {
         use egui_kittest::kittest::Queryable as _;
         for (label, url) in [
-            ("Join the ArtCraft Discord", links::DISCORD),
+            ("Join the Snipe Discord", links::DISCORD),
             ("snipebrowser.com", links::WEBSITE),
             ("SnipeFilm on snipebrowser.com", links::APP_PAGE),
             ("Source code on GitHub", links::GITHUB),

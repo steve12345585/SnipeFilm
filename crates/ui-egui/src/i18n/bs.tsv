@@ -32,7 +32,7 @@
 	Apply Default Transitions to Selection	Primijeni zadane prijelaze na odabir
 	Apply Video Transition	Primijeni video prijelaz
 	Arrange	Rasporedi
-	ArtCraft Website	Web stranica ArtCrafta
+	Snipe Website	Web stranica Snipea
 	Assembly	Sklapanje
 	Attach Proxies…	Priloži proksije…
 	Audio	Zvuk
@@ -173,7 +173,7 @@
 	Insert Frame Hold Segment	Umetni segment zadržavanja sličice
 	Install Motion Graphics Template…	Instaliraj predložak animirane grafike…
 	Interpret Footage…	Interpretiraj snimak…
-	Join the ArtCraft Discord…	Pridružite se ArtCraft Discordu…
+	Join the Snipe Discord…	Pridružite se Snipe Discordu…
 	Keyboard Shortcuts…	Prečice na tastaturi…
 	Label	Oznaka
 	Labels…	Oznake…
@@ -394,7 +394,7 @@
 	Master volume: use the Audio Track Mixer	Glavna jačina: koristite mikser audio traka
 	Search	Pretraga
 	Quick Export	Brzi izvoz
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	Pridružite se ArtCraft Discordu (discord.gg/vs3eh5YhX)
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	Pridružite se Snipe Discordu (discord.gg/vs3eh5YhX)
 	Cancel	Otkaži
 	OK	U redu
 	Interpret Footage	Interpretiraj snimak
@@ -437,8 +437,8 @@
 	Delete Caption Track	Izbriši traku titlova
 	Delete Empty Caption Tracks	Izbriši prazne trake titlova
 	Version {version}	Verzija {version}
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	Nelinearni video uređivač u čistom Rustu, napisan od nule. Dio porodice ArtCraft.
-	Join the ArtCraft Discord	Pridružite se ArtCraft Discordu
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	Nelinearni video uređivač u čistom Rustu, napisan od nule. Dio porodice Snipe.
+	Join the Snipe Discord	Pridružite se Snipe Discordu
 	Source code on GitHub	Izvorni kod na GitHubu
 	Report an issue	Prijavi problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Fontovi: Inter, Noto Serif i JetBrains Mono (SIL OFL 1.1).

@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-09 · **Change:** minor (G3: H.264 High 10 / High 4:2:2 decode in software, so G3 is now interlaced and 4:4:4 camera media; previously minor: G14: Hindi catalog) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
-> **Naming update (2026-11-08):** First-party feature labels now follow the selected ArtCraft naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
+> **Naming update (2026-11-08):** First-party feature labels now follow the selected Snipe naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
 
 Every known shortfall, one entry each, ranked by what most stops an editor using SnipeFilm for real
 work. This is the work list: agents should prefer it over adding checklist items. Numbers are in

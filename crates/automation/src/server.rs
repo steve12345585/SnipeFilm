@@ -317,13 +317,13 @@ impl SnipeFilmMcp {
     fn no_window(&self) -> String {
         match &*self.backend {
             Backend::Live(_) => "this tool needs the open SnipeFilm window, and this MCP session works without one: agents aren't turned on \
-                 for SnipeFilm (Settings ▸ AI Integrations, or with the suite's AI-MCP flag the ArtCraft Launcher's AI agents switch), \
+                 for SnipeFilm (Settings ▸ AI Integrations, or with the suite's AI-MCP flag the Snipe Hub's AI agents switch), \
                  or SnipeFilm was closed and Settings ▸ AI Integrations ▸ When SnipeFilm \
                  Is Closed is set to work without a window (or `--when-closed headless`). The session stays without a window; start a new \
                  MCP session once SnipeFilm is open"
                 .into(),
             _ => "this tool needs the open SnipeFilm window: turn on agents in SnipeFilm's Settings ▸ AI Integrations (with the suite's \
-                 AI-MCP flag: ArtCraft Launcher › Settings › AI agents) and run plain `snipefilm-cli mcp` (without --headless)"
+                 AI-MCP flag: Snipe Hub › Settings › AI agents) and run plain `snipefilm-cli mcp` (without --headless)"
                 .into(),
         }
     }
@@ -597,7 +597,7 @@ impl SnipeFilmMcp {
 
     #[tool(
         title = "Agent folders",
-        description = "Where SnipeFilm opens and saves files for agents. Put files SnipeFilm should open in read_folder (or a folder below it) and find what it saves in write_folder. Both are usually SnipeFilm's agent folder in Documents/ArtCraft/Agents; the person may have set others in Settings > AI Integrations. null means there is no such folder now. `confined` says whether SnipeFilm holds agents to these folders.",
+        description = "Where SnipeFilm opens and saves files for agents. Put files SnipeFilm should open in read_folder (or a folder below it) and find what it saves in write_folder. Both are usually SnipeFilm's agent folder in Documents/Snipe/Agents; the person may have set others in Settings > AI Integrations. null means there is no such folder now. `confined` says whether SnipeFilm holds agents to these folders.",
         annotations(read_only_hint = true, destructive_hint = false, idempotent_hint = true, open_world_hint = false)
     )]
     async fn agent_folders(&self) -> Result<CallToolResult, McpError> {

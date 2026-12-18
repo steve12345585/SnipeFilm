@@ -5,7 +5,7 @@
 # Clean-room: every entry was written from the plain meaning of the English text using ordinary
 # Korean video-editing vocabulary (시퀀스, 타임라인, 트랙, 클립, 재생 헤드, 빈, 렌더, 내보내기…). No
 # proprietary localisation resource, string table or product UI was consulted or copied; add entries
-# the same way. Product and technology names (SnipeFilm, ArtCraft, ProRes, LUFS…) keep their
+# the same way. Product and technology names (SnipeFilm, Snipe, ProRes, LUFS…) keep their
 # spelling. Hangul is drawn with an installed system font (Malgun Gothic, Apple SD Gothic Neo, Noto
 # Sans CJK KR…, see cjk.rs); native-speaker review welcome.
 
@@ -63,7 +63,7 @@
 	59.94 fps Drop-Frame	59.94 fps 드롭 프레임
 	59.94 fps Non Drop-Frame	59.94 fps 논드롭 프레임
 	A boxed label with a round pointer; move the label and the pointer follows.	둥근 포인터가 있는 상자 레이블. 레이블을 옮기면 포인터가 따라갑니다.
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	클린룸 방식의 순수 Rust 비선형 비디오 편집기. ArtCraft 제품군의 일부입니다.
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	클린룸 방식의 순수 Rust 비선형 비디오 편집기. Snipe 제품군의 일부입니다.
 	A cut sequence with transitions, effects and music	전환, 효과, 음악이 포함된 편집 시퀀스
 	A file dialog is already open	파일 대화상자가 이미 열려 있습니다
 	A news-style line that crawls in from the right and leaves at the left.	오른쪽에서 흘러 들어와 왼쪽으로 사라지는 뉴스형 자막.
@@ -236,7 +236,7 @@
 	“{file}” already exists in “{folder}”. Do you want to replace it?	“{folder}”에 “{file}” 파일이 이미 있습니다. 바꿀까요?
 	Replace	바꾸기
 	Arrange	배치
-	ArtCraft Website	ArtCraft 웹사이트
+	Snipe Website	Snipe 웹사이트
 	ASC CDL	ASC CDL
 	Aspect	종횡비
 	Assembly	어셈블리
@@ -1587,9 +1587,9 @@
 	Italian	이탈리아어
 	Japanese	일본어
 	JetBrains Mono	JetBrains Mono
-	Join the ArtCraft Discord	ArtCraft Discord 참여
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	ArtCraft Discord 참여(discord.gg/vs3eh5YhX)
-	Join the ArtCraft Discord…	ArtCraft Discord 참여…
+	Join the Snipe Discord	Snipe Discord 참여
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	Snipe Discord 참여(discord.gg/vs3eh5YhX)
+	Join the Snipe Discord…	Snipe Discord 참여…
 	Join Through Edits	통과 편집 결합
 	Join us on Discord	Discord 참여하기
 	JPEG	JPEG

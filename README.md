@@ -2,7 +2,7 @@
   <a href="https://snipebrowser.com/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/brand/snipe-logo-white.png">
-      <img alt="ArtCraft" src="docs/brand/snipe-logo.png" width="200">
+      <img alt="Snipe" src="docs/brand/snipe-logo.png" width="200">
     </picture>
   </a>
 </p>
@@ -20,7 +20,7 @@
 
 <p align="center">
   An open-source, modern non-linear video editing workflow: native on macOS, Windows and Linux, and in the browser via WebAssembly.<br>
-  By the ArtCraft team.
+  By the Snipe team.
 </p>
 
 <p align="center">
@@ -34,12 +34,12 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
   <a href="https://snipebrowser.com"><b>SnipeFilm on snipebrowser.com</b></a> ·
-  <a href="https://snipebrowser.com/">ArtCraft</a> ·
+  <a href="https://snipebrowser.com/">Snipe</a> ·
   <a href="https://snipebrowser.com">All Crafting Apps</a>
 </p>
 
@@ -52,7 +52,7 @@
 <p align="center"><sub><i>Apollo 11 - Tranquility</i>: a three-minute documentary edit of NASA's 1969 launch, landing and moonwalk film, with subtitles from the mission transcript. Every frame in these screenshots comes from public-domain footage, decoded, composited and graded by SnipeFilm's own code.</sub></p>
 
 > [!NOTE]
-> **ArtCraft is a community of artists from all walks of life.** Digital, generative, music,
+> **Snipe is a community of artists from all walks of life.** Digital, generative, music,
 > games &mdash; if you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/vs3eh5YhX).**
 
 <p align="center">
@@ -416,7 +416,7 @@ Current prebuilt FreeBSD downloads require FreeBSD 15.1 or later; they are not c
 ## The Crafting Apps
 
 SnipeFilm is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
+[Snipe](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
 stand on its own.
 
 | | App | What it's for | Code | Learn more |
@@ -438,12 +438,12 @@ stand on its own.
 | <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://snipebrowser.com) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
-And [**ArtCraft**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
+And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
 
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
@@ -467,7 +467,7 @@ And [**ArtCraft**](https://snipebrowser.com/) itself, our AI image and video stu
 ## License and credits
 
 SnipeFilm is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the SnipeFilm contributors. Required notices are in [NOTICE](NOTICE).
+Copyright (c) 2026 Snipe Team and the SnipeFilm contributors. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md). Builds made with
@@ -476,18 +476,18 @@ with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md). Builds 
 
 **Footage and music in the screenshots:** NASA's Apollo 11 film and television footage from [images.nasa.gov](https://images.nasa.gov) (launch, Launch Control Center, lunar surface and recovery) and the Apollo 11 air-to-ground voice transcript, all US Government works in the public domain (NASA does not endorse this project); *Night of the Living Dead* (1968), *Carnival of Souls* (1962) and *Charade* (1963), all in the US public domain; *Earth Views from the ISS* by NASA; Chopin's Nocturne Op. 48 No. 1 and Ballade No. 1, performed for Musopen and released under CC0. The media itself is not in this repository. Sources and details for every asset are in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-SnipeFilm is an independent implementation. It contains no proprietary code, icons, images, presets or LUTs, and no GPL or LGPL code; icons come from the openly licensed suite catalog and every asset is openly licensed and attributed in [ATTRIBUTION.md](ATTRIBUTION.md), apart from the ArtCraft name and logos, which are trademarks of the ArtCraft Team used under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt). ffmpeg is used only as an external test oracle.
+SnipeFilm is an independent implementation. It contains no proprietary code, icons, images, presets or LUTs, and no GPL or LGPL code; icons come from the openly licensed suite catalog and every asset is openly licensed and attributed in [ATTRIBUTION.md](ATTRIBUTION.md), apart from the Snipe name and logos, which are trademarks of the Snipe Team used under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt). ffmpeg is used only as an external test oracle.
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
+The Snipe name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
+Snipe Team and are not covered by this license. They may be used only unmodified, and only as
 part of this repository and SnipeFilm, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Forks and modified versions must remove them.
 
 <br>
 
 <p align="center">
-  <a href="https://snipebrowser.com/"><img alt="ArtCraft" src="docs/brand/snipe-mark.png" width="28"></a><br>
-  <sub>Made by the <a href="https://snipebrowser.com/">ArtCraft</a> team and community.</sub>
+  <a href="https://snipebrowser.com/"><img alt="Snipe" src="docs/brand/snipe-mark.png" width="28"></a><br>
+  <sub>Made by the <a href="https://snipebrowser.com/">Snipe</a> team and community.</sub>
 </p>
 
 ## Star history

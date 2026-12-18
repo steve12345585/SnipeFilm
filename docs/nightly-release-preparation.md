@@ -1,6 +1,6 @@
 # Windows, Linux and macOS release-ref nightly: source preparation
 
-This is the SnipeFilm port of the ArtCraft Nightly kit (PhotoCraft #16335, #16559, #16459), landed on
+This is the SnipeFilm port of the Snipe Nightly kit (PhotoCraft #16335, #16559, #16459), landed on
 top of the Linux packaging work (`steve12345585/SnipeFilm#5225`). The producer and signer are enabled for
 supervised manual dispatch only: there is no schedule, `.github/nightly-signing-policy.json` is
 installed with the five release managers as its only manual actors, and no run has signed or

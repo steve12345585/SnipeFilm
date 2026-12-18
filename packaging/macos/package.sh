@@ -140,7 +140,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
 cp "$WORK/bin/snipefilm" "$APP/Contents/MacOS/SnipeFilm"
 # The CLI rides along, so an agent always has the one matching this app. Contents/MacOS is where
-# ArtCraft Launcher's AI agents switch looks for a Craft app's CLI on macOS, and from there
+# Snipe Hub's AI agents switch looks for a Craft app's CLI on macOS, and from there
 # `snipefilm-cli mcp` can open this app (`open -a`) when Settings > AI Integrations > When SnipeFilm
 # Is Closed says to launch it.
 cp "$WORK/bin/snipefilm-cli" "$APP/Contents/MacOS/snipefilm-cli"

@@ -40,7 +40,7 @@ and no token.
 1. Turn on agents in SnipeFilm: Settings › AI Integrations › *Let AI agents use this window* (off by
    default; Allow Agent Control stays on), then select **OK** to save it. The open app then serves
    its agent link (below) at once, without a restart, and the page says the port agents can connect
-   on. With the suite's `AI-MCP` flag the ArtCraft Launcher's switch lets agents in instead
+   on. With the suite's `AI-MCP` flag the Snipe Hub's switch lets agents in instead
    (below). A Nightly SnipeFilm can't take agents in its window; use `mcp --headless` with it. A
    SnipeFilm started with `--control` (or with `SNIPEFILM_CONTROL_PORT` set) serves only that channel
    and publishes no connection file, so plain `mcp` can't find it: start SnipeFilm without
@@ -80,7 +80,7 @@ those files.
 - Who lets agents in: SnipeFilm's own Settings › AI Integrations › *Let AI agents use this window*
   (`integrations.connectAgents`, off by default, also in a preferences file saved before it existed;
   a saved Control Port alone doesn't turn it on). Allow Agent Control off keeps agents out either way. With the
-  suite's `AI-MCP` flag, the ArtCraft Launcher's switch decides instead (its Settings › AI agents ›
+  suite's `AI-MCP` flag, the Snipe Hub's switch decides instead (its Settings › AI agents ›
   *Let AI agents use Craft apps*, which also writes the MCP client entries); the page then also
   shows the agent folders and the closed-app choice.
   On macOS, leave the `AI-MCP` flag off and use SnipeFilm's own setting for now: the launcher lists
@@ -100,7 +100,7 @@ those files.
   work without a window, or answer with an error that says to open it. A session that went headless
   stays headless, so the project doesn't move under the agent.
 - `agent_folders` tells the agent where to put files for SnipeFilm and where it saves:
-  Settings › AI Integrations' folders, else `Documents/ArtCraft/Agents/SnipeFilm`. SnipeFilm does not
+  Settings › AI Integrations' folders, else `Documents/Snipe/Agents/SnipeFilm`. SnipeFilm does not
   hold agents to them yet (`"confined": false`); the folder lock is
   [#4289](https://github.com/steve12345585/SnipeFilm/pull/4289).
 - Only the person changes Settings › AI Integrations: `prefs.set` and `prefs.reset` refuse the
@@ -153,13 +153,13 @@ The release packages ship `snipefilm-cli` alongside the desktop app, so no build
 
 | Install | CLI |
 |---|---|
-| Windows (MSI) | `%LOCALAPPDATA%\Programs\ArtCraft\SnipeFilm\snipefilm-cli.exe` by default (`C:\Program Files\ArtCraft\SnipeFilm\snipefilm-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
+| Windows (MSI) | `%LOCALAPPDATA%\Programs\Snipe\SnipeFilm\snipefilm-cli.exe` by default (`C:\Program Files\Snipe\SnipeFilm\snipefilm-cli.exe` for an all-users install, under `Program Files (x86)` instead for the 32-bit build, or wherever you installed it otherwise), not on `PATH` |
 | Linux (deb, rpm) | `/usr/bin/snipefilm-cli` |
 | macOS | `/Applications/SnipeFilm.app/Contents/MacOS/snipefilm-cli` (inside the app, wherever you put it), or the separate `snipefilm-cli-<version>-macos-<arch>.zip` release asset for use without the app |
 
 ```sh
 # Windows (PowerShell), default install folder
-claude mcp add snipefilm -- "$env:LOCALAPPDATA\Programs\ArtCraft\SnipeFilm\snipefilm-cli.exe" mcp
+claude mcp add snipefilm -- "$env:LOCALAPPDATA\Programs\Snipe\SnipeFilm\snipefilm-cli.exe" mcp
 # Linux, or macOS with the CLI unzipped onto PATH
 claude mcp add snipefilm -- snipefilm-cli mcp
 # macOS, the CLI inside the app

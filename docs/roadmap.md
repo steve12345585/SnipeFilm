@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-09 · **Change:** minor (G3: H.264 High 10 / High 4:2:2 decode in software, so item 3, the alpha gate, B3 and M9 name interlaced and 4:4:4 as left; previously minor: G14: Hindi catalog) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
-> **Naming update (2026-11-08):** First-party feature labels now follow the selected ArtCraft naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
+> **Naming update (2026-11-08):** First-party feature labels now follow the selected Snipe naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
 
 Forward-looking plan: milestones with status, the current focus and what's next, with estimates in
 Opus 5.5 agent-hours (calibration in [target-app-parity.md](target-app-parity.md#calibration)).

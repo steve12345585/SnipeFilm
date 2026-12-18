@@ -320,7 +320,7 @@ pub struct SnipeFilmApp {
     /// How the `--control` listener came up (set by the host): `ui.inspect` reports it under
     /// `control`, so a port that failed to bind is visible to agents, not just stderr (#3313).
     pub control_status: Option<ControlStatus>,
-    /// Agents in the open window through the ArtCraft Launcher's switch (set by the host).
+    /// Agents in the open window through the Snipe Hub's switch (set by the host).
     #[cfg(not(target_arch = "wasm32"))]
     pub agents: agents::Agents,
     /// The workspace the dock area shows: `ui.dock` stays the saved source of truth, and this

@@ -13,7 +13,7 @@
 
 > **Last reviewed:** 2026-10-10 · **Last updated:** 2026-11-09 · **Change:** minor (HLG → SDR conversion matches phones; no readiness estimate changed) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
-> **Naming update (2026-11-08):** First-party feature labels now follow the selected ArtCraft naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
+> **Naming update (2026-11-08):** First-party feature labels now follow the selected Snipe naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
 
 Progress toward parity with Adobe Premiere Pro. This page is the summary; the detail is in
 [docs/target-app-parity.md](docs/target-app-parity.md) (assessment, methodology, calibration),

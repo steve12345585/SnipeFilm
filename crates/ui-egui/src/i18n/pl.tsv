@@ -5,7 +5,7 @@
 # Polish video-editing vocabulary. No proprietary localisation resource, string table or product UI
 # was consulted or copied; add entries the same way. Drafted with AI assistance; not yet reviewed by
 # a native speaker. Commands use the imperative ("Otwórz projekt…"), menus and panels are nouns.
-# Product, format and feature names (SnipeFilm, ArtCraft, ProRes, EDL, AAF…) keep their
+# Product, format and feature names (SnipeFilm, Snipe, ProRes, EDL, AAF…) keep their
 # spelling. Counts are written count-neutral ("Klipy: {n}") so every Polish number reads right.
 #
 # Terms: track = ścieżka, bin = kosz, marker = znacznik, playhead = głowica, In/Out = punkt
@@ -39,7 +39,7 @@
 	Apply Default Transitions to Selection	Zastosuj domyślne przejścia do zaznaczenia
 	Apply Video Transition	Zastosuj przejście wideo
 	Arrange	Rozmieść
-	ArtCraft Website	Strona ArtCraft
+	Snipe Website	Strona Snipe
 	Assembly	Montaż wstępny
 	Attach Proxies…	Dołącz proxy…
 	Audio Channels…	Kanały audio…
@@ -177,7 +177,7 @@
 	Insert Frame Hold Segment	Wstaw segment stopklatki
 	Install Motion Graphics Template…	Zainstaluj szablon grafiki ruchomej…
 	Interpret Footage…	Interpretuj materiał…
-	Join the ArtCraft Discord…	Dołącz do Discorda ArtCraft…
+	Join the Snipe Discord…	Dołącz do Discorda Snipe…
 	Keyboard Shortcuts…	Skróty klawiaturowe…
 	Label	Etykieta
 	Labels…	Etykiety…
@@ -372,7 +372,7 @@
 	Master volume: use the Audio Track Mixer	Głośność główna: użyj miksera ścieżek audio
 	Search	Szukaj
 	Quick Export	Szybki eksport
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	Dołącz do Discorda ArtCraft (discord.gg/vs3eh5YhX)
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	Dołącz do Discorda Snipe (discord.gg/vs3eh5YhX)
 	Cancel	Anuluj
 	OK	OK
 	Interpret Footage	Interpretuj materiał
@@ -415,8 +415,8 @@
 	Delete Caption Track	Usuń ścieżkę napisów
 	Delete Empty Caption Tracks	Usuń puste ścieżki napisów
 	Version {version}	Wersja {version}
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	Niezależnie stworzony nieliniowy edytor wideo w czystym Ruście. Część rodziny ArtCraft.
-	Join the ArtCraft Discord	Dołącz do Discorda ArtCraft
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	Niezależnie stworzony nieliniowy edytor wideo w czystym Ruście. Część rodziny Snipe.
+	Join the Snipe Discord	Dołącz do Discorda Snipe
 	Source code on GitHub	Kod źródłowy w serwisie GitHub
 	Report an issue	Zgłoś problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT LUB Apache-2.0. Czcionki: Inter, Noto Serif i JetBrains Mono (SIL OFL 1.1).

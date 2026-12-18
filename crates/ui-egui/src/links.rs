@@ -1,7 +1,7 @@
 //! Community and project links (Help menu, About dialog, header Discord button, Home screen).
 //!
-//! SnipeFilm is part of the ArtCraft family: the community lives on the ArtCraft Discord, every
-//! app has a page on the ArtCraft website and a public GitHub repository.
+//! SnipeFilm is part of the Snipe family: the community lives on the Snipe Discord, every
+//! app has a page on the Snipe website and a public GitHub repository.
 
 use std::sync::Arc;
 
@@ -17,23 +17,26 @@ use craft::ui::text::SelectableText;
 /// The app's short name, used in the website and repository URLs.
 pub const APP: &str = "snipefilm";
 
-/// The ArtCraft community Discord.
+/// The Snipe community Discord.
 pub const DISCORD: &str = "https://discord.gg/vs3eh5YhX";
-/// The ArtCraft website.
+/// The Snipe website.
 pub const WEBSITE: &str = "https://snipebrowser.com";
-/// SnipeFilm's page on the ArtCraft website.
+/// SnipeFilm's page on the Snipe website.
 pub const APP_PAGE: &str = "https://snipebrowser.com";
 /// SnipeFilm's source repository.
 pub const GITHUB: &str = "https://github.com/steve12345585/SnipeFilm";
 /// New issue on SnipeFilm's repository.
 pub const ISSUES: &str = "https://github.com/steve12345585/SnipeFilm/issues";
+/// SnipeFilm's board on the Snipe support forums.
+pub const FORUM: &str = "https://snipesearch.proboards.com/board/15/snipefilm";
 /// The Lined Script guide, which the Lined Script's help opens.
 pub const LINED_SCRIPT_HELP: &str = "https://github.com/steve12345585/SnipeFilm/blob/main/docs/lined-script.md";
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the ArtCraft Discord…", DISCORD),
-    ("help.website", "ArtCraft Website", WEBSITE),
+    ("help.discord", "Join the Snipe Discord…", DISCORD),
+    ("help.support", "Support Forums…", FORUM),
+    ("help.website", "Snipe Website", WEBSITE),
     ("help.appPage", "SnipeFilm on snipebrowser.com", APP_PAGE),
     ("help.github", "SnipeFilm on GitHub", GITHUB),
     ("help.reportIssue", "Report an Issue…", ISSUES),

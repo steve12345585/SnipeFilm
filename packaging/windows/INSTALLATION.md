@@ -1,6 +1,6 @@
 # Windows installation policy checks
 
-New installations default to the current account under `Programs\ArtCraft\<App>`.
+New installations default to the current account under `Programs\Snipe\<App>`.
 The first setup page offers installation for everyone. Scope is selected before duplicate
 checks and directory costing. An update uses the existing context's remembered exact folder;
 `INSTALLFOLDER` supplied explicitly is never replaced. It is a secure MSI property so the
@@ -38,7 +38,7 @@ reconciled before publication. Nothing here changes macOS/Linux native packaging
 
 The Nightly is not an MSI: it is a single GUI-only ZIP (`snipefilm-<version>-windows-x86_64-nightly.zip`)
 holding `snipefilm.exe` and the notices. It registers no shortcuts, file associations or uninstall
-entry, and it keeps its data in the ArtCraft Launcher's private profile, not in `%APPDATA%\SnipeFilm`.
+entry, and it keeps its data in the Snipe Hub's private profile, not in `%APPDATA%\SnipeFilm`.
 
 ```
 pwsh packaging/windows/package.ps1 -Arch x64 -Nightly -BuildOnly

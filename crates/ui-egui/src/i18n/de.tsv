@@ -5,7 +5,7 @@
 # German video-editing vocabulary. No proprietary localisation resource, string table or product UI
 # was consulted or copied; add entries the same way. Like the German catalogs of the other Craft
 # apps, text addresses the user informally ("du") and commands use the infinitive ("Projekt
-# öffnen…"). Product, format and feature names (SnipeFilm, ArtCraft, Essential Graphics,
+# öffnen…"). Product, format and feature names (SnipeFilm, Snipe, Essential Graphics,
 # EDL, AAF…) keep their spelling. The catalog covers the whole interface: first every menu,
 # including the native macOS app menu, then the rest of the Spanish catalog (panels, dialogs,
 # effects and their parameters, presets, settings, status messages). Strings added later show in
@@ -47,7 +47,7 @@
 	Apply Default Transitions to Selection	Standardübergänge auf Auswahl anwenden
 	Apply Video Transition	Videoübergang anwenden
 	Arrange	Anordnen
-	ArtCraft Website	ArtCraft-Website
+	Snipe Website	Snipe-Website
 	Assembly	Montage
 	Attach Proxies…	Proxys anhängen…
 	Audio	Audio
@@ -201,7 +201,7 @@
 	Install Motion Graphics Template…	Motion-Graphics-Vorlage installieren…
 	Interpret Footage…	Material interpretieren…
 	Iris	Iris
-	Join the ArtCraft Discord…	Dem ArtCraft-Discord beitreten…
+	Join the Snipe Discord…	Dem Snipe-Discord beitreten…
 	Keyboard Shortcuts…	Tastenkürzel…
 	Label	Farbmarkierung
 	Labels…	Farbmarkierungen…
@@ -412,7 +412,7 @@
 	Master volume: use the Audio Track Mixer	Gesamtlautstärke: über das Audiospur-Mischpult
 	Search	Suchen
 	Quick Export	Schnellexport
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	Dem ArtCraft-Discord beitreten (discord.gg/vs3eh5YhX)
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	Dem Snipe-Discord beitreten (discord.gg/vs3eh5YhX)
 	Cancel	Abbrechen
 	OK	OK
 	Interpret Footage	Material interpretieren
@@ -455,8 +455,8 @@
 	Delete Caption Track	Untertitelspur löschen
 	Delete Empty Caption Tracks	Leere Untertitelspuren löschen
 	Version {version}	Version {version}
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	Ein nichtlinearer Videoeditor in reinem Rust, im Clean-Room-Verfahren entwickelt. Teil der ArtCraft-Familie.
-	Join the ArtCraft Discord	Dem ArtCraft-Discord beitreten
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	Ein nichtlinearer Videoeditor in reinem Rust, im Clean-Room-Verfahren entwickelt. Teil der Snipe-Familie.
+	Join the Snipe Discord	Dem Snipe-Discord beitreten
 	Source code on GitHub	Quellcode auf GitHub
 	Report an issue	Problem melden
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Schriften: Inter, Noto Serif und JetBrains Mono (SIL OFL 1.1).

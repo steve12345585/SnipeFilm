@@ -6,8 +6,8 @@ trademarks and are NOT open source. They are not covered by SnipeFilm's MIT OR A
 license, and nothing in that license, in NOTICE or in any other file of this repository grants
 any right to them.
 
-This repository is a fork of FilmCraft (https://github.com/storytold/filmcraft). The ArtCraft
-name, wordmark and marks remain trademarks of the ArtCraft Team; they are not shipped in this
+This repository is a fork of FilmCraft (https://github.com/storytold/filmcraft). The Snipe
+name, wordmark and marks remain trademarks of the Snipe Team; they are not shipped in this
 directory and no right to them is granted or implied here.
 
 Permission

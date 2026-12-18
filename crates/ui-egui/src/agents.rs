@@ -1,7 +1,7 @@
 //! Agents in the open window. While agents may use SnipeFilm, the app serves its control channel on loopback for them, with a token kept in its
 //! data folder, and publishes where in `agent-connection.json` beside it; `snipefilm-cli mcp` reads
 //! that file on every tool call. Who lets agents in: without the suite's `AI-MCP` flag SnipeFilm's
-//! own Settings ▸ AI Integrations (`connectAgents`, off by default); with the flag only the ArtCraft
+//! own Settings ▸ AI Integrations (`connectAgents`, off by default); with the flag only the Snipe
 //! Launcher's switch (Settings › AI agents). When that turns off, the server stops and the file goes, without a
 //! restart. The link, the switch and the Agents page are the framework's
 //! (`craft::automation::agents`, `craft::automation::ui::agents`): while the link runs, its server's requests are

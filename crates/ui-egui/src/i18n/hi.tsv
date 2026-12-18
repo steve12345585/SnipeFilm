@@ -70,7 +70,7 @@
 	59.94 fps Drop-Frame	59.94 fps बूँद-फ़्रेम
 	59.94 fps Non Drop-Frame	59.94 fps नॉन बूँद-फ़्रेम
 	A boxed label with a round pointer; move the label and the pointer follows.	गोल पॉइंटर वाला बॉक्स लेबल; लेबल हिलाने पर पॉइंटर साथ चलता है।
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	एक क्लीन-रूम, शुद्ध Rust नॉन-लिनियर वीडियो एडिटर। ArtCraft परिवार का हिस्सा।
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	एक क्लीन-रूम, शुद्ध Rust नॉन-लिनियर वीडियो एडिटर। Snipe परिवार का हिस्सा।
 	A cut sequence with transitions, effects and music	ट्रांज़िशन, इफ़ेक्ट और संगीत वाली कटी सीक्वेंस
 	A file dialog is already open	फ़ाइल डायलॉग है पहले से खोलें
 	A news-style line that crawls in from the right and leaves at the left.	समाचार जैसी पंक्ति जो दाईं ओर से आती है और बाईं ओर निकल जाती है।
@@ -256,7 +256,7 @@
 	Apply to Selected Clips	चयनित क्लिप्स पर लागू करें
 	Are you sure you want to discard your changes to '{file}'?	क्या आप '{file}' के बदलाव छोड़ना चाहते हैं?
 	Arrange	व्यवस्थित करें
-	ArtCraft Website	ArtCraft वेबसाइट
+	Snipe Website	Snipe वेबसाइट
 	As Shot	जैसा शूट हुआ
 	As shot: {temperature} K, tint {tint}	जैसा शूट हुआ: {temperature} K, टिंट {tint}
 	Aspect	आस्पेक्ट
@@ -1681,9 +1681,9 @@
 	Japanese	जापानी
 	JetBrains Mono	JetBrains मोनो
 	Join Through Edits	जोड़ें आर-पार संपादन
-	Join the ArtCraft Discord	ArtCraft Discord से जुड़ें
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	ArtCraft Discord से जुड़ें (discord.gg/vs3eh5YhX)
-	Join the ArtCraft Discord…	जोड़ें ArtCraft Discord…
+	Join the Snipe Discord	Snipe Discord से जुड़ें
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	Snipe Discord से जुड़ें (discord.gg/vs3eh5YhX)
+	Join the Snipe Discord…	जोड़ें Snipe Discord…
 	Join us on Discord	जोड़ें हमें चालू Discord
 	Justify	जस्टिफ़ाई
 	Kaleidoscope	कैलिडोस्कोप

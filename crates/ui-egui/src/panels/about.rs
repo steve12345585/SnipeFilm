@@ -1,4 +1,4 @@
-//! Help ▸ About SnipeFilm: the framework's About dialog over SnipeFilm's name, version, ArtCraft
+//! Help ▸ About SnipeFilm: the framework's About dialog over SnipeFilm's name, version, Snipe
 //! links and the contributor and model credits baked in at build time (`build.rs`). The dialog
 //! opens its own links (`Cx::open_url`); its automation ids are `AboutDialog`'s.
 
@@ -101,7 +101,7 @@ pub(crate) fn info() -> AboutInfo {
     let code = || IconId::new("code");
     AboutInfo::new(
         crate::os_window::name(),
-        tl!("A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.").to_owned(),
+        tl!("A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.").to_owned(),
         crate::os_window::display_version(),
     )
     .mark(wordmark())

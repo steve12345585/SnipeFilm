@@ -8187,7 +8187,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "chrono",
  "cpal",
@@ -8214,14 +8214,14 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-audio-dsp"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "snipefilm-testkit",
 ]
 
 [[package]]
 name = "snipefilm-automation"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "base64 0.23.1",
  "craft",
@@ -8239,14 +8239,14 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-bitstream"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-media",
 ]
 
 [[package]]
 name = "snipefilm-captions"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-captions",
  "snipefilm-color",
@@ -8257,14 +8257,14 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-cfb"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-cfb",
 ]
 
 [[package]]
 name = "snipefilm-cli"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-media",
  "serde_json",
@@ -8285,7 +8285,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-codecs"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-audio",
  "craft-jpeg",
@@ -8313,7 +8313,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-color"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "proptest",
  "serde",
@@ -8321,7 +8321,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-dng"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-raw",
  "craft-tiff",
@@ -8335,7 +8335,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-edit"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "proptest",
  "serde_json",
@@ -8348,7 +8348,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-engine"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "chrono",
  "craft",
@@ -8388,7 +8388,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-export"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-audio",
  "craft-dpx",
@@ -8423,7 +8423,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-format"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "chrono",
  "craft-docpath",
@@ -8440,7 +8440,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-frame"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "rayon",
  "serde",
@@ -8450,7 +8450,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-geom"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "proptest",
  "serde",
@@ -8458,7 +8458,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-golden"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "pollster 1.0.1",
  "snipefilm-color",
@@ -8475,7 +8475,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-gpu"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "bytemuck",
  "image",
@@ -8496,7 +8496,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-interchange"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-aaf",
  "craft-audio",
@@ -8517,7 +8517,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-isobmff"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-media",
  "proptest",
@@ -8527,7 +8527,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-matroska"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-media",
  "serde_json",
@@ -8536,7 +8536,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-media"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-audio",
  "craft-dpx",
@@ -8564,7 +8564,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-platform"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-video",
  "libc",
@@ -8595,7 +8595,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-project"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "proptest",
  "serde",
@@ -8610,7 +8610,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-render"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "image",
  "rayon",
@@ -8630,7 +8630,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-scopes"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -8639,7 +8639,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-testkit"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "chrono",
  "png 0.18.1",
@@ -8648,7 +8648,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-text"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft",
  "harfrust 0.12.0",
@@ -8662,7 +8662,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-time"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft-time",
  "craft-timeline",
@@ -8670,7 +8670,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-tts"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -8689,7 +8689,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-tts-text"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "chrono",
  "serde",
@@ -8698,7 +8698,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-ui-egui"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "cpu-time",
  "craft",
@@ -8743,7 +8743,7 @@ dependencies = [
 
 [[package]]
 name = "snipefilm-web"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "craft",
  "eframe",
@@ -10960,7 +10960,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.21.3"
+version = "0.21.4"
 dependencies = [
  "serde_json",
  "snipefilm-testkit",

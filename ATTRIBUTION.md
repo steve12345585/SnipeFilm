@@ -151,7 +151,7 @@ carry each font's licence as `OFL-<family>.txt`.
 
 ## First-party brand marks
 
-The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team. They are not open source and
+The Snipe name, wordmark and logos are trademarks of the Snipe Team. They are not open source and
 are not covered by the project licence; they may be used only unmodified and only in the context of
 SnipeFilm, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt). Forks and modified versions must
 remove them (`AGENTS.md`, `## This repository`: attribution).

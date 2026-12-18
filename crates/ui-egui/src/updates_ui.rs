@@ -20,7 +20,7 @@ pub(crate) struct Runtime {
     /// The desktop app turns the check at start on; tests and the web build leave it off.
     #[cfg(not(target_arch = "wasm32"))]
     startup_check: bool,
-    /// The Nightly channel is updated by ArtCraft Launcher, never by this app's updater.
+    /// The Nightly channel is updated by Snipe Hub, never by this app's updater.
     #[cfg(not(target_arch = "wasm32"))]
     disabled: bool,
     #[cfg(not(target_arch = "wasm32"))]
@@ -113,7 +113,7 @@ impl SnipeFilmApp {
         self.updates_rt.startup_check = on;
     }
 
-    /// Turn the updater off: a Nightly build is updated by ArtCraft Launcher, and offering stable
+    /// Turn the updater off: a Nightly build is updated by Snipe Hub, and offering stable
     /// releases here would replace it with a different channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn disable_updates(&mut self) {
@@ -126,7 +126,7 @@ pub(crate) fn check(app: &mut SnipeFilmApp) -> Result<Value, String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         if app.updates_rt.disabled {
-            return Err("Updates are managed by ArtCraft Launcher.".into());
+            return Err("Updates are managed by Snipe Hub.".into());
         }
         app.updates_rt.check_requested = true;
         app.updates_rt.manual_window_open = true;
@@ -368,13 +368,13 @@ mod tests {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod nightly_tests {
-    /// A Nightly build is updated by ArtCraft Launcher: the stable updater must not run, and a
+    /// A Nightly build is updated by Snipe Hub: the stable updater must not run, and a
     /// manual check says so instead of offering a release from another channel.
     #[test]
     fn a_nightly_app_never_asks_the_stable_updater() {
         let mut app = crate::SnipeFilmApp::new(snipefilm_engine::Session::default(), &egui::Context::default());
         app.set_startup_update_check(true);
         app.disable_updates();
-        assert!(super::check(&mut app).unwrap_err().contains("ArtCraft Launcher"));
+        assert!(super::check(&mut app).unwrap_err().contains("Snipe Hub"));
     }
 }

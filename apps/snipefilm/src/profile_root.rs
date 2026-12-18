@@ -52,14 +52,14 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
         let local =
             non_empty_abs_env(env, "LOCALAPPDATA").or_else(|| non_empty_abs_env(env, "USERPROFILE").map(|profile| profile.join("AppData").join("Local")));
         if let Some(local) = local {
-            roots.push(local.join("Programs").join("ArtCraft").join("SnipeFilm"));
-            roots.push(local.join("Programs").join("ArtCraft").join("FilmCraft"));
+            roots.push(local.join("Programs").join("Snipe").join("SnipeFilm"));
+            roots.push(local.join("Programs").join("Snipe").join("FilmCraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(env, key) {
-                roots.push(base.join("ArtCraft").join("SnipeFilm"));
+                roots.push(base.join("Snipe").join("SnipeFilm"));
                 // FilmCraft-era installs.
-                roots.push(base.join("ArtCraft").join("FilmCraft"));
+                roots.push(base.join("Snipe").join("FilmCraft"));
             }
         }
         roots
@@ -215,10 +215,10 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&fixture.root.join("local/Programs/ArtCraft/SnipeFilm")));
-            assert!(roots.contains(&fixture.root.join("pf/ArtCraft/SnipeFilm")));
-            assert!(roots.contains(&fixture.root.join("pf64/ArtCraft/SnipeFilm")));
-            assert!(roots.contains(&fixture.root.join("pf86/ArtCraft/SnipeFilm")));
+            assert!(roots.contains(&fixture.root.join("local/Programs/Snipe/SnipeFilm")));
+            assert!(roots.contains(&fixture.root.join("pf/Snipe/SnipeFilm")));
+            assert!(roots.contains(&fixture.root.join("pf64/Snipe/SnipeFilm")));
+            assert!(roots.contains(&fixture.root.join("pf86/Snipe/SnipeFilm")));
         }
     }
 
