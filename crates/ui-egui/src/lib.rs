@@ -12,6 +12,15 @@
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipefilm.png")),
     accent: Some([0x8b, 0x5c, 0xf6]),
+    id: "snipefilm",
+    name: "SnipeFilm",
+    tagline: "Video editing, color and sound",
+    repo: "steve12345585/SnipeFilm",
+    former_ids: &["filmcraft"],
+    former_names: &["FilmCraft"],
+    developer: "Snipe Group Limited",
+    bundle_id_override: Some("com.snipebrowser.snipefilm"),
+
     ..craft::update::suite::FILMCRAFT
 };
 
