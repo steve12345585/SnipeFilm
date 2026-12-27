@@ -11,6 +11,8 @@ static site in `snipefilm-web-<version>/`:
 | `_headers`, `.htaccess` | Sample header rules for Netlify/Cloudflare Pages and Apache |
 
 There is no server-side code. Upload the folder's contents anywhere that serves static files.
+A release package needs `CRAFT_FONTS_DIR` set to the pinned craft-fonts checkout so the Chinese
+font is included; `package.sh` refuses to package without it.
 
 ## Any path works
 

@@ -36,6 +36,8 @@ wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-time = "1"
 web-sys = { version = "0.3", features = [
+    "AbortController",
+    "AbortSignal",
     "AudioContext",
     "AudioContextOptions",
     "AudioContextState",
@@ -68,6 +70,7 @@ web-sys = { version = "0.3", features = [
     "Navigator",
     "OffscreenCanvas",
     "OffscreenCanvasRenderingContext2d",
+    "RequestInit",
     "Response",
     "StorageManager",
     "UrlSearchParams",

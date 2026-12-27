@@ -59,12 +59,21 @@ windows = { version = "0.62", features = [
     "Win32_Media_MediaFoundation",
     "Win32_System_Com",
     "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 
 # Linux: libva (VA-API) is loaded at run time with libloading (ISC; already in the lockfile through
 # wgpu), so building needs no libva headers and a system without libva simply decodes in software.
 [target.'cfg(target_os = "linux")'.dependencies]
 libloading = "0.8"
+
+[target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
+ash = "0.38"
+filmcraft-gpu = { workspace = true }
+pollster = "1"
+wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "wgsl"] }
 
 [dev-dependencies]
 snipefilm-testkit = { workspace = true }

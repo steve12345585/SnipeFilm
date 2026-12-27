@@ -1,6 +1,6 @@
 # Where SnipeFilm falls short of Premiere Pro
 
-> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-09 · **Change:** minor (G3: H.264 High 10 / High 4:2:2 decode in software, so G3 is now interlaced and 4:4:4 camera media; previously minor: G14: Hindi catalog) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
+> **Last reviewed:** 2026-10-12 · **Last updated:** 2026-12-11 · **Change:** minor (G5: VP8 hardware decode on Windows listed; G3: H.264 High 10 / High 4:2:2 decode in software, so G3 is now interlaced and 4:4:4 camera media; G10: the export image overlay applies its EXIF Orientation; previously minor: G14: Hindi catalog; NVENC H.265 encode on Linux) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
 > **Naming update (2026-11-08):** First-party feature labels now follow the selected Snipe naming scheme in [PR #1880](https://github.com/steve12345585/SnipeFilm/pull/1880). Capabilities, estimates and parity scores were not re-measured.
 
@@ -9,7 +9,7 @@ work. This is the work list: agents should prefer it over adding checklist items
 [target-app-parity.md](target-app-parity.md); estimates are Opus 5.5 agent-hours, calibrated there.
 When you close or shrink a gap, update its entry, its parity doc and the revision history.
 
-Summary by kind: **feature gaps** G1, G2, G12, G13, G18, G19; **UI / UX** G8; **file formats**
+Summary by kind: **feature gaps** G1, G2, G12, G13, G18; **UI / UX** G8; **file formats**
 G2, G10, G13, G15; **codecs** G3, G10; **hardware** G5; **localization** G14; **stability and
 platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement** G1, G6, G7;
 **web** G20.
@@ -34,7 +34,7 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 | G16 | Performance reports on 0.5.0 | performance | partly | 30–60 h |
 | G17 | Audio device and playback reliability | stability | partly | 20–40 h |
 | G18 | Effects depth: approximations and missing behaviour | feature | no | 60–110 h |
-| G19 | Speech to text off in release builds | feature, AI | no | 5–10 h |
+| G19 | ~~Speech to text off in release builds~~ (closed: on in releases, download notice) | feature, AI | no | 0 h |
 | G20 | The web app shell | platforms | no | 40–80 h |
 
 ## G1. Nothing compares our output with Premiere's
@@ -101,15 +101,17 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 - **Have:** a graphics start-up fallback (#820): after two starts in a row that died within 15 s
   of launch without painting (a driver crash in wgpu instance / device creation; hangs, later
   crashes and concurrent instances don't count), the next launch moves on to DirectX 12 only
-  (Windows) or the integrated GPU (Linux, #2553), then a software adapter (WARP, lavapipe,
-  llvmpipe) with CPU compositing, and keeps the mode that works; a start-up error wgpu reports
+  (Windows) or the integrated GPU (Linux, #2553). On 64-bit Windows, FilmCraft then tries
+  hardware OpenGL (#525). The last fallback is a software adapter (WARP, lavapipe,
+  llvmpipe) with CPU compositing. FilmCraft keeps the mode that works. A start-up error wgpu reports
   moves on in the same process, and a wgpu panic before the app exists saves the next mode and
   starts SnipeFilm again in it, once. A saved fallback that no longer works goes back to the
   default, and when every mode fails the message lists each one with its error (#4616, #2581). On
   Windows, each mode is first tested in a child process with a time limit, so a driver that hangs
   moves on instead of leaving SnipeFilm with no window (#4617, #1061), and Intel Gen 9 to Gen 11
   graphics draw through DirectX 12 by default (#2139, #512). A fallback mode shows a notice with
-  Use Default Graphics; `--graphics default|dx12|low-power|software` picks a mode by hand. An
+  Use Default Graphics. `--graphics default|dx12|opengl|low-power|software` picks a mode by hand
+  where supported. Use `--graphics default` to retry hardware after a saved software fallback. An
   explicit `WGPU_BACKEND` stays in charge. On Windows, a GPU that Vulkan lists through two
   installed versions of one driver (GPUs on different driver packages) draws with the newer one
   instead of dying inside the stale one (`snipefilm_gpu::adapter`). On macOS, the one OS symbol
@@ -117,9 +119,10 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
   looked up at run time (#673, #661). Pull-request CI: `cargo xtask ci` on Linux for every pull
   request (`ci.yml`), clippy and the tests of the crates with Windows-only code on Windows for pull
   requests that touch them (`ci-windows.yml`, #4649), and with the `full-ci` label the unsigned
-  Nightly built and checked on all three platforms (`nightly-build.yml`).
-- **Missing:** a launch that never fails; tests on macOS for pull requests, and on Windows beyond
-  the crates with Windows-only code.
+  Nightly built and checked on all three platforms (`nightly-build.yml`) and the tests of the crates
+  with macOS-only code on macOS (`ci-macos.yml`, #5543), which `main` also runs after merges.
+- **Missing:** a launch that never fails; tests on macOS for pull requests without the label, and on
+  Windows beyond the crates with Windows-only code.
 - **Evidence:** open reports: Windows 11 does not run or fails after setup (#380, #582), Intel HD
   graphics (#2205), crash on new project + import (#439), "it just keeps crashing" (#687); the
   Windows start-up reports date from before the fallbacks above, and several are waiting on their
@@ -135,15 +138,16 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 
 ## G5. Hardware acceleration is partial
 
-- **Have:** hardware decode on macOS (VideoToolbox H.264 / HEVC), Windows (Media Foundation /
-  D3D11: H.264, HEVC, VP9, AV1) and Linux (VA-API and NVDEC: H.264, HEVC); hardware encode
+- **Have:** hardware decode on macOS (VideoToolbox H.264 / HEVC / VP9 / AV1), Windows (Media Foundation /
+  D3D11: H.264, HEVC, VP8, VP9, AV1) and Linux (VA-API: H.264, HEVC, VP8, VP9, AV1; NVDEC: H.264, HEVC, VP8); hardware encode
   VideoToolbox H.264 / HEVC 8-bit, NVENC H.264 (Windows, Linux) and HEVC incl. Main 10 HDR
-  (Windows), and AV1 Main 8-bit / Main 10 HDR (Windows only); GPU compositing, blend modes, 34 effect ids incl. Color Grading basic / creative / vignette,
+  (Windows and Linux), and AV1 Main 8-bit / Main 10 HDR (Windows only); AMD AMF H.264 / HEVC and
+  Intel Quick Sync H.264 / HEVC / AV1 (Windows); GPU compositing, blend modes, 34 effect ids incl. Color Grading basic / creative / vignette,
   GPU export rendering (#421).
 - **Missing:** zero-copy decoded frames into wgpu (every frame is read back to the CPU and
   re-uploaded); VideoToolbox Main 10 / HDR HEVC encode and B-frames; ProRes hardware decode /
-  encode on Apple silicon; Intel Quick Sync and AMD AMF encoders (and their 4:2:2 decode);
-  VA-API VP9 / AV1 and VA-API encode; HEVC encode on Linux; ~48 of Premiere's
+  encode on Apple silicon; Intel Quick Sync and AMD 4:2:2 decode;
+  VA-API encode; ~48 of Premiere's
   ~82 accelerated effects (keys, masks, Color Grading curves / wheels / HSL, distortions, transitions);
   external video I/O (DeckLink / AJA, Mercury Transmit), control surfaces (EUCON / Mackie);
   a CPU fallback adapter renders everything on the CPU (#632).
@@ -189,7 +193,7 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 ## G8. UI fidelity: monitor handles, Effect Controls, docking
 
 - **Missing:** on-screen transform handles for Motion / Transform in the Program monitor (#639);
-  Effect Controls keyframe zoom bar, draggable divider, row lines (#640–#645); panel docking
+  Effect Controls draggable divider, row lines (#640–#643); panel docking
   rearrangement (#493); filmstrip thumbnails (#614);
   Freeform bins and middle-mouse pan (#579);
   Program monitor Button Editor (+) (#431); keyframe curves for Position (#448); transition
@@ -233,8 +237,9 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
   AI / EPS, and the rarer DPX layout, run-length encoding (Targa and DPX stills and sequences import
   since #821, packed 10/12-bit and Y'CbCr DPX since #841, deeper than 8 bits kept at 8); transparent
   video (#402); Sony start timecode in `rtmd` (#460); stereo 3D flag (#500); MKV multi-audio (#601);
-  EXIF Orientation on DNG stills and on the export image
-  overlay (`load_overlay` in `crates/export/src/pipeline.rs`); JPEG, PNG, WebP and other TIFF stills
+  EXIF Orientation on DNG stills (the export image overlay, which may be a PNG, JPEG, WebP, TIFF,
+  GIF or BMP, applies the one a PNG, JPEG, WebP or TIFF carries, except a WebP or PNG whose EXIF
+  chunk starts with an `Exif\0\0` prefix, decoded unturned); JPEG, PNG, WebP and other TIFF stills
   apply it since #1583, except a WebP or PNG whose EXIF chunk starts with an `Exif\0\0` prefix
   (decoded unturned). Projects saved before #1583 kept the stored size of a portrait still, so
   one already placed in a sequence showed upright but scaled up by the photo's aspect ratio
@@ -261,7 +266,8 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 - **Missing:** Object Mask (Premiere 26.0, #406, #694), Generative Extend (needs a large video
   model; not reachable locally), media-intelligence search, caption translation, model-based
   Enhance Speech, Auto Reframe beyond heuristics, auto colour, Auto-Tag Audio Types.
-- **Have:** local Whisper transcription (off in releases, G19), Kokoro-82M text-to-speech
+- **Have:** project-wide source transcript phrase search with context and source-time navigation (Text → Search;
+  `docs/transcripts.md`), local Whisper transcription (in releases since G19), Kokoro-82M text-to-speech
   narration (#278), scene edit detection, colour match.
 - **Needs:** openly licensed models we can ship. **150–300 h.**
 
@@ -275,7 +281,7 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
   sequences (half float, linear, uncompressed; #806); AAC Audio (audio-only `.m4a`, or ADTS
   `.aac`; #814); MP3 (`.mp3`, our own Layer III encoder, CBR 32-320 kbit/s, 16-48 kHz, mono /
   joint stereo; #977); ProRes 4444 / 4444 XQ in the export UI (#342); AV1 Main 8-bit and Main 10 HDR
-  hardware export through NVIDIA NVENC on Windows only.
+  hardware export through NVIDIA NVENC or Intel Quick Sync on Windows only.
   AS-10 / AS-11, XDCAM HD MXF, P2, PIZ / PXR24 / B44 / DWA OpenEXR compression, MP3 audio,
   interlaced encoding, smart render, HEVC software encoder (HEVC exists only where a hardware
   encoder does).
@@ -288,6 +294,9 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
   explicit 128/255 alpha threshold; decoded synthetic animation tests cover moving transparent
   regions and clearing prior frames. Partial transparency remains a GIF limitation. See the
   [export README](../crates/export/README.md). No readiness estimate changes.
+- **Uncompressed QuickTime:** written as 8-bit 4:2:2 `2vuy`, 10-bit 4:2:2 `v210` or 24-bit RGB
+  `raw `. Export tone-maps HDR sequences to SDR. The `v210` writer packs 10-bit samples from an
+  8-bit SDR render, so it cannot preserve 10-bit source precision. Reading landed in #2415.
 - **Estimate:** 60–110 h. Doc: [file-format-parity.md](file-format-parity.md).
 
 ## G14. Localization: 2 of the 12 key languages missing (Arabic, Vietnamese)
@@ -377,11 +386,21 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
   them moves them all in one undo step (#3150).
 - **Estimate:** 60–110 h.
 
-## G19. Speech to text off in release builds
+## G19. Speech to text off in release builds (closed)
 
-- **Missing:** the `whisper` feature is off by default and in releases, so Transcribe Sequence,
-  text-based editing and auto captions need a source build.
-- **Estimate:** 5–10 h (model download UX, licence check).
+- **Done:** `whisper` is a default feature of the `filmcraft` and `filmcraft-cli` apps, so
+  release builds transcribe. Transcribe without the model asks first (size, source, licence, the
+  audio stays local), downloads it as a cancellable background job and then transcribes. Settings
+  ▸ Media Analysis & Transcription removes a downloaded model. The licences are disclosed, not
+  cleared: see [transcripts.md](transcripts.md#models).
+- **Limits:** the release configuration was only built on macOS arm64 (riscv64, FreeBSD and
+  Windows-ARM now compile candle too). Measured on an Apple M1 Ultra (clean
+  `cargo build --release -p filmcraft -p filmcraft-cli`, #2507, with FilmCraft's own engine before
+  craft-asr): Whisper added about 7 s (4%) to the build, 2.8 MB (5.5%) to `filmcraft` and 2.8 MB
+  (7.5%) to `filmcraft-cli`. craft-asr also builds `tokenizers` with Oniguruma (C); not
+  remeasured. The catalogue and the guarded downloader are craft-asr's; the licence labels stay a
+  FilmCraft table until craft-asr carries them.
+- **Estimate:** 0 h.
 
 ## G20. The web app shell
 

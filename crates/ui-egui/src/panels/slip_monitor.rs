@@ -55,8 +55,8 @@ pub fn active(app: &SnipeFilmApp) -> bool {
 /// The slip offset as a signed sequence timecode (`+00:00:05:20`).
 pub fn offset_timecode(app: &SnipeFilmApp, info: &Value) -> String {
     let n = info["offsetFrames"].as_i64().unwrap_or(0);
-    let (rate, df) = app.session.active_sequence().map(|q| (q.settings.frame_rate, q.settings.drop_frame)).unwrap_or_default();
-    let tc = format_time(rate.tick_of(n.saturating_abs()), rate, df, TimeDisplay::Timecode, 48000);
+    let (rate, df, display) = app.session.active_sequence().map(|q| (q.settings.frame_rate, q.settings.drop_frame, q.settings.display)).unwrap_or_default();
+    let tc = format_time(rate.tick_of(n.saturating_abs()), rate, df, display, 48000);
     format!("{}{tc}", if n < 0 { "-" } else { "+" })
 }
 

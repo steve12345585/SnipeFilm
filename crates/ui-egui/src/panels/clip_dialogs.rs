@@ -14,6 +14,7 @@ use craft::ui::text::NumberField;
 use snipefilm_project::{AudioChannelMap, AudioChannels, ItemKind, TrackKind};
 use serde_json::{Value, json};
 
+use super::attributes_dialog;
 use super::command_forms::{self, Accepted, FormOwner};
 use crate::SnipeFilmApp;
 
@@ -36,12 +37,6 @@ fn meta(command: &str) -> Option<(&'static str, &'static str)> {
     })
 }
 
-fn intrinsic_video() -> [(&'static str, &'static str); 3] {
-    [("motion", tl!("Motion")), ("opacity", tl!("Opacity")), ("timeRemapping", tl!("Time Remapping"))]
-}
-fn intrinsic_audio() -> [(&'static str, &'static str); 3] {
-    [("volume", tl!("Volume")), ("channelVolume", tl!("Channel Volume")), ("panner", tl!("Panner"))]
-}
 fn formats() -> [(&'static str, &'static str); 4] {
     [("mono", tl!("Mono")), ("stereo", tl!("Stereo")), ("5.1", "5.1"), ("adaptive", tl!("Adaptive"))]
 }
@@ -95,6 +90,17 @@ pub fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, id: &str, params: &Val
         app.ui.status = e.clone();
         return Some(Err(e));
     }
+    // "Don't show until next copy": paste the choice kept for the copied clip
+    if id == attributes_dialog::PASTE
+        && let Some(choice) = app.session.state.attribute_choice.clone()
+    {
+        let pasted = app.session.execute(id, choice).map_err(|e| e.to_string());
+        app.ui.status = match &pasted {
+            Ok(_) => tl!("Attributes pasted with the last choice. Copy a clip to choose again.").to_string(),
+            Err(e) => e.clone(),
+        };
+        return Some(pasted);
+    }
     let (values, info) = defaults(app, id);
     let (title, key) = meta(id)?;
     let mut fields = fields_from_json(&values);
@@ -107,11 +113,9 @@ pub fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, id: &str, params: &Val
         // nothing focused, as the root says.
         let typed_in = matches!(form_command.as_str(), "clip.nest" | "clip.rename");
         let refused = fields.text(DURATION_ERROR).is_some_and(|text| !text.is_empty());
-        ParamDialog::command(key, title, params_for(&form_command, &form_info, fields))
-            .ok_enabled(!refused)
-            .values(Bind::bound(fields))
-            .opens_on_field(typed_in)
-            .shaped(command_forms::width(command_forms::CLIP_DIALOG))
+        let dialog = ParamDialog::command(key, title, params_for(&form_command, &form_info, fields));
+        let dialog = if form_command == attributes_dialog::PASTE { dialog.ok_label(tl!("Paste").into()) } else { dialog };
+        dialog.ok_enabled(!refused).values(Bind::bound(fields)).opens_on_field(typed_in).shaped(command_forms::width(command_forms::CLIP_DIALOG))
     });
     Some(command_forms::open(app, ctx, form, Box::new(Owner { command, info })))
 }
@@ -177,7 +181,8 @@ fn defaults(app: &SnipeFilmApp, id: &str) -> (Value, Value) {
             let sub = s.state.project_selection.iter().find_map(|i| s.project.item(*i).filter(|it| matches!(it.kind, ItemKind::Subclip { .. })));
             let Some(it) = sub else { return (json!({}), Value::Null) };
             let ItemKind::Subclip { parent, range, restrict_trims } = &it.kind else { return (json!({}), Value::Null) };
-            let rate = s.project.item(*parent).and_then(|p| p.as_media()).map(|m| m.frame_rate()).unwrap_or_default();
+            // the frames clip.editSubclip reads: those of the media the chain of subclips ends in
+            let rate = s.project.item_rate(*parent);
             (
                 json!({"item": it.id.0, "startFrame": rate.frame_at(range.start), "endFrame": rate.frame_at(range.end()), "restrictTrims": restrict_trims, "convertToMaster": false}),
                 json!({"name": it.name, "fps": rate.as_f64()}),
@@ -276,16 +281,6 @@ fn fields_from_json(value: &Value) -> DialogFields {
 }
 
 fn prepare_fields(command: &str, info: &Value, fields: &mut DialogFields) {
-    if matches!(command, "edit.pasteAttributes" | "edit.removeAttributes") {
-        let selected = fields.list("effects").map(|v| v.into_owned()).unwrap_or_default();
-        if let Some(effects) = info["effects"].as_array() {
-            for effect in effects {
-                if let Some(id) = effect[0].as_str() {
-                    fields.set(format!("effect.{id}"), selected.iter().any(|v| matches!(v, FieldValue::Text(s) if s == id)));
-                }
-            }
-        }
-    }
     if command == "clip.audioChannels" && !info["items"].as_bool().unwrap_or(false) {
         let selected = fields.list("channels").map(|v| v.into_owned()).unwrap_or_default();
         for c in 0..info["channels"].as_u64().unwrap_or(2).max(2) {
@@ -410,38 +405,7 @@ fn clips_row(channels: u16) -> Param {
 fn params_for(command: &str, info: &Value, fields: &DialogFields) -> Vec<Param> {
     let mut p = Vec::new();
     match command {
-        "edit.pasteAttributes" | "edit.removeAttributes" => {
-            if command == "edit.removeAttributes" {
-                // A note over the rows, keyed `removeAttributes.hint`.
-                p.push(Param::read_only_text("hint", "", tl!("Ticked attributes are removed from the selected clips.")));
-            }
-            let has_video = info["video"].as_bool().unwrap_or(true);
-            let has_audio = info["audio"].as_bool().unwrap_or(true);
-            p.push(Param::section(tl!("Video Attributes")));
-            for (k, l) in intrinsic_video() {
-                let row = bool_row(k, l);
-                p.push(if has_video { row } else { row.disabled() });
-            }
-            p.push(Param::section(tl!("Audio Attributes")));
-            for (k, l) in intrinsic_audio() {
-                let row = bool_row(k, l);
-                p.push(if has_audio { row } else { row.disabled() });
-            }
-            p.push(Param::section(tl!("Effects")));
-            let effects = info["effects"].as_array().cloned().unwrap_or_default();
-            if effects.is_empty() {
-                p.push(Param::read_only_text("noEffects", "", tl!("No effects")));
-            }
-            for effect in effects {
-                if let (Some(id), Some(name)) = (effect[0].as_str(), effect[1].as_str()) {
-                    p.push(bool_row(format!("effect.{id}"), crate::i18n::t(name).to_owned()));
-                }
-            }
-            if command == "edit.pasteAttributes" {
-                p.push(Param::separator("scaleTimesRule"));
-                p.push(bool_row("scaleTimes", tl!("Scale Attribute Times")));
-            }
-        }
+        attributes_dialog::PASTE | attributes_dialog::REMOVE => p = attributes_dialog::rows(command, info, fields),
         "file.newOfflineFile" => {
             for (k, l) in [("fileName", tl!("File Name:")), ("name", tl!("Clip Name:")), ("tapeName", tl!("Tape Name:")), ("description", tl!("Description:"))]
             {
@@ -592,9 +556,16 @@ impl FormOwner for Owner {
     }
     fn accept(&mut self, app: &mut SnipeFilmApp, ctx: &egui::Context, result: &ParamResult) -> Accepted {
         let value = serde_json::to_value(&result.fields).unwrap_or(Value::Null);
-        match app.session.execute(&self.command, finish(&self.command, &value, &self.info)) {
+        let params = finish(&self.command, &value, &self.info);
+        match app.session.execute(&self.command, params.clone()) {
             Ok(_) => {
                 result.remember(ctx);
+                if self.command == attributes_dialog::PASTE
+                    && attributes_dialog::keeps_choice(&result.fields)
+                    && self.info["copied"] == attributes_dialog::copied(&app.session)
+                {
+                    app.session.state.attribute_choice = Some(params);
+                }
                 Accepted::Close
             }
             Err(e) => Accepted::Refused(e.to_string()),
@@ -606,18 +577,20 @@ impl FormOwner for Owner {
 fn finish(command: &str, fields: &Value, info: &Value) -> Value {
     let mut p = fields.clone();
     match command {
-        "edit.pasteAttributes" | "edit.removeAttributes" => {
-            if let Some(m) = p.as_object_mut() {
-                let keys: Vec<String> = m.keys().filter(|key| key.starts_with("effect.")).cloned().collect();
-                if !keys.is_empty() {
-                    let effects: Vec<String> = keys
-                        .into_iter()
-                        .filter_map(|key| {
-                            let selected = m.remove(&key).and_then(|value| value.as_bool()).unwrap_or(false);
-                            selected.then(|| key["effect.".len()..].to_string())
-                        })
-                        .collect();
-                    m.insert("effects".into(), json!(effects));
+        attributes_dialog::PASTE | attributes_dialog::REMOVE => return attributes_dialog::finish(command, fields),
+        "clip.makeSubclip" if p["clip"].is_number() => {
+            // Confirm against the media rate displayed when the dialog opened. Untouched fields
+            // keep their exact opening ticks, including ranges shorter than one media frame.
+            if let Some(fields) = p.as_object_mut() {
+                let rate = filmcraft_time::FrameRate { num: info["rateNum"].as_i64().unwrap_or(24), den: info["rateDen"].as_i64().unwrap_or(1) };
+                for (key, ticks) in [("startFrame", "start"), ("endFrame", "end")] {
+                    if let Some(value) = fields.remove(key) {
+                        if value == info[key] {
+                            fields.insert(ticks.into(), info[ticks].clone());
+                        } else if let Some(frame) = value.as_i64() {
+                            fields.insert(ticks.into(), json!(rate.tick_of(frame).0));
+                        }
+                    }
                 }
             }
         }
@@ -664,6 +637,20 @@ fn finish(command: &str, fields: &Value, info: &Value) -> Value {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    #[test]
+    fn timeline_subclip_confirms_exact_opening_ticks_and_interprets_edits_at_the_displayed_rate() {
+        let fields = json!({"clip": 1, "startFrame": 0, "endFrame": 0});
+        let info = json!({"startFrame": 0, "endFrame": 0, "start": 0, "end": filmcraft_time::FrameRate::FPS_60.tick_of(1).0,
+            "rateNum": 24, "rateDen": 1});
+        let untouched = finish("clip.makeSubclip", &fields, &info);
+        assert_eq!(untouched["end"], info["end"]);
+        let mut edited = fields;
+        edited["endFrame"] = json!(48);
+        let confirmed = finish("clip.makeSubclip", &edited, &info);
+        assert_eq!(confirmed["end"], filmcraft_time::FrameRate::FPS_24.tick_of(48).0);
+        assert!(!confirmed.as_object().unwrap().contains_key("endFrame"));
+    }
 
     /// Speed/Duration seeds Maintain Audio Pitch from the first selected clip; pressing OK without
     /// touching it must not overwrite the other clips' settings (#1684).

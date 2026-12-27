@@ -152,7 +152,7 @@ fn row(app: &mut SnipeFilmApp, ui: &mut egui::Ui, clip: ClipId, it: &TrackItem, 
     let mut field = Field::new(label.to_string());
     if nav {
         // The keyframe navigator at the row's end, so the navigators of a section stand in one column.
-        field = field.trailing(|ui, _| properties_nav(&mut app.borrow_mut(), ui, clip, it, mt, effect, param));
+        field = field.trailing(|ui, _| properties_nav(&mut app.borrow_mut(), ui, clip, it, mt, prop));
     }
     field.show(ui, |ui, _| {
         Row::new().show(ui, |ui, _| {
@@ -280,7 +280,7 @@ pub fn properties_panel(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: egui::R
                                     let level = Prop {
                                         effect: "volume",
                                         param: "level",
-                                        label: tl!("Level"),
+                                        label: crate::i18n::tr_ctx("audio.volume", "Level"),
                                         range: (-96.0, 15.0),
                                         step: 0.1,
                                         decimals: 1,

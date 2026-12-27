@@ -1,8 +1,8 @@
 //! Native, content-addressed project-folder storage: convert a standard project into a folder of
 //! verified bin and item records and back, save changed records as one revision, and recover a
-//! historical cut. The `project_folder` example is a developer CLI over this module. See
-//! docs/project-files.md.
-use crate::{MAX_PROJECT_BYTES, atomic_write_new};
+//! historical cut. [`FolderSnapshot`] is an editor's open folder. The `project_folder` example is
+//! a developer CLI over this module. See docs/project-files.md.
+use crate::{Loaded, MAX_PROJECT_BYTES, atomic_write_new};
 use craft_fcproj_format::records::ProjectRecords;
 use snipefilm_media::reader::read_regular_file_bounded;
 use serde::{Deserialize, Serialize};
@@ -13,11 +13,22 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
+mod checkpoint;
+mod editor;
+mod moves;
+mod overlay;
 mod paths;
 mod recovery;
+mod retention;
 mod revisions;
 
-pub use recovery::{history, rescue, restore_copy};
+pub use checkpoint::{Checkpoint, CheckpointStore, load_checkpoint};
+pub use editor::{Departure, DepartureCut, FolderRead, FolderSnapshot, SaveResult, TransferSave};
+pub use moves::{BinCopy, MoveBackup};
+pub use recovery::{editor_cut, historical_sequences, history, move_backups, recovered_item, recovery_versions, rescue, restore_copy};
+pub use retention::{
+    CleanupOutcome, RetentionPolicy, clean_up, clean_up_confirmed, configure_retention, keep_version, preview_cleanup, retention_policy, set_retention_policy,
+};
 pub use revisions::{checkout, publish, save, save_records, save_with};
 
 /// The manifest file inside a project folder. Publishing it commits a conversion or revision.
@@ -26,16 +37,34 @@ const FORMAT: &str = "snipefilm.project-folder";
 const MANIFEST_LIMIT: u64 = 16 << 20;
 const RECORD_LIMIT: usize = 100_000;
 
-#[derive(Serialize, Deserialize)]
+// A build that doesn't know a field refuses the folder rather than saving without it.
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Manifest {
     format: String,
     layout: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     revision: Option<revisions::Revision>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    copies: Vec<BinCopy>,
     envelope: String,
     bins: Vec<(u64, String)>,
     items: Vec<(u64, String)>,
+}
+
+impl Manifest {
+    /// The digest of every record.
+    fn hashes(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.envelope).chain(self.bins.iter().chain(&self.items).map(|(_, hash)| hash))
+    }
+
+    fn number(&self) -> u64 {
+        self.revision.as_ref().map_or(0, |revision| revision.number)
+    }
+
+    fn same_records(&self, other: &Self) -> bool {
+        self.envelope == other.envelope && self.bins == other.bins && self.items == other.items && self.copies == other.copies
+    }
 }
 
 fn invalid(reason: impl std::fmt::Display) -> io::Error {
@@ -65,13 +94,18 @@ fn check_hash(hash: &str) -> io::Result<()> {
 }
 
 fn load_payload(folder: &Path, hash: &str, remaining: &mut u64) -> io::Result<Value> {
+    Ok(serde_json::from_slice(&read_payload(folder, hash, remaining)?)?)
+}
+
+/// The whole record `hash`, of no more than the `remaining` bytes, which it is taken from.
+fn read_payload(folder: &Path, hash: &str, remaining: &mut u64) -> io::Result<Vec<u8>> {
     check_hash(hash)?;
     let bytes = read_member(&folder.join(hash), *remaining)?;
     if digest(&bytes) != hash {
         return Err(invalid("SHA-256 mismatch"));
     }
     *remaining -= bytes.len() as u64;
-    Ok(serde_json::from_slice(&bytes)?)
+    Ok(bytes)
 }
 
 fn load_group(folder: &Path, kind: &str, entries: &[(u64, String)], budget: &mut u64) -> io::Result<BTreeMap<u64, Value>> {
@@ -106,8 +140,12 @@ fn read_records(folder: &Path, manifest: &Manifest) -> io::Result<ProjectRecords
     check_manifest(manifest)?;
     let mut budget = MAX_PROJECT_BYTES;
     let envelope = load_payload(folder, &manifest.envelope, &mut budget).map_err(|e| invalid(format!("project metadata: {e}")))?;
-    let bins = load_group(folder, "bin", &manifest.bins, &mut budget)?;
+    let mut bins = load_group(folder, "bin", &manifest.bins, &mut budget)?;
     let items = load_group(folder, "item", &manifest.items, &mut budget)?;
+    if manifest.copies.iter().any(|copy| !items.contains_key(&copy.copy)) {
+        return Err(invalid("missing sequence copy"));
+    }
+    moves::rename_entries(&mut bins, &manifest.copies, moves::Side::Read)?;
     Ok(ProjectRecords { envelope, bins, items })
 }
 
@@ -123,10 +161,9 @@ fn encode_at(folder: &Path, records: ProjectRecords, destination: &Path) -> io::
 /// makes of it (with its repairs, such as a raised `next_id`).
 fn decode_at(folder: &Path, mut records: ProjectRecords, destination: &Path) -> io::Result<(Vec<u8>, snipefilm_project::Project)> {
     paths::rebase(&mut records, &folder.join(ROOT), destination)?;
-    let document = records.into_document().map_err(invalid)?;
-    let bytes = serde_json::to_vec(&document)?;
-    let project = crate::decode(&bytes).map_err(invalid)?.project;
-    Ok((bytes, project))
+    let bytes = serde_json::to_vec(&records.into_document().map_err(invalid)?)?;
+    let loaded = crate::decode(&bytes).map_err(invalid)?;
+    Ok((bytes, loaded))
 }
 
 fn write_payload(folder: &Path, value: Value, write_new: &mut impl FnMut(&Path, &[u8]) -> io::Result<()>) -> io::Result<String> {
@@ -161,11 +198,20 @@ fn materialize(folder: &Path, records: ProjectRecords, mut write_new: impl FnMut
     let mut group = |values: BTreeMap<u64, Value>| -> io::Result<Vec<_>> {
         values.into_iter().map(|(id, value)| Ok((id, write_payload(folder, value, &mut write_new)?))).collect()
     };
-    Ok(Manifest { format: FORMAT.to_owned(), layout: 1, revision: None, envelope, bins: group(records.bins)?, items: group(records.items)? })
+    Ok(Manifest {
+        format: FORMAT.to_owned(),
+        layout: 1,
+        revision: None,
+        copies: Vec::new(),
+        envelope,
+        bins: group(records.bins)?,
+        items: group(records.items)?,
+    })
 }
 
 /// Split the standard project at `source` into the new folder `folder`, writing each member
-/// through `write_new`. The manifest is written last, after the reassembled project verifies.
+/// through `write_new`: [`publish`], or a stand-in for it that watches or interrupts each write.
+/// The manifest is written last, after the reassembled project verifies.
 pub fn pack(source: &Path, folder: &Path, mut write_new: impl FnMut(&Path, &[u8]) -> io::Result<()>) -> io::Result<()> {
     let records = records_from(source, folder)?;
     fs::create_dir(folder)?; // Exclusively reserve a fresh destination. Never adopt an existing directory.

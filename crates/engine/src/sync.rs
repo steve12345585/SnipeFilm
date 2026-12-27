@@ -93,14 +93,14 @@ pub fn project_clip(p: &Project, item: ItemId) -> Option<SyncClip> {
     let range = sub.unwrap_or(TimeRange::new(Tick::ZERO, m.duration()));
     let rate = m.frame_rate();
     let in_point = m.mark_in.filter(|_| sub.is_none()).unwrap_or(range.start);
-    let out_point = m.mark_out.filter(|_| sub.is_none()).map(|o| o + rate.frame_duration()).unwrap_or(range.end());
+    let out_point = marked_end(m.mark_out.filter(|_| sub.is_none()), rate).unwrap_or(range.end());
     Some(SyncClip {
         item,
         name: it.name.clone(),
         range,
         in_point,
         out_point,
-        timecode: start_timecode(m),
+        timecode: m.timecode_start(),
         markers: m.markers.iter().map(|k| (k.start, k.name.clone())).collect(),
     })
 }
@@ -119,7 +119,7 @@ pub fn timeline_clip(p: &Project, ti: &TrackItem) -> SyncClip {
         range,
         in_point: range.start,
         out_point: range.end(),
-        timecode: media.map(|(_, m, _)| start_timecode(m)).unwrap_or(Tick::ZERO),
+        timecode: media.map_or(Tick::ZERO, |(_, m, _)| m.timecode_start()),
         markers,
     }
 }

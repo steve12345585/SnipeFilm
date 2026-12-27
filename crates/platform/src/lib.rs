@@ -8,15 +8,17 @@
 //! Linux with neither) registration does nothing and reports [`Availability::Unavailable`]. It also registers a
 //! hardware H.264 encoder factory (`snipefilm_export::register_encoder`) that only acts when an
 //! export asks for it (`ExportSettings::hardware_encoding` = `Auto`), see `hardware_encode`; on
-//! macOS and on Windows (NVENC, [`nvenc`]) it also makes the H.265 export format available, and on Windows
-//! (Main 10) lets HDR sequences export as HDR H.265.
+//! macOS and on Windows (NVENC, AMD AMF and Intel QSV, [`nvenc`], [`amf`], [`qsv`]) it also makes
+//! the H.265 export format available, and on Windows (Main 10) lets HDR sequences export as HDR H.265.
 //!
 //! Hardware decoding never makes a file undecodable:
 //!
 //! - the factory declines (falls through to the software decoder) when Settings ▸ Playback ▸
 //!   Hardware decoding is Off (`snipefilm_codecs::hw::set_hardware_decoding`), when the stream's
 //!   format is one the hardware path does not take, or when the OS cannot create a hardware
-//!   session for it (profile, size, no hardware decoder);
+//!   session for it (profile, size, no hardware decoder). The one exception is VideoToolbox VP9,
+//!   whose session is made at the first key frame (the entry may carry provisional defaults):
+//!   a session it rejects is reported by that first decode and falls back, not declined here;
 //! - a decoder that fails mid-stream switches to the software decoder transparently
 //!   ([`HybridDecoder`]) and logs it.
 //!
@@ -37,6 +39,9 @@ mod annexb;
 #[cfg_attr(not(any(target_os = "windows", target_os = "linux")), allow(dead_code))]
 mod biplanar;
 pub mod display_color;
+#[cfg(target_os = "linux")]
+#[allow(unsafe_code)]
+mod driver_order;
 #[cfg(target_os = "macos")]
 pub mod hardware_encode;
 pub mod hybrid;
@@ -47,6 +52,8 @@ pub mod memory;
 pub mod nvdec;
 #[cfg(any(target_os = "windows", all(target_os = "linux", target_pointer_width = "64")))]
 pub mod nvenc;
+#[cfg(any(target_os = "windows", all(target_os = "linux", target_pointer_width = "64")))]
+pub mod qsv;
 #[cfg(target_os = "macos")]
 #[allow(unsafe_code)]
 pub mod thread_priority;
@@ -121,16 +128,15 @@ pub fn register() -> Availability {
         snipefilm_export::register_cqp_probe(snipefilm_export::Format::Hevc, nvenc::hevc_available);
         nvenc::warm_hevc_probe();
         amf::warm_hevc_probe();
+        qsv::warm_hevc_probe();
         nvenc::warm_av1_probe();
+        qsv::warm_av1_probe();
     }
     #[cfg(target_os = "windows")]
     {
         static ENCODERS: std::sync::Once = std::sync::Once::new();
-        // Hardware encoders in front of the software encoder. Each registration goes in front of
-        // the ones before it, so AMF is asked first; it steps aside for H.264 and H.265 where NVENC
-        // is present (`amf::export::factory`), so a machine with an AMD iGPU as its default adapter
-        // and an NVIDIA card encodes on the card. Asking NVENC first instead would count its
-        // "no NVIDIA GPU" answer as a declined hardware export on every AMD machine.
+        // Registration prepends. Preserve the AMF/NVENC order and let QSV handle exports
+        // that neither takes. AMF hands H.264 and H.265 off to NVENC on hybrid systems.
         ENCODERS.call_once(|| {
             snipefilm_export::register_encoder(nvenc::export::factory);
             snipefilm_export::register_encoder(amf::export::factory);
@@ -166,6 +172,23 @@ pub fn register() -> Availability {
                 available = Availability::Available("NVDEC");
             }
             Err(why) => log::info!("no NVDEC hardware decoding: {why}"),
+        }
+        // NVENC's H.264 encoder factory is already registered above for 64-bit Linux; what is missing is
+        // H.265. The format is available where a small HEVC session opens, and HDR sequences export
+        // as HEVC Main 10 (PQ / HLG) only where NVENC has a 10-bit encoder; elsewhere they are
+        // tone-mapped to SDR, as on macOS.
+        //
+        // The probe is deliberately **not** warmed here, as it is on Windows. Warming starts a
+        // thread that opens a hardware session, and the CLI is short-lived: a fast export finishes
+        // and the process exits while the probe is still inside the driver, whose exit handler then
+        // waits on a join that the probe cannot reach because it is on a driver mutex. Measured by
+        // @tydude001 on Linux with an NVIDIA GPU, `filmcraft-cli --test cli` hung in 21 of 45 runs
+        // with the thread started and in 0 of 45 without it. Whoever answers that properly should
+        // join the probe before shutdown rather than not starting it.
+        #[cfg(target_pointer_width = "64")]
+        {
+            filmcraft_export::register_format_probe(filmcraft_export::Format::Hevc, nvenc::hevc_available);
+            filmcraft_export::register_hdr_probe(filmcraft_export::Format::Hevc, nvenc::hevc_hdr_available);
         }
         available
     }
@@ -228,7 +251,7 @@ pub fn hardware_decoder_for(entry: &snipefilm_isobmff::SampleEntry) -> bool {
 }
 
 /// The VideoToolbox factory: a [`HybridDecoder`] around [`videotoolbox::VtDecoder`] for `avcC` /
-/// `hvcC` streams VideoToolbox can decode in hardware, `None` otherwise.
+/// `hvcC` / `vpcC` / `av1C` streams VideoToolbox can decode in hardware, `None` otherwise.
 #[cfg(target_os = "macos")]
 pub fn videotoolbox_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<snipefilm_codecs::Result<Box<dyn snipefilm_codecs::VideoDecoder>>> {
     if !snipefilm_codecs::hw::hardware_decoding() {
@@ -236,7 +259,9 @@ pub fn videotoolbox_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<sn
     }
     let info = snipefilm_codecs::hw::NalStreamInfo::from_entry(entry)?.ok()?;
     match videotoolbox::VtDecoder::new(info.clone()) {
-        Ok(vt) => Some(Ok(Box::new(HybridDecoder::new(Box::new(vt), entry.clone(), info)))),
+        // VideoToolbox builds its VP9 session from the first key frame, so the hybrid takes
+        // that key frame as the parameter baseline; entry-based backends keep the entry's.
+        Ok(vt) => Some(Ok(Box::new(HybridDecoder::new(Box::new(vt), entry.clone(), info).defer_vp9_baseline()))),
         Err(why) => {
             log::info!("hardware decoding declined for {} video: {why}", entry.codec.name());
             snipefilm_codecs::hw::note_hw_declined();
@@ -246,8 +271,8 @@ pub fn videotoolbox_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<sn
 }
 
 /// The Media Foundation factory: a [`HybridDecoder`] around [`media_foundation::MfDecoder`] for
-/// H.264 / HEVC / VP9 / AV1 streams a Direct3D-aware decoder MFT can decode with DXVA on this
-/// system's GPU, `None` otherwise.
+/// H.264 / HEVC / VP8 / VP9 / AV1 streams a Direct3D-aware decoder MFT can decode with DXVA on
+/// this system's GPU, `None` otherwise.
 #[cfg(target_os = "windows")]
 pub fn media_foundation_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<snipefilm_codecs::Result<Box<dyn snipefilm_codecs::VideoDecoder>>> {
     if !snipefilm_codecs::hw::hardware_decoding() {
@@ -264,9 +289,9 @@ pub fn media_foundation_factory(entry: &snipefilm_isobmff::SampleEntry) -> Optio
     }
 }
 
-/// The VA-API factory: a [`HybridDecoder`] around [`vaapi::VaDecoder`] for H.264 and HEVC
-/// streams this system's VA-API driver decodes, `None` otherwise (other codecs keep the software
-/// decoders).
+/// The VA-API factory: a [`HybridDecoder`] around [`vaapi::VaDecoder`] for H.264, HEVC, VP8, VP9
+/// and AV1 streams this system's VA-API driver decodes, `None` otherwise (other codecs keep the
+/// software decoders).
 #[cfg(target_os = "linux")]
 pub fn vaapi_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<snipefilm_codecs::Result<Box<dyn snipefilm_codecs::VideoDecoder>>> {
     if !snipefilm_codecs::hw::hardware_decoding() {
@@ -283,8 +308,9 @@ pub fn vaapi_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<snipefilm
     }
 }
 
-/// The NVDEC factory: a [`HybridDecoder`] around [`nvdec::NvDecoder`] for H.264 and HEVC streams
-/// this system's NVIDIA GPU decodes, `None` otherwise (VA-API and the software decoders keep those).
+/// The NVDEC factory: a [`HybridDecoder`] around [`nvdec::NvDecoder`] for H.264, HEVC, and VP8
+/// streams this system's NVIDIA GPU decodes, `None` otherwise (VA-API and the software decoders keep
+/// those).
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 pub fn nvdec_factory(entry: &snipefilm_isobmff::SampleEntry) -> Option<snipefilm_codecs::Result<Box<dyn snipefilm_codecs::VideoDecoder>>> {
     if !snipefilm_codecs::hw::hardware_decoding() {

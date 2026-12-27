@@ -173,7 +173,8 @@ pub struct Recording {
     pub record_start: Tick,
     /// Timeline time of the first captured sample.
     pub capture_start: Tick,
-    /// Out point when punching in (recording ends there).
+    /// End of the marked span when punching in (recording ends there: the Out mark's own frame is
+    /// kept, so this is one frame past the Out mark).
     pub punch_out: Option<Tick>,
     pub format: InputFormat,
     pub channel: u32,
@@ -244,26 +245,13 @@ pub fn cue_times(capture_start: Tick, record_start: Tick) -> Vec<Tick> {
     v
 }
 
-/// Mono 32-bit float WAV.
+/// Mono 32-bit float WAV, through the shared PCM writer (`craft-audio`'s `pcm_export`, via
+/// `filmcraft-export`): the canonical float header (with `fact` chunk, RF64 past 4 GiB) and
+/// non-finite samples sanitised the way exports sanitise them. Empty when the writer refuses
+/// (a zero rate, or a size even RF64 cannot hold): callers import or file the bytes, and an
+/// empty file fails there instead of a silently malformed one.
 pub fn write_wav_f32(samples: &[f32], rate: u32) -> Vec<u8> {
-    let data_len = samples.len() * 4;
-    let mut v = Vec::with_capacity(44 + data_len);
-    v.extend_from_slice(b"RIFF");
-    v.extend_from_slice(&((36 + data_len) as u32).to_le_bytes());
-    v.extend_from_slice(b"WAVEfmt ");
-    v.extend_from_slice(&16u32.to_le_bytes());
-    v.extend_from_slice(&3u16.to_le_bytes());
-    v.extend_from_slice(&1u16.to_le_bytes());
-    v.extend_from_slice(&rate.to_le_bytes());
-    v.extend_from_slice(&(rate * 4).to_le_bytes());
-    v.extend_from_slice(&4u16.to_le_bytes());
-    v.extend_from_slice(&32u16.to_le_bytes());
-    v.extend_from_slice(b"data");
-    v.extend_from_slice(&(data_len as u32).to_le_bytes());
-    for s in samples {
-        v.extend_from_slice(&s.to_le_bytes());
-    }
-    v
+    filmcraft_export::write_wav(samples, 1, rate, filmcraft_export::SampleFormat::Float32).unwrap_or_default()
 }
 
 // ------------------------------------------------------------------------------------- commands
@@ -370,7 +358,7 @@ fn start(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let preroll = Tick::from_seconds_f64(f64_p(p, "preroll").unwrap_or(vo.preroll_seconds).clamp(0.0, 60.0));
     let capture_start = (record_start - preroll).max(Tick::ZERO);
-    let punch_out = if punch { mark_out } else { None };
+    let punch_out = if punch { marked_end(mark_out, seq.settings.frame_rate) } else { None };
     let device = if vo.source.is_empty() { s.prefs.audio_hardware.default_input.clone() } else { vo.source.clone() };
     let format = s.voiceover.input().start(&device, sr).map_err(|e| EngineError::Other(format!("voice-over input: {e}")))?;
     let channel = vo.input_channel.min(format.channels.saturating_sub(1) as u32);
@@ -524,8 +512,6 @@ fn stop(s: &mut Session, p: &Value) -> Result<Value> {
     let bytes = write_wav_f32(samples, sr as u32);
     s.services.write_file(&path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     // import + place as one undo step
-    let n0 = s.history.undo.len();
-    let item = crate::commands::import_bytes(s, &path, bytes.into(), None)?;
     let dur = Tick::from_units(sample_count as i64, sr);
     let at = rec.record_start;
     let track = rec.track;

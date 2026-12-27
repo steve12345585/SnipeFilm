@@ -75,29 +75,27 @@ pub(crate) fn row(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which) {
     let entries = entries(which);
     let buttons: Vec<_> = entries.iter().map(|(button, _)| button.clone()).collect();
     let ids: Vec<_> = entries.iter().map(|(button, id)| (button.clone(), *id)).collect();
-    let saved = monitor_view::view(app, which).transport_hidden.clone();
-    let mut edited = settings(&saved, which);
+    let mut edited = settings(saved, which);
     let reset = settings(&crate::state::MonitorView::default().transport_hidden, which);
-    let toggled: Vec<_> = entries.iter().filter(|(_, id)| *id == "media.toggleProxies" && app.session.media.use_proxies()).map(|(b, _)| b.clone()).collect();
-    let source = which == Which::Source;
+    let toggled: Vec<_> = entries.iter().filter(|(_, id)| *id == "media.toggleProxies" && props.proxies).map(|(b, _)| b.clone()).collect();
     let output = TransportBar::new(tl!("Transport"), &buttons)
         .settings(Bind::bound(&mut edited))
-        .playing(if source { app.source_playback.clock.playing } else { app.program_playing() })
+        .playing(props.playing)
         // The Program's Play-Stop shows pressed while it plays (production's playback.toggle state)
         .play_pressed(!source)
-        .looping(loop_on(app, which))
+        .looping(props.looping)
         .toggled(&toggled)
         .reset_to(reset)
         .ids(&ids)
         .automation_key(if source { "source.transport" } else { "program.transport" })
         .show(ui);
     if output.settings_changed {
-        monitor_view::view_mut(app, which).transport_hidden = hidden_ids(&saved, &edited, which);
+        props.events.send(TransportEvent::Hidden(hidden_ids(saved, &edited, which)));
     }
     if let Some(button) = output.pressed
         && let Some((_, id)) = entries.iter().find(|(b, _)| *b == button)
     {
-        invoke(app, ui.ctx(), which, id);
+        props.events.send(TransportEvent::Pressed(id));
     }
 }
 
@@ -160,5 +158,61 @@ mod tests {
         assert_eq!(changed, ["future.x", "src.goIn", "src.stepBack"]);
         assert_eq!(settings(&program, Which::Program).hidden, program_before);
         assert_eq!(hidden_ids(&program, &settings(&program, Which::Program), Which::Program), program);
+    }
+
+    #[test]
+    fn replay_keeps_proxy_accessible_until_hidden_and_does_not_repeat_clicks() {
+        let ctx = egui::Context::default();
+        crate::framework::install_headless(&ctx);
+        ctx.enable_accesskit();
+        let mut pressed = Vec::new();
+        let mut frame = |saved: &[String], events: Vec<egui::Event>| {
+            let input =
+                egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 100.0))), events, ..Default::default() };
+            let mut output = ctx.run_ui(input, |ui| {
+                let mut sent = Vec::new();
+                let props = TransportProps {
+                    source: false,
+                    playing: false,
+                    looping: false,
+                    proxies: false,
+                    saved,
+                    language: crate::i18n::generation(),
+                    events: Outbox::new(&mut sent),
+                };
+                let _ = MemoView::new("program.transport.row", props, transport).show(ui);
+                for event in sent {
+                    match event {
+                        TransportEvent::Pressed(id) => pressed.push(id),
+                        TransportEvent::Hidden(_) => panic!("unexpected button edit"),
+                    }
+                }
+            });
+            // This headless test consumes the accessibility tree without a painter.
+            output.textures_delta.clear();
+            let tree = output.platform_output.accesskit_update.unwrap();
+            tree.nodes.iter().find_map(|(_, node)| {
+                let bounds = node.bounds()?;
+                node.label()?
+                    .starts_with(crate::i18n::t("Toggle Proxies"))
+                    .then(|| egui::pos2(((bounds.x0 + bounds.x1) * 0.5) as f32, ((bounds.y0 + bounds.y1) * 0.5) as f32))
+            })
+        };
+        let saved = crate::state::MonitorView::default().transport_hidden;
+        for _ in 0..4 {
+            frame(&saved, vec![]);
+        }
+        let pos = frame(&saved, vec![]).expect("replayed proxy control");
+        frame(&saved, vec![egui::Event::PointerMoved(pos)]);
+        for pressed in [true, false] {
+            frame(&saved, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+        }
+        frame(&saved, vec![egui::Event::PointerGone]);
+        for _ in 0..5 {
+            frame(&saved, vec![]);
+        }
+        assert!(frame(&["media.toggleProxies".into()], vec![]).is_none());
+        assert!(frame(&saved, vec![]).is_some());
+        assert_eq!(pressed, ["media.toggleProxies"]);
     }
 }

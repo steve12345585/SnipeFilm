@@ -59,7 +59,7 @@ pub(crate) fn picture(app: &mut SnipeFilmApp, ctx: &egui::Context, display_size:
     if size.0 == 0 || size.1 == 0 || !side["video"].as_bool().unwrap_or(false) {
         return None;
     }
-    let rate = pi.frame_rate();
+    let rate = app.session.project.item_rate(item);
     let frame = rate.frame_at(Tick(side["mediaTime"].as_i64().unwrap_or(0)));
     let want = (display_size.x * ctx.pixels_per_point() / size.0 as f32).clamp(1.0 / 32.0, 1.0);
     let buckets = [1.0 / 32.0, 1.0 / 16.0, 1.0 / 8.0, 0.1875, 0.25, 0.375, 0.5, 0.75, 1.0];
@@ -87,10 +87,12 @@ pub(crate) fn shift_text(frames: i64) -> String {
 pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: Rect) {
     let info = snipefilm_engine::trim::monitor_info(&app.session);
     let Some(seq) = app.session.active_sequence() else { return };
-    let (rate, df) = (seq.settings.frame_rate, seq.settings.drop_frame);
+    let (rate, df, display) = (seq.settings.frame_rate, seq.settings.drop_frame, seq.settings.display);
     // A gap's side is a black box of the sequence's frame, as production draws it.
     let frame = egui::vec2(seq.settings.width.max(1) as f32, seq.settings.height.max(1) as f32);
-    let tc = |side: &Value| side["time"].as_i64().map(|x| format_time(Tick(x), rate, df, TimeDisplay::Timecode, 48000)).unwrap_or_else(|| "--:--:--:--".into());
+    // no time reads as dashes in the shape of the display's times
+    let missing = if display == TimeDisplay::Timecode { "--:--:--:--" } else { "--" };
+    let tc = |side: &Value| side["time"].as_i64().map_or_else(|| missing.into(), |x| format_time(Tick(x), rate, df, display, 48000));
     let counters = (
         tc(&info["outgoing"]).into(),
         shift_text(info["outShift"].as_i64().unwrap_or(0)).into(),

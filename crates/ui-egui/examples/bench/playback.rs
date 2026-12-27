@@ -165,7 +165,14 @@ impl Display {
         } else {
             let img = server.get(&key).map(|i| (key, i));
             exact = img.is_some();
-            let near = img.or_else(|| server.nearest(key.target, key.frame, key.size, key.revision, 6).map(|i| (FrameKey { frame: key.frame - 1, ..key }, i)));
+            // Preserve the actual frame identity. Fabricating frame-1 here
+            // could suppress the first exact upload or re-upload a held picture.
+            let near = img.or_else(|| {
+                (1..=6).find_map(|delta| {
+                    let k = FrameKey { frame: key.frame - delta, ..key };
+                    server.get(&k).map(|image| (k, image))
+                })
+            });
             if let Some((k, img)) = near
                 && self.last != Some(k)
             {
@@ -473,7 +480,14 @@ impl Bench {
         for _ in 0..seeks {
             let frame = (next() % frames as u64) as i64;
             let key = FrameKey { target, frame, size, revision: s.revision, draft: false };
-            match wait(display, key, Instant::now()) {
+            let latency = wait(display, key, Instant::now());
+            if std::env::var("FILMCRAFT_SCRUB_DETAIL").as_deref() == Ok("1") {
+                eprintln!("seek requested={} shown={:?} exact_ms={latency:?}", key.frame, display.last.map(|k| k.frame));
+                if latency.is_some() {
+                    assert_eq!(display.last, Some(key), "scrub returned a different frame");
+                }
+            }
+            match latency {
                 Some(l) => rep.seek_ms.push(l),
                 None => rep.timeouts += 1,
             }
@@ -490,7 +504,14 @@ impl Bench {
                 std::thread::sleep(period);
             }
             let key = FrameKey { target, frame: (from + drag_frames).min(frames - 1), size, revision: s.revision, draft: false };
-            match wait(display, key, Instant::now()) {
+            let latency = wait(display, key, Instant::now());
+            if std::env::var("FILMCRAFT_SCRUB_DETAIL").as_deref() == Ok("1") {
+                eprintln!("settle requested={} shown={:?} exact_ms={latency:?}", key.frame, display.last.map(|k| k.frame));
+                if latency.is_some() {
+                    assert_eq!(display.last, Some(key), "scrub returned a different frame");
+                }
+            }
+            match latency {
                 Some(l) => rep.settle_ms.push(l),
                 None => rep.timeouts += 1,
             }
@@ -515,6 +536,7 @@ pub struct ScrubPlan {
 /// Result of [`Bench::scrub`].
 #[derive(Default)]
 pub struct ScrubReport {
+    pub detail: Vec<serde_json::Value>,
     pub seek_ms: Vec<f64>,
     pub settle_ms: Vec<f64>,
     pub timeouts: usize,

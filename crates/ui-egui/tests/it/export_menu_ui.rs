@@ -149,7 +149,11 @@ fn marker_csv_menu_exports_sequence_review_notes() {
         std::fs::create_dir_all(&dir).unwrap();
         d.harness.render().unwrap().save(dir.join("marker-csv-menu.png")).unwrap();
     }
-    d.ok("ui.click", json!({"id":"menu.markers.exportCsv"}));
+    if in_window {
+        d.ok("ui.click", json!({"id":"menu.markers.exportCsv"}));
+    } else {
+        d.ok("ui.menu.invoke", json!({"id":"markers.exportCsv"}));
+    }
     d.frames(3);
     let request = asked.requests().last().cloned().unwrap();
     let suggested = request.file_name.unwrap();

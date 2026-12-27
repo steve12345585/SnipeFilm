@@ -1,6 +1,6 @@
 # Architecture
 
-> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-10 · **Change:** trivial (status line, revision history and roadmap link added; content checked against the crate list) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
+> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-10 · **Change:** trivial (AVI `vprp` added to the sources of the pixel aspect ratio, #5708) · **Target:** Adobe Premiere Pro 2026 (26.5.2)
 
 SnipeFilm is a Cargo workspace of small crates with strictly enforced layering. The engine is
 headless: every feature can be reached without a window, and the egui UI is one client among the
@@ -197,7 +197,7 @@ pub struct CommandSpec {
 ```text
 file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware seek
           │   decoder registry: h264, hevc, vp9, av1, prores, dnx, mjpeg (+ any registered first:
-          │   platform's VideoToolbox (macOS) or Media Foundation (Windows) H.264 / HEVC, falling back to ours)
+          │   platform's VideoToolbox (macOS) or Media Foundation (Windows) H.264 / HEVC / VP9 / AV1, falling back to ours)
           ▼
         media::MediaSource ──► frame cache (byte-budgeted LRU, shared)
           ▼
@@ -218,7 +218,7 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
   thumbnails, playback and export. The engine's `MediaPool` creates one per project item, lazily,
   through registered openers (`codecs::openers()`: MP4/MOV, MKV/WebM, audio files).
 - **Pixel aspect ratio.** Demuxers report it in `VideoStreamInfo::par` (MP4/MOV `pasp`, Matroska
-  display size, MXF aspect ratio, MPEG sequence header / VUI); Interpret Footage's
+  display size, MXF aspect ratio, AVI OpenDML `vprp`, MPEG sequence header / VUI); Interpret Footage's
   `Interpretation::par` overrides it (`clip.interpretFootage {pixelAspect}`), and
   `SequenceSettings::par` is the sequence's. Both go through `project::checked_par` (a zero term
   or more than 8:1 either way = square). `render::motion_matrix` works in square display units,
@@ -230,24 +230,62 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
 - **Offline media and proxies.** The pool caches each item's source per reference (path, offline
   flag), so relinking and undo take effect at once. Media that can't be opened renders the offline
   slate (`render::offline`) instead of failing. With proxies enabled, an item with a proxy reads
-  it through `ProxySource`, which reports the original's size. Export always uses
-  `MediaPool::full_res_provider`. Background jobs (exports, Render Previews, proxies) open their
-  own copy of each file they can stream (`MediaPool::own_source`, `PoolProvider::own_sources`),
-  so they never take turns with the monitors on one decoder. See [project-files.md](project-files.md#media-offline-relinking-proxies-ingest).
+  it through `ProxySource`, which reports the original's size. The project holds two records of
+  a file (`FileRecord`: the file, its stamp and its identity, all from one read of it): each
+  item's record of its original (`MediaClip::last_read`), taken by the open that reads the file
+  (import, the media watcher, a relink, and the job an opened project starts for the files its
+  proxies' records need, `Session::read_anew`), and
+  what its proxy was made from (`MediaClip::proxy_made_from`). A proxy is current only where the
+  two prove it was made from the item's file, by identity and by stamp wherever the files are,
+  and stale otherwise (`MediaClip::proxy_is_stale`, decided from the project alone): the item then
+  reads the original, as it does when the proxy is missing or won't open. Every read is also kept
+  as the latest at the path its item names, beside the watcher's stamp of that path
+  (`Session::media_stamps`); every item on the path takes a read of the watcher's at once, a
+  read anew once it lands, the newest asked for at the path or a proxy job's own copy of the same
+  file opened since (`Session::land_reads`), and any read at a history change
+  (`Session::take_latest_reads`): what was read of a file is a fact
+  about the file, not an edit. An item whose record changes so lets go of the source opened under
+  the old one. Export
+  always uses `MediaPool::full_res_provider`. Background jobs open their own copy of a file, so
+  they never take turns with the monitors on one decoder. Exports and Render Previews open one of
+  each file they can stream (`MediaPool::own_source`, `PoolProvider::own_sources`). Proxy and transcode jobs open one of every file, and each output
+  records what its copy read, taken through its own reader (`ByteReader::modified`,
+  `relink::identity_of_reader`; `MediaPool::open_copy`). See
+  [project-files.md](project-files.md#media-offline-relinking-proxies-ingest).
+- **Opens racing changes.** The pool opens files outside its lock, so an item can change while
+  one opens: the watcher reads the file replaced on disk, the item is removed, the pool is
+  cleared. Each item has a generation that every such change advances. An open caches its source,
+  and changes the item's offline reason, only if the item's generation is still the one it read
+  before it began; otherwise it is dropped and the item resolved again from what is cached now.
+  So an open that began before a file was replaced never caches the old file over the new one,
+  while opens that overlap only each other are all cached, the last one kept.
 - **Seeking.** `codecs::Mp4Source` seeks to the preceding sync sample and decodes forward, caching
   every frame of the GOP. Sequential playback reuses the decoder. Decoders implement
   `codecs::VideoDecoder`. `register_video_decoder` puts a factory in front of the built-in ones, so a
   hardware decoder can take precedence. The GOP cache never holds its lock while decoding.
+- **Exact pictures for what is written.** A factory registered with
+  `register_video_decoder_with_tolerance` makes decoders whose pictures may differ from ours by the
+  rounding their format leaves to decoders (#6446). The monitors use them like any registered
+  decoder. An export, a proxy, a render preview and an exported frame read their sources through
+  `filmcraft_render::ExactSources`, which marks each picture request
+  (`filmcraft_media::cancel::with_exact`): the GOP cache then decodes with `exact_video_decoder`,
+  and first drops such a decoder and every picture it cached when the source is the one a monitor
+  has open. The monitor gets its decoder back at its next decode. No factory is registered with a
+  tolerance today. The rule is about registered decoders: the web build's WebCodecs sources decode
+  outside the registry, as before.
 - **Hardware decoding.** The apps (desktop, CLI / headless MCP, bench) call
   `snipefilm_platform::register()` at startup, which on macOS registers a VideoToolbox factory for
   `avcC` / `hvcC` streams (8 / 10-bit, 4:2:0 and 4:2:2; elsewhere it does nothing), and on Windows a
   Media Foundation one (below). The factory
   declines (our decoder is used) when Settings ▸ Playback ▸ Hardware decoding is Off
   (`codecs::hw::set_hardware_decoding`, applied by the engine whenever preferences change), for
-  formats it does not take, and when the OS cannot create a *hardware* session for the stream.
+  formats it does not take, and when the OS cannot create a *hardware* session for the stream
+  (VideoToolbox VP9 makes its session at the first key frame, so a rejected session surfaces
+  there and falls back instead).
   Its decoder is a `platform::HybridDecoder`: VideoToolbox decodes asynchronously (two access
-  units in flight), a reorder buffer of the stream's own depth (`max_num_reorder_frames` /
-  `sps_max_num_reorder_pics`, from `codecs::hw::NalStreamInfo`) restores presentation order, and
+  units in flight), a reorder buffer restores presentation order (the stream's own depth,
+  `max_num_reorder_frames` / `sps_max_num_reorder_pics`, from `codecs::hw::NalStreamInfo`, for
+  H.264 / HEVC; none for VP9 / AV1, whose shown pictures come out in presentation order), and
   the decoded biplanar `CVPixelBuffer` is copied into planar `Yuv8` / `Yuv16`. Colour, pixel
   aspect, random-access and disposable answers come from the same helpers as the software
   decoders (`video::vui_color`, `sar_par`, `h264_disposable`, `hevc_disposable`), so the two are
@@ -256,15 +294,18 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
   `codecs::software_video_decoder` (built-in factories only), replays the samples since the last
   restart point and continues in software for that instance; it is logged and counted. A source
   already open keeps its decoder when the setting changes, until it is reopened. `perf.stats`
-  `decode.hardware` reports hardware vs software frames, sessions, declines and fallbacks, and the
-  registered `backend`.
+  `decode.hardware` reports hardware vs software frames, sessions, declines and fallbacks, the
+  registered `backend`, and in `reasons` why streams were decoded in software: the reason each
+  decoder gave when it turned a stream down or failed part-way, tallied by decoder, codec and
+  picture size (a bounded list; `reasonsOmitted` counts what did not fit) (#6449).
   On Windows the decoder (`platform::media_foundation`) is a Direct3D-aware decoder MFT driven at
   the level of single access units (no Source Reader: the demuxer above already delivers the
   samples): the `avcC` / `hvcC` sample becomes Annex B, the MFT is given the process's Direct3D 11
   video device through an `IMFDXGIDeviceManager` so it decodes with DXVA, and its NV12 (8-bit) /
   P010 (10-bit) texture is read back through a staging texture (the one GPU to CPU copy) into
-  planar `Yuv8` / `Yuv16`. H.264 Baseline / Main / High, HEVC Main / Main 10, VP9 profiles 0 / 2 and AV1 main
-  (8- and 10-bit), 4:2:0, progressive (VP9 / AV1 samples go in as they are, not as Annex B);
+  planar `Yuv8` / `Yuv16`. H.264 Baseline / Main / High, HEVC Main / Main 10, VP8, VP9 profiles 0 / 2
+  and AV1 main (8- and 10-bit), 4:2:0, progressive (VP8 / VP9 / AV1 samples go in as they are, not
+  as Annex B);
   everything else, and any stream the GPU's DXVA decoder does not list, is declined. A decoder that
   would hand back system-memory pictures (Microsoft's decoder MFTs do that when DXVA is not
   available) fails the stream, so the hybrid continues with our decoder and Windows' software
@@ -277,7 +318,7 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
   encoder. It takes an export only when Export ▸ Hardware encoding (`ExportSettings.hardwareEncoding`,
   `HardwareEncoding::Auto`) is Auto, which is off by default: hardware streams differ from ours, and
   exports are otherwise byte-identical from run to run. NVENC (`platform::nvenc`, the driver's
-  `nvEncodeAPI64.dll` / `libnvidia-encode.so.1` loaded at run time) then takes RGBA frames, converted to 4:2:0 by the software
+  `nvEncodeAPI64.dll` / `libnvidia-encode.so.1` loaded at run time) then takes RGBA frames (from host memory; on 64-bit Linux an SDR frame the GPU renderer finished on the same NVIDIA GPU is copied from GPU memory instead, `FILMCRAFT_NVENC_GPU_INPUT=off` turns that off), converted to 4:2:0 by the software
   encoder's own conversion, and produces the H.264 samples and `avcC` of an MP4 / MOV. It declines
   (the software encoder runs, counted in `export.hardware.declined`, and the export's `Report` names
   the encoder in `encoder` and says why in `warnings`) two-pass VBR, HDR, MXF,
@@ -562,7 +603,8 @@ with different vertex counts hold). Feather, Opacity and Expansion are ordinary 
 ### 5.4 Colour management
 
 ```text
-frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage override, else VUI/colr/MKV Colour
+frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage override, else colr/MKV Colour, VUI,
+     or the base layer a Dolby Vision record names
   ─► decode table (sRGB/BT.709, PQ, HLG scene light, camera log) ─► HLG OOTF (γ = 1.2 into HDR,
      or the SDR display's ≈ 0.846 straight to SDR light — the `hlgSdr` choice)
   ─► BT.2446 A (HLG into SDR, Auto Tone Map Media, broadcast choice) ─► 3×3 to working gamut
@@ -591,7 +633,8 @@ frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage over
   phones and Apple's own conversion, no second tone map); `bt2446` keeps the 1000-nit OOTF
   plus BT.2446-1 Method A (the broadcast convention). Either way the same conversion is
   shared by Source, automatic HLG input into an SDR sequence, HLG sequence monitoring
-  (the output transform composes the two OOTFs into one luma ratio) and SDR export.
+  (with the default OOTF conversion, the output transform runs the reference display's
+  inverse OOTF, then the SDR display's) and SDR export.
   SDR output is relative linear BT.709 before sRGB display encoding. The HDR working
   scale remains 203 cd/m² = 1, and HDR export bypasses SDR conversion. Projects without
   the setting default to the OOTF conversion.
@@ -605,10 +648,11 @@ frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage over
   Range**): `snipefilm_color::GradeSpace` (PQ: `PQ⁻¹(nits/10000) / PQ⁻¹(white/10000)`; HLG: the
   BT.2100 inverse OOTF of a display with that peak, then the OETF). So the sliders and curves span
   0 … HDR White like black … white in SDR, exposure is stops of light, and highlights above HDR
-  White pass through (contrast leaves them alone; **HDR Specular** scales them). Rec. 709
-  sequences grade exactly as before. HSL Secondary ▸ Refine: **Denoise** (median of the key,
-  radius 1–3 px) and **Blur** (Gaussian of the key, σ ≤ 20 px), both scaled with the playback
-  resolution.
+  White continue above it (contrast keeps their distance from HDR White, so positive contrast
+  leaves them alone and negative contrast moves them with white, without a step; **HDR Specular**
+  scales their distance from the graded white). Rec. 709 sequences grade exactly as before. HSL
+  Secondary ▸ Refine: **Denoise** (median of the key, radius 1–3 px) and **Blur** (Gaussian of the
+  key, σ ≤ 20 px), both scaled with the playback resolution.
 - **HDR metadata.** `VideoStreamInfo::hdr` (`HdrMetadata`: ST 2086 mastering luminance, MaxCLL,
   MaxFALL) is read from `mdcv` / `clli` (MP4 / MOV) and Matroska `MasteringMetadata` / `MaxCLL` /
   `MaxFALL`. PQ media tone mapped into an SDR working space uses it as the BT.2390 source peak
@@ -620,16 +664,32 @@ frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage over
   frame header, `colr`, and for PQ `mdcv` (BT.2020 / D65, 1000 / 0.0001 cd/m²) and `clli`
   (MaxCLL/MaxFALL 0 = unknown, they are not measured) plus the matching H.264 SEI. `sdr: true`
   exports the tone-mapped SDR picture instead; render previews always do.
+- **SDR export depth.** Encoders that code more than 8 bits (ProRes, APV, DNxHR HQX, on their own or
+  in MXF) get the composited picture as sRGB-encoded floats, so a 10-bit source keeps its codes in
+  the file. All other encoders get RGBA8. ProRes 4444 with alpha keeps an 8-bit alpha.
 - **Monitors / display colour management.** The monitors are SDR (sRGB-encoded RGBA8 textures):
   HDR sequences are shown tone mapped. macOS EDR (extended-range `CAMetalLayer` output) is not
   wired up: HDR values above SDR white are never sent to the display. Dolby Vision per-frame
-  metadata is not processed, so HLG SDR conversion need not match QuickTime HDR playback.
-  The scopes of an HDR sequence show the
-  working-space values (waveform in cd/m² on a PQ scale, BT.2020 vectorscope). The Video Scopes
-  panel computes its signal and images on the UI's scope worker (`crates/ui-egui/src/scope_worker.rs`),
-  never in the UI pass: the newest request per scope wins and the last result stays on screen until
-  the next lands. An HDR scope render (the frame rendered again, in working space) starts at most
-  every 100 ms while playing.
+  metadata is not processed, so HLG SDR conversion need not match QuickTime HDR playback. A Dolby
+  Vision MP4, MOV or Matroska file plays as its base layer. One whose base layer needs that
+  metadata to show (profile 5) is refused at import and relink, and as a proxy; a clip that already
+  has such a file shows the unreadable slate in place of its picture, says why, and keeps its sound
+  (`filmcraft_engine::dolby_vision`). The clip's information names the configuration, e.g.
+  `Dolby Vision: 8.4 (HLG base layer)`.
+  On a GPU compositor, Video Scopes uses the Program picture selected in the same dock pass
+  for all five traces. Floating scopes that run before Program in that pass use its last picture,
+  and the app repaints if Program then changes it. While waiting for a requested picture, the
+  traces last drawn for that panel stay (the plot is empty only when it has none yet, or after
+  a document change) and are replaced when the exact picture arrives. A separately parked Reference or a hidden monitor can need its own signal.
+  Rec. 2100 scopes of an HDR sequence use a separate working-space render (PQ levels in cd/m² and a BT.2020 vectorscope),
+  started at most every 100 ms during playback. These separate signals are uploaded once per
+  panel and shared by its traces. Until the next separate signal is ready, its traces stay, also
+  when they were last drawn from Program's picture (a parked Reference, a hidden Program). The compositor never reads the Program texture back.
+  A GPU without scope compute support shows an unavailable status. The software renderer
+  computes counts on the scope worker (`crates/ui-egui/src/scope_worker.rs`), where the
+  newest request per scope wins; the last counts stay until the next are ready, paused or
+  playing. The app drops a failed device before laying out panels, including when Program is
+  hidden.
 - **LUTs.** Color Grading Input LUT and Creative Look reference `lib:<id>` (the project's LUT library,
   `Project::luts`, embedded `.cube`/`.3dl` text) or `builtin:<id>` (code-generated camera
   conversions and looks). `snipefilm-gpu::GpuLut` is the WGSL tetrahedral counterpart, tested for
@@ -659,7 +719,9 @@ multi-camera clip = nested source + TrackItem::multicam {enabled, angle}
   Recordings with different gains, microphones (filtered), 0 dB SNR noise or a strong echo are
   aligned to the sample; two 10-minute recordings take ~2.4 s (release). Clips are placed on frame
   boundaries with the sub-frame remainder taken from their source In, so video stays on frames
-  while audio keeps sample accuracy.
+  while audio keeps sample accuracy. `clip.synchronize` leaves a clip whose audio match is not
+  reliable where it is and lists it in `skipped` (`moveUnreliable` moves it anyway); a sync that
+  would overwrite such a clip is refused as a whole.
 - **Render.** `render::item_layer` renders a multi-camera clip's angle track only
   (`render_seq_tracks`); `render::audio` mixes the nested source with only the audible tracks
   (`Sequence::with_angle_audio`). Nested audio now plays at all (it was skipped when the nest had
@@ -710,6 +772,7 @@ file.exportMedia {path, preset?, settings?, format?, range?, …}     export.qui
 | `prores` | `craft_video::prores` (Proxy / LT / 422 / HQ) | MOV |
 | `dnxhr` | `craft-video` `dnx` (LB / SQ / HQ / HQX) | MOV (`AVdh`) |
 | `mjpeg` | built in | MOV |
+| `uncompressed` | built in (8-bit 4:2:2 `2vuy`, 10-bit 4:2:2 `v210`, 24-bit RGB `raw `), one sample a frame | MOV (`colr` signals limited-range BT.709 for `2vuy` and `v210`, and full-range sRGB with an identity matrix for RGB24) |
 | `aac` | `craft_audio::aac` (AAC-LC, the audio settings' bitrate) | audio only: MPEG-4 audio `.m4a` (`isobmff`, priming in an edit list), or raw ADTS when the path ends in `.aac` |
 | `mp3` | `craft_audio::mp3` (Layer III CBR, the audio settings' bitrate snapped to a Layer III one; 16-48 kHz, mono or stereo) | audio only: a plain `.mp3` stream of frames (no ID3 or gapless tag) |
 | `mxf-op1a` | DNxHR (default), ProRes or H.264 (Annex B, long GOP), `mxfVideoCodec`; PCM 16/24/32-bit integer | MXF OP1a (`craft_media::mxf` writer: frame-wrapped, index with temporal offsets, start timecode) |
@@ -735,11 +798,17 @@ file.exportMedia {path, preset?, settings?, format?, range?, …}     export.qui
 - **Presets.** `export::presets::builtin_presets()` are our own definitions (Match Source adaptive
   H.264 at 0.2 / 0.1 / 0.05 bits per pixel, 1080p / 2160p delivery, vertical 1080×1920 and its
   TikTok / Instagram Reels / YouTube Shorts variants with loudness normalized to −14 LUFS, ProRes,
-  DNxHR, MXF OP1a (DNxHR HQ / ProRes 422 HQ / H.264) and OP-Atom (DNxHR, Avid), image sequences, GIF, WAV / AIFF). User presets and favourites persist in
+  DNxHR, uncompressed QuickTime, MXF OP1a (DNxHR HQ / ProRes 422 HQ / H.264) and OP-Atom (DNxHR, Avid), image sequences, GIF, WAV / AIFF). User presets and favourites persist in
   `<data dir>/export-presets.json` (`export.presets.*`). A `bitrateKbps` in `settings` turns the
   adaptive bitrate off, as the flat parameter does, unless `adaptiveBitrate` comes with it.
 - **Queue.** `export.queue.add` snapshots the project and the resolved settings (several sequences
-  or ranges add several items); `export.queue.start` encodes ready items one after another as
+  or ranges add several items). `export.queue.addBin` adds one item for each media clip, subclip
+  or nonempty sequence in a Project bin, each under its own name in the output folder; these
+  items create their files exclusively and keep other queue exports off their names. A media
+  clip or subclip is wrapped in a source-matched sequence that exists only in the item's snapshot
+  of the project; a sequence queues as itself. A bin item that fails or is cancelled removes the
+  caption sidecar it wrote, and its retry picks another name when the old one is now occupied.
+  `export.queue.start` encodes ready items one after another as
   ordinary jobs, advanced by `Session::poll_persistence` / `pump_jobs` (or synchronously with
   `wait`). Cancel, retry, reorder, remove and clear work per item. The queue is session state, not
   part of the project file.
@@ -824,3 +893,4 @@ native menus) in `apps/snipefilm`. [roadmap.md](roadmap.md) has the milestone st
 | Date | Change | Summary |
 |---|---|---|
 | 2026-10-10 | trivial | Status line and revision history added; milestone link points at docs/roadmap.md |
+| 2026-12-10 | trivial | §5 Pixel aspect ratio: AVI files report the frame aspect of their OpenDML video properties header (`vprp`) (#5708) |

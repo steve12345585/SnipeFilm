@@ -66,12 +66,11 @@ fn video_entry(b: &mut B) {
 
 /// A video track at 59.94 fps, plus a Sony `rtmd` track whose first sample is `rtmd_sample`.
 fn file_with_rtmd(rtmd_sample: &[u8]) -> Vec<u8> {
-    file_with_rtmd_claimed(rtmd_sample, rtmd_sample.len() as u32)
+    file_with_rtmd_claimed(rtmd_sample, rtmd_sample.len() as u32, 60_000)
 }
 
-/// As [`file_with_rtmd`] but the `rtmd` sample's `stsz` size is `claimed` (which may exceed the
-/// bytes actually present, as a corrupt file can).
-fn file_with_rtmd_claimed(rtmd_sample: &[u8], claimed: u32) -> Vec<u8> {
+/// A video sample of `1001 / video_timescale` seconds and an `rtmd` sample with `claimed` bytes in `stsz`.
+fn file_with_rtmd_claimed(rtmd_sample: &[u8], claimed: u32, video_timescale: u32) -> Vec<u8> {
     let mut b = B::default();
     b.leaf(b"ftyp", b"isom\x00\x00\x00\x00isom");
     let mdat_start = b.0.len();
@@ -86,7 +85,7 @@ fn file_with_rtmd_claimed(rtmd_sample: &[u8], claimed: u32) -> Vec<u8> {
             b.u32(1001);
             b.zeros(80);
         });
-        // Video track (id 1): one sample of 1001/60000 s → 59.94 fps.
+        // Video track (id 1): one sample of 1001 ticks at the chosen timescale.
         b.container(b"trak", |b| {
             b.full(b"tkhd", |b| {
                 b.zeros(8);
@@ -100,7 +99,7 @@ fn file_with_rtmd_claimed(rtmd_sample: &[u8], claimed: u32) -> Vec<u8> {
             b.container(b"mdia", |b| {
                 b.full(b"mdhd", |b| {
                     b.zeros(8);
-                    b.u32(60000);
+                    b.u32(video_timescale);
                     b.u32(1001);
                     b.u16(0x55C4);
                     b.u16(0);
@@ -220,6 +219,18 @@ fn rtmd_start_timecode_is_read() {
     let tc = src.info().start_timecode.expect("rtmd start timecode");
     assert_eq!(tc, 781_954);
     assert_eq!(snipefilm_time::format_timecode_frames(tc, rate, false), "03:37:12:34");
+}
+
+/// A drop-frame `rtmd` timecode is the drop-frame count, and the media says it counts drop-frame.
+#[test]
+fn rtmd_drop_frame_flag_is_kept() {
+    let file = file_with_rtmd(&rtmd_sample(1, 0, 0, 0, 1));
+    let src = filmcraft_codecs::open_bytes("df.mp4", Arc::from(file.into_boxed_slice())).unwrap();
+    assert_eq!((src.info().start_timecode, src.info().drop_frame_timecode), (Some(215_784), true));
+    assert_eq!(filmcraft_time::format_timecode_frames(215_784, FrameRate::new(60000, 1001), true), "01;00;00;00");
+    let file = file_with_rtmd(&rtmd_sample(1, 0, 0, 0, 0));
+    let src = filmcraft_codecs::open_bytes("ndf.mp4", Arc::from(file.into_boxed_slice())).unwrap();
+    assert_eq!((src.info().start_timecode, src.info().drop_frame_timecode), (Some(216_000), false));
 }
 
 #[test]

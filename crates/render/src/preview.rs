@@ -13,12 +13,14 @@
 //! visible layer (bottom to top, with its track index) the track item (source in, speed, reverse,
 //! frame hold, effects with every keyframe…, its timeline offset from the segment start) and its
 //! source (the media reference and stream info, interpretation, nested sequences recursively,
-//! adjustment layer settings). Ids, names, labels, markers, link/group membership and source
-//! In/Out marks are excluded because they don't change pixels. Because positions are relative, a
-//! ripple edit that moves a segment along the timeline keeps its hash (and its preview); only the
-//! segments whose content changed get a new hash. Effects that print absolute sequence time (the
-//! Timecode effect) also hash the absolute start frame. The hash is computed from the serde JSON
-//! form of those values, so it is stable across save/load and across processes.
+//! adjustment layer settings; of media, what [`filmcraft_project::MediaClip::content`] holds).
+//! Ids, names, labels, markers, link/group membership, source In/Out marks and proxies are
+//! excluded because they don't change pixels (previews are rendered from the original media).
+//! Because positions are relative, a ripple edit that moves a segment along the timeline keeps
+//! its hash (and its preview); only the segments whose content changed get a new hash. Effects
+//! that print absolute sequence time (the Timecode effect) also hash the absolute start frame.
+//! The hash is computed from the serde JSON form of those values, so it is stable across
+//! save/load and across processes.
 //!
 //! # Cost estimate (yellow vs red)
 //! [`Segment::cost_ms`] estimates the milliseconds one frame takes on the playback path, at full

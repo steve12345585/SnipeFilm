@@ -45,7 +45,13 @@ async fn prewarm(path: &str, size: u64) {
                 break;
             }
             fs::prefetch(path, off, off + 16).await;
-            let Ok(h) = fs::WebServices.read_range(path, off, 16) else { break };
+            let h = match fs::WebServices.read_range(path, off, 16) {
+                Ok(h) => h,
+                Err(e) => {
+                    log::warn!("{}", crate::diag::io_failure(&format!("prewarm: reading the box header at {off}"), &e));
+                    break;
+                }
+            };
             if h.len() < 8 {
                 break;
             }

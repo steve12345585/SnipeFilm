@@ -261,7 +261,7 @@ fn h264_long_gop_order_needs_only_the_slice_headers() {
     assert!(t.samples.iter().all(|s| s.size > 16 << 10), "the pictures must be longer than the long head read");
     // one 2 KiB head per picture, and no 16 KiB read (the fallback for a slice header that does
     // not fit in the short head)
-    let reads = reads.lock().unwrap();
+    let reads: Vec<usize> = reader.reads().into_iter().map(|(_, n)| n).collect();
     assert_eq!(reads.iter().filter(|&&n| n == 2 << 10).count(), t.samples.len());
     assert!(!reads.contains(&(16 << 10)));
     // the order found from the short heads is the right one

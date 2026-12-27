@@ -165,6 +165,7 @@ fn rate_conversion_and_cancel_then_export_again() {
     let after = hw_encode_stats();
     assert!(after.sessions >= before.sessions + 2, "both exports opened a hardware session");
     assert_eq!(after.declined, before.declined, "nothing was declined to the software encoder");
+    assert_eq!(report.encoder.as_deref(), Some("VideoToolbox"), "nothing was declined to the software encoder: {:?}", report.warnings);
 }
 
 #[test]
@@ -272,7 +273,9 @@ fn project(frames: i64) -> (Arc<Project>, snipefilm_project::ItemId, SourceMap) 
             markers: vec![],
             offline: false,
             proxy: None,
+            proxy_made_from: None,
             identity: None,
+            last_read: None,
         })),
         None,
     );

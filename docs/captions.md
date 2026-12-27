@@ -24,7 +24,7 @@ version 2; version 1 projects open with no caption tracks).
 |---|---|---|---|
 | SubRip `.srt` | ✓ | ✓ | Forgiving reader (BOM, UTF-16, Windows-1252, CRLF, missing indexes, `,`/`.` ms, missing hours). |
 | WebVTT `.vtt` | ✓ | ✓ | Keeps cue ids, cue settings, `<v Speaker>`, STYLE/REGION/NOTE blocks. `line:N%` and `align:` are honoured when drawing. |
-| Scenarist SCC `.scc` | ✓ | ✓ | CEA-608 at 29.97 fps. Reads pop-on, roll-up and paint-on; writes pop-on with drop-frame (default) or non-drop timecode. |
+| Scenarist SCC `.scc` | ✓ | ✓ | CEA-608 at 29.97 fps. Reads pop-on, roll-up and paint-on; writes pop-on with drop-frame (default) or non-drop timecode. SCC and MCC time codes (export and caption sidecars) count from the sequence's start timecode with its label kept (01:00:00:00 at 25 fps is 01:00:00;00), and import counts them back from it when the file starts at or after it. |
 
 `File ▸ Import` (or dropping a file) recognises caption files by extension and content and adds a
 new caption track to the open sequence (a sequence is created when none is open). Cue times are
@@ -69,7 +69,7 @@ Details of each format and the SCC encoder are in craft-libs' [`crates/captions/
 | `captions.setTrack` | caption track header (eye, lock) | `track`, `name`, `format`, `language`, `enabled`, `locked`, `syncLock` |
 | `captions.setStyle` | Text panel style strip | `track`, `font`, `fontStyle`, `size`, `color`, `background`, `backgroundColor`, `outline`, `outlineColor`, `align`, `anchor`, `margin`, `lineSpacing`, `reset` |
 | `captions.deleteTrack` | | `track` |
-| `captions.import` / `captions.export` | File ▸ Export ▸ Captions… | `path`; import: `name`, `language` (default: the file's TTML `xml:lang`, else `en`); export: `format`, `track`, `dropFrame`. TTML and DFXP exports write the track's language as `xml:lang` |
+| `captions.import` / `captions.export` | File ▸ Export ▸ Captions… | `path`; import: `name`, `language` (default: the file's TTML `xml:lang`, else `en`); export: `format`, `track`, `dropFrame`, `everyFrame` (MCC). TTML and DFXP exports write the track's language as `xml:lang` |
 | `captions.list` | (query) | `track` — tracks, styles and captions with timecodes (a `track` that names no caption track is an error) |
 
 Tracks are addressed by id or `"C1"`, `"C2"`… (top first). Edits are limited by neighbouring
@@ -99,6 +99,15 @@ Captions are set in the track's font and font style (Inter SemiBold by default, 
 kerning, bidi); italics/bold markup is not yet drawn differently. The captions of a nested sequence
 are part of the nest's picture: they are drawn wherever the nest is shown, in the Program monitor
 and in every export, whether or not the outer sequence shows or burns in its own.
+
+Export mode warns (`export.captions.warning`) before a video export when enabled caption tracks have
+visible text in the selected range that the file would not contain. Its **Burn Captions Into Video**
+action (`export.captions.burn`) turns burn-in on, announces "Caption burning is enabled." and moves
+focus to Send to Queue. The warning stays away when burn-in is on, for audio-only exports, when the
+range has no visible text on an enabled track, and when a caption sidecar is set and the text is on
+the sidecar's track. The sidecar holds only the first caption track, so text on other enabled tracks
+still triggers the warning. Exporting without captions remains possible.
+
 Without an Out point (and for Entire Sequence), an export ends with the last video or audio
 clip: captions that run past it are cut there instead of adding black frames, and a caption
 sidecar stops at the same point. Where no clip is left after the export's start (a sequence with

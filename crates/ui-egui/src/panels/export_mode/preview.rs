@@ -1,5 +1,6 @@
 use super::{CUSTOM, ExportUi, SnipeFilmApp, FrameKey, Scaling, Target, Tick, Value, export_params, format_bytes, is_export_busy, json, output_path};
 use egui::{Rect, vec2};
+use filmcraft_project::marked_end;
 
 // ---------------------------------------------------------------------------------------------
 // right: preview, range, summary, buttons
@@ -104,8 +105,10 @@ const SQUARE: f32 = 0.0;
 
 pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: snipefilm_engine::project::ItemId) {
     use craft::ui::buttons::Button;
-    use craft::ui::contract::{LeastWidth, Props as _, RowAlign, Show as _, ShowContainer as _, clicked};
+    use craft::ui::contract::{LeastWidth, Politeness, Props as _, RowAlign, Show as _, ShowContainer as _, clicked};
     use craft::ui::layout_components::{Row, Stack};
+    use craft::ui::notices::{Notice, NoticeLayout};
+    use craft::ui::runtime::focus::FocusRequest;
     use craft::ui::style::Variant;
 
     let Some(q) = app.session.active_sequence().cloned() else { return };
@@ -113,7 +116,7 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
     let video = app.ui.export.settings.has_video();
     let texture = if video {
         let frame = rate.frame_at(app.session.playhead());
-        let key = FrameKey { target: Target::Sequence(seq_id), frame, size: 500, revision: app.session.revision, draft: false };
+        let key = FrameKey { target: Target::Sequence(seq_id), frame, size: 500, revision: app.session.render_revision(), draft: false };
         let project = app.session.project.clone();
         if app.playback.playing {
             app.frames.schedule_playback(key, rate, 0.5, &project, app.playback.speed, app.playback.preroll.is_some());
@@ -145,7 +148,17 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
         app.playback.preroll_ready = true;
         None
     };
-    let busy = is_export_busy(app);
+    let resolved = app.ui.export.settings.resolve(q.settings.width, q.settings.height, rate, q.settings.sample_rate);
+    let captions_omitted = omits_captions(&app.ui.export, &q, resolved.rate);
+    // One live region says what the export does with the captions: the omission warning, or that burning is on.
+    let caption_notice = if captions_omitted {
+        Some(tl!("Captions in this range will be omitted."))
+    } else if burns_captions(&app.ui.export, &q, resolved.rate) {
+        Some(tl!("Caption burning is enabled."))
+    } else {
+        None
+    };
+    let locked = are_settings_locked(app);
     let queue_active = app.session.export_queue.is_active();
     // The export the button cancels: the click acts on the job its label was drawn for, not one looked up again.
     let running = crate::jobs::running_export(app).map(|job| std::sync::Arc::clone(&job.progress));
@@ -159,11 +172,24 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
     };
     let send = std::cell::Cell::new(false);
     let go = std::cell::Cell::new(false);
+    let burn = std::cell::Cell::new(false);
     let app = std::cell::RefCell::new(app);
     // Send to Queue and Export stay at the column's foot, under whatever the details take, as production's.
     Stack::new()
         .fill()
         .footer(|ui, _| {
+            // The caption notice stands over the buttons, so it never covers the preview however short the column is.
+            if let Some(message) = caption_notice {
+                let mut notice =
+                    Notice::new(if captions_omitted { Tone::Warn } else { Tone::Neutral }, message).layout(NoticeLayout::Inline).announce(Politeness::Polite);
+                if captions_omitted {
+                    notice = notice.automation_key("export.captions.warning");
+                }
+                notice.show(ui);
+                if captions_omitted {
+                    burn.set(clicked(&Button::new(tl!("Burn Captions Into Video")).enabled(!locked).automation_key("export.captions.burn").show(ui)));
+                }
+            }
             // Production's page buttons: 30 px round-ended, Send to Queue outlined and Export the solid accent, 122 and 104
             // px wide.
             let place = |overrides: &mut craft::ui::runtime::env::Overrides| {
@@ -171,14 +197,14 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
             };
             craft::ui::runtime::env::with_env(ui, place, |ui| {
                 Row::new().fill_width().align(RowAlign::End).show(ui, |ui, _| {
-                    send.set(clicked(
-                        &Button::new(tl!("Send to Queue"))
-                            .variant(craft::ui::buttons::PILL_OUTLINE)
-                            .least_width(LeastWidth::Points(122))
-                            .enabled(!busy)
-                            .automation_key("export.sendToQueue")
-                            .show(ui),
-                    ));
+                    // Choosing to burn the captions in leaves the keyboard at the export controls.
+                    let queue = Button::new(tl!("Send to Queue"))
+                        .variant(craft::ui::buttons::PILL_OUTLINE)
+                        .least_width(LeastWidth::Points(122))
+                        .enabled(!locked)
+                        .automation_key("export.sendToQueue");
+                    let queue = if burn.get() { queue.request_focus(FocusRequest::Take) } else { queue };
+                    send.set(clicked(&queue.show(ui)));
                     go.set(clicked(
                         &Button::new(label)
                             .variant(if active { Variant::DANGER } else { craft::ui::buttons::PILL_ACCEPT })
@@ -191,9 +217,15 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
             });
         })
         .show(ui, |ui, _| {
-            preview_details(&mut app.borrow_mut(), ui, &q, texture, video, busy);
+            preview_details(&mut app.borrow_mut(), ui, &q, texture, video, locked);
         });
     let app = app.into_inner();
+    if burn.get() {
+        // The same choice as Burn in the Captions section: the modes are exclusive, so the sidecar goes.
+        app.ui.export.settings.burn_captions = true;
+        app.ui.export.settings.caption_sidecar = None;
+        ui.ctx().request_repaint();
+    }
     if go.get() {
         if let Some(progress) = running {
             // Cancel of an export that has finished meanwhile does nothing; it never starts another one.
@@ -207,7 +239,7 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
             }
         }
     }
-    if send.get() {
+    if send.get() && !locked {
         let mut p = export_params(app);
         if app.ui.export.preset != CUSTOM {
             p["preset"] = json!(app.ui.export.preset);
@@ -219,6 +251,50 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
     }
 }
 
+/// Would this video export lose visible caption text? Burn-in keeps every enabled track; a sidecar
+/// keeps only the first track, so text on any other enabled track is still lost.
+fn omits_captions(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate) -> bool {
+    if !ex.settings.has_video() || ex.settings.burn_captions {
+        return false;
+    }
+    let skipped = usize::from(ex.settings.caption_sidecar.is_some());
+    has_caption_text(ex, seq, rate, skipped)
+}
+
+/// Does burn-in have visible caption text to draw in this video export?
+fn burns_captions(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate) -> bool {
+    ex.settings.has_video() && ex.settings.burn_captions && has_caption_text(ex, seq, rate, 0)
+}
+
+/// Do enabled caption tracks, after the first `skipped` tracks, have text on an actual frame in the export range?
+fn has_caption_text(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate, skipped: usize) -> bool {
+    if seq.caption_tracks.len() <= skipped {
+        return false;
+    }
+    let (start, end) = match ex.range.as_str() {
+        // Unlike the preview, the export uses the exact custom endpoints and rejects an empty range.
+        "custom" => (Tick::from_seconds_f64(ex.custom_start), Tick::from_seconds_f64(ex.custom_end)),
+        "workArea" if seq.work_area.is_none() => return false,
+        _ => range_ticks(ex, seq),
+    };
+    let Some(duration) = end.checked_sub(start) else { return false };
+    let range = filmcraft_time::TimeRange::new(start, duration);
+    if filmcraft_engine::export::validate_range(range).is_err() {
+        return false;
+    }
+    let (first, end) = filmcraft_engine::export::frame_span(rate, range);
+    let first_time = rate.tick_of(first);
+    let last_time = rate.tick_of(end - 1);
+    seq.caption_tracks.iter().skip(skipped).filter(|track| track.enabled).any(|track| {
+        let first_cue = track.captions.partition_point(|cue| cue.end() <= first_time);
+        track.captions[first_cue..].iter().take_while(|cue| cue.start <= last_time).any(|cue| {
+            let frame = rate.frame_at(cue.start);
+            let frame = frame + i64::from(rate.tick_of(frame) < cue.start);
+            rate.tick_of(frame.max(first)) < cue.end() && !filmcraft_engine::project::plain_text(&cue.text).trim().is_empty()
+        })
+    })
+}
+
 /// The preview column's picture, transport, range, scaling, summary and estimate.
 fn preview_details(
     app: &mut SnipeFilmApp,
@@ -226,7 +302,7 @@ fn preview_details(
     q: &snipefilm_engine::project::Sequence,
     texture: Option<egui::TextureId>,
     video: bool,
-    busy: bool,
+    locked: bool,
 ) {
     use craft::behavior::ColumnWidth;
     use craft::theme::variant::Tone;
@@ -277,7 +353,7 @@ fn preview_details(
     // The range's length follows its select on the same row, as production's.
     Row::new().wrap(true).show(ui, |ui, _| {
         Text::new(tl!("Range")).show(ui);
-        if let Some(i) = Select::new(tl!("Range"), Bind::given(current), &entries).enabled(!busy).automation_key("export.range").show(ui).value().copied() {
+        if let Some(i) = Select::new(tl!("Range"), Bind::given(current), &entries).enabled(!locked).automation_key("export.range").show(ui).value().copied() {
             ex.range = RANGES[i].0.into();
         }
         if ex.range == "custom" {
@@ -286,14 +362,14 @@ fn preview_details(
                 .range(0.0..=86_400.0)
                 .unit("s")
                 .fixed_decimals(2)
-                .enabled(!busy)
+                .enabled(!locked)
                 .automation_key("export.range.start")
                 .show(ui);
             NumberField::new(tl!("End"), Bind::bound(&mut end))
                 .range(0.0..=86_400.0)
                 .unit("s")
                 .fixed_decimals(2)
-                .enabled(!busy)
+                .enabled(!locked)
                 .automation_key("export.range.end")
                 .show(ui);
             // An emptied field keeps the last time.
@@ -327,7 +403,7 @@ fn preview_details(
         Row::new().show(ui, |ui, _| {
             Text::new(tl!("Scaling")).show(ui);
             if let Some(i) =
-                Select::new(tl!("Scaling"), Bind::given(current), &entries).enabled(!busy).automation_key("export.scaling").show(ui).value().copied()
+                Select::new(tl!("Scaling"), Bind::given(current), &entries).enabled(!locked).automation_key("export.scaling").show(ui).value().copied()
             {
                 ex.settings.scaling = options[i].0;
             }
@@ -368,7 +444,7 @@ fn range_ticks(ex: &ExportUi, q: &snipefilm_engine::project::Sequence) -> (Tick,
     match ex.range.as_str() {
         "inOut" => {
             let a = q.mark_in.unwrap_or(Tick::ZERO);
-            (a, q.mark_out.map(|o| o + fd).unwrap_or_else(|| q.export_end(a)).max(a + fd))
+            (a, marked_end(q.mark_out, q.settings.frame_rate).unwrap_or_else(|| q.export_end(a)).max(a + fd))
         }
         "workArea" => q.work_area.map(|w| (w.start, w.end())).unwrap_or((Tick::ZERO, end)),
         "custom" => (Tick::from_seconds_f64(ex.custom_start.max(0.0)), Tick::from_seconds_f64(ex.custom_end.max(ex.custom_start + 0.001))),

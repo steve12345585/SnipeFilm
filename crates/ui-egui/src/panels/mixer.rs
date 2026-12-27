@@ -681,8 +681,8 @@ fn transport(app: &mut SnipeFilmApp, ui: &mut egui::Ui, cx: &mut Ctx) {
     use craft::ui::runtime::env::{WordsOverride, with_env};
 
     let seq = cx.seq;
-    let time = format_time(cx.now, seq.settings.frame_rate, seq.settings.drop_frame, TimeDisplay::Timecode, seq.settings.sample_rate as i64);
-    let duration = format_time(seq.duration(), seq.settings.frame_rate, seq.settings.drop_frame, TimeDisplay::Timecode, seq.settings.sample_rate as i64);
+    let time = format_time(cx.now, seq.settings.frame_rate, seq.settings.drop_frame, seq.settings.display, seq.settings.sample_rate as i64);
+    let duration = format_time(seq.duration(), seq.settings.frame_rate, seq.settings.drop_frame, seq.settings.display, seq.settings.sample_rate as i64);
     let sample = time.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect::<String>();
     let in_to_out = TransportButton::custom("playback.inToOut", craft::behavior::IconId::new("play_in_to_out"), "Play In to Out");
     let buttons =

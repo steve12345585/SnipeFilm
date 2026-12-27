@@ -10,7 +10,6 @@
 
 use std::io::Cursor;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use snipefilm_isobmff::{Brand, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
 use snipefilm_matroska::{LacingMode, MkvWriter, MuxOptions, TrackKind, TrackSpec};
@@ -18,6 +17,7 @@ use snipefilm_media::MediaSource;
 use snipefilm_media::reader::{ByteReader, MemReader};
 
 use crate::audio::PacketDecoder;
+use crate::tests::FetchingOnce;
 use crate::{MkvSource, Mp4Source};
 
 /// A second of a stereo tone (440 Hz left, 660 Hz right) encoded with our AAC encoder: the

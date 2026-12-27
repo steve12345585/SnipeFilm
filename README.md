@@ -40,7 +40,7 @@
 <p align="center">
   <a href="https://snipebrowser.com"><b>SnipeFilm on snipebrowser.com</b></a> ·
   <a href="https://snipebrowser.com/">Snipe</a> ·
-  <a href="https://snipebrowser.com">All Crafting Apps</a>
+  <a href="https://snipebrowser.com">All Snipe Apps</a>
 </p>
 
 <br>
@@ -88,7 +88,7 @@ SnipeFilm is a professional non-linear editor: familiar panels, workspaces, tool
 **A timeline you already know.** Source and Program monitors, bins with thumbnails, a multi-track timeline with patch and target buttons, sync locks and linked selection. The Editing, Assembly, Color, Effects and Audio workspaces are all there, and every panel docks wherever you want it.
 
 - **Three-point editing.** Mark In and Out in the Source monitor, then insert (`,`) or overwrite (`.`) onto the patched tracks. Lift (`;`) and extract (`'`) take ranges back out.
-- **Every trim.** Ripple, roll, slip, slide, rate stretch and razor tools. Trim mode selects edit points as ripple, roll or trim, nudges them a frame at a time (`⌥←` `⌥→`, ×5 with `⇧`), toggles the trim type with `⌃T` and extends them to the playhead with `E`. `Q` and `W` ripple-trim to the playhead. The **Trim Monitor** shows both sides of the edit, the **Slip Monitor** shows the frames around a slip as you drag it (previous clip's Out, the new In and Out, next clip's In), and **dynamic trimming** trims live while it plays: `L` forward, `J` back, `K` to stop and commit as one undo step.
+- **Every trim.** Ripple, roll, slip, slide, rate stretch and razor tools. Trim mode selects edit points as ripple, roll or trim, nudges them a frame at a time (`⌥←` `⌥→`, ×5 with `⇧`), toggles the trim type with `⌃T` and extends them to the playhead with `E`. `Q` and `W` ripple-trim to the playhead, and on empty space close the gap on that side of it. The **Trim Monitor** shows both sides of the edit, the **Slip Monitor** shows the frames around a slip as you drag it (previous clip's Out, the new In and Out, next clip's In), and **dynamic trimming** trims live while it plays: `L` forward, `J` back, `K` to stop and commit as one undo step.
 - **Exact time.** Every edit is computed on integer ticks: 254,016,000,000 per second, which divides evenly by every common frame rate and sample rate. 23.976, 29.97 drop-frame and 59.94 are exact, not approximate.
 - **The details pros rely on.** Markers with colours, names and durations; export sequence review notes with **Markers ▸ Export Markers as CSV…**; add edit (`⌘K`) on one or all tracks; nesting; copy, paste and paste insert; ripple delete and close gap; snapping; unlimited undo with a History panel.
 - **Your keys.** A Keyboard Shortcuts editor (`⌥⌘K`) with a drawn keyboard, panel-specific shortcuts, conflict warnings and presets for SnipeFilm and standard NLE key layouts.
@@ -304,7 +304,7 @@ The biggest gaps today:
 - **Speed on big footage.** Hardware decoding works on macOS and Windows, and for H.264 and HEVC on Linux (VA-API, or NVDEC with NVIDIA's driver; VP9 and AV1 decode in software there). Blend modes and the most common effects run on the GPU, but color grading, keys and export rendering still run on the CPU; H.264 encoding can use the hardware encoder on macOS and on Windows and Linux with an NVIDIA GPU (opt-in, Export ▸ Hardware encoding), and H.265 export is hardware-only on both (HDR sequences export Main 10 PQ / HLG with NVENC; VideoToolbox writes 8-bit SDR) ([#30](https://github.com/steve12345585/SnipeFilm/issues/30)).
 - **Native `.prproj` project import.** `.prproj` files can't be opened yet; bring sequences over as FCP7 XML, AAF or OTIO.
 - **No plugins.** No VST3 / Audio Units or OpenFX hosting.
-- **Delivery codecs.** H.264 is our only software delivery-codec export; H.265 exports only through a hardware encoder (NVIDIA on Windows: Main 8-bit SDR and Main 10 HDR PQ / HLG; VideoToolbox on macOS: 8-bit Main, SDR). AV1 export uses NVIDIA NVENC on Windows only (Main 8-bit and Main 10 HDR).
+- **Delivery codecs.** H.264 is our only software delivery-codec export; H.265 exports only through a hardware encoder (NVIDIA, AMD or Intel on Windows: Main 8-bit SDR and, where the GPU supports it, Main 10 HDR PQ / HLG; VideoToolbox on macOS: 8-bit Main, SDR). AV1 export uses NVIDIA NVENC or Intel Quick Sync on Windows only (Main 8-bit and Main 10 HDR).
 - **Real-world media and platforms.** Our decoders are bit-exact on conformance streams, but camera and phone files in the wild are less tested. Windows and Linux get far less testing than macOS.
 - **AI features.** Few so far; speech to text is optional and off by default.
 
@@ -331,6 +331,13 @@ Nothing below the front ends depends on a UI toolkit or OS API. `cargo xtask ci`
 **New to SnipeFilm?** Download it from the [SnipeFilm page on snipebrowser.com](https://snipebrowser.com). That's the easiest way to install it.
 
 **Want a specific build or format?** On GitHub, the [latest release](https://github.com/steve12345585/SnipeFilm/releases/latest) has every build listed below, and [all releases](https://github.com/steve12345585/SnipeFilm/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
+
+**With [Homebrew](https://brew.sh)** on macOS or Linux, which keeps them current with `brew upgrade`:
+
+```sh
+brew install --cask filmcraft    # the app
+brew install filmcraft-cli       # the command-line tool
+```
 
 ### Windows
 
@@ -365,6 +372,8 @@ version of the Vulkan driver, and a window drawn through the stale one crashes i
 duplicate. With one driver per GPU the adapter is the one wgpu picks, as before.
 
 ### macOS
+
+Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename uses `<arch>`. The `universal` download runs on either Mac.
 
 | Build | File | Notes |
 |---|---|---|
@@ -413,30 +422,32 @@ Current prebuilt FreeBSD downloads require FreeBSD 15.1 or later; they are not c
 |---|---|---|
 | Static site | `snipefilm-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
 
-## The Crafting Apps
+## The Snipe Apps
 
-SnipeFilm is one of the **Crafting Apps**: free, open-source creative tools from the
+SnipeFilm is one of the **Snipe Apps**: free, open-source creative tools from the
 [Snipe](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
 stand on its own.
 
-| | App | What it's for | Code | Learn more |
-|:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/steve12345585/SnipeFilm/main/assets/app-icon/hicolor/64x64/apps/com.snipebrowser.snipefilm.png" alt="" width="32" height="32"> | **SnipeFilm** | Video editing, color and sound | [GitHub](https://github.com/steve12345585/SnipeFilm) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
+| App | What it's for | Code |
+|---|---|---|
+| **SnipePhoto** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/steve12345585/SnipePhoto) |
+| **SnipeVector** | Vector illustration | [GitHub](https://github.com/steve12345585/SnipeVector) |
+| **SnipeFilm** | Video editing, color and sound | [GitHub](https://github.com/steve12345585/SnipeFilm) |
+| **SnipeLight** | Photo library and raw development | [GitHub](https://github.com/steve12345585/SnipeLight) |
+| **SnipePDF** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/steve12345585/SnipePDF) |
+| **SnipeFX** | Motion graphics and visual effects | [GitHub](https://github.com/steve12345585/SnipeFX) |
+| **SnipeDesign** | Page layout and publishing | [GitHub](https://github.com/steve12345585/snipdesign) |
+| **SnipeFig** | Interface design and prototyping | [GitHub](https://github.com/steve12345585/snipefig) |
+| **SnipePad** | Word processing and documents | [GitHub](https://github.com/steve12345585/SnipePad) |
+| **SnipeSound** | Audio recording and editing | [GitHub](https://github.com/steve12345585/snipesound) |
+| **SnipeDeck** | Presentations and slide decks | [GitHub](https://github.com/steve12345585/SnipeDeck) |
+| **SnipeCAD** | Computer-aided design | [GitHub](https://github.com/steve12345585/snipecad) |
+| **SnipeGrid** | Spreadsheets and data | [GitHub](https://github.com/steve12345585/SnipeGrid) |
+| **SnipeTexture** | 3D texture painting | [GitHub](https://github.com/steve12345585/SnipeTexture) |
+| **SnipeMaterial** | Node-based procedural materials | [GitHub](https://github.com/steve12345585/SnipeMaterial) |
+| **SnipeMotion** | 2D vector animation | [GitHub](https://github.com/steve12345585/SnipeMotion) |
+| **Snipe Hub** | Discover and install Snipe apps | [GitHub](https://github.com/steve12345585/snipehub) |
+| **Snipe Anything** | See how any software works, then build your own | [GitHub](https://github.com/steve12345585/snipe-anything) |
 
 And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
 
@@ -458,7 +469,7 @@ And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio
 <p align="center">
   <a href="https://discord.gg/vs3eh5YhX"><b>discord.gg/vs3eh5YhX</b></a> ·
   <a href="https://snipebrowser.com/">snipebrowser.com</a> ·
-  <a href="https://snipebrowser.com">The Crafting Apps</a> ·
+  <a href="https://snipebrowser.com">The Snipe Apps</a> ·
   <a href="https://snipebrowser.com">SnipeFilm</a>
 </p>
 

@@ -33,12 +33,18 @@ pub fn open(app: &mut SnipeFilmApp, ctx: &egui::Context, params: &Value) -> Resu
         files.can_pick() || files.browser_saves()
     });
     let track_rows = tracks.clone();
+    let every_frame = params.get("everyFrame").and_then(Value::as_bool).unwrap_or(false);
     let form = HostedParamDialog::new(ctx, "captionExport", DialogFields::new(), move |_| {
         let mut rows = vec![Param::new(
             "format",
             tl!("File Format"),
             ParamKind::choice(Format::ALL.into_iter().map(|f| (f.extension().into(), f.name().into())).collect(), Some(format.extension().into())),
         )];
+        rows.push(
+            Param::new("everyFrame", tl!("A Packet on Every Frame"), ParamKind::bool(every_frame))
+                .visible_when("format", Format::Mcc.extension())
+                .tooltip(tl!("For SDI and frame-wrapped MXF: a packet on every frame of a 29.97 fps sequence, not only on the frames with captions")),
+        );
         if track_rows.len() > 1 {
             let options = track_rows.iter().enumerate().map(|(i, (_, name))| ((i + 1).to_string(), format!("C{} · {name}", i + 1).into())).collect();
             rows.push(Param::new("track", tl!("Caption Track"), ParamKind::choice(options, Some((chosen + 1).to_string()))));
@@ -75,6 +81,10 @@ impl FormOwner for Owner {
             }
         }
         let mut p = self.params.clone();
+        p.remove("everyFrame");
+        if fields.bool("everyFrame") == Some(true) {
+            p.insert("everyFrame".into(), json!(true));
+        }
         if !self.tracks.is_empty() {
             let index = fields.text("track").and_then(|s| s.parse::<usize>().ok()).and_then(|n| n.checked_sub(1)).unwrap_or(self.chosen);
             if let Some((id, _)) = self.tracks.get(index).or_else(|| self.tracks.first()) {
@@ -113,6 +123,9 @@ fn export(app: &mut SnipeFilmApp, answered: &str, chosen: Format, mut params: Ma
         }
     }
     app.ui.caption_export_format = Some(format.extension().to_string());
+    if format != Format::Mcc {
+        params.remove("everyFrame"); // asked for MCC, and the typed name chose another format
+    }
     params.insert("format".into(), json!(format.extension()));
     params.insert("path".into(), json!(path));
     app.ui.caption_export_warnings = None;

@@ -92,6 +92,7 @@ impl SnipeFilmApp {
         let end = stop.unwrap_or(if looping { range.end() } else { view.end });
         self.stop();
         self.stop_source();
+        self.release_scrub_output();
         let mut time = start.unwrap_or(self.session.state.source_playhead);
         // forward from the end (or before a looped range) starts over; backward runs from where it is
         if start.is_none() && speed > 0.0 && (time < first || time >= view.rate.snap(Tick(end.0.saturating_sub(view.rate.frame_duration().0))).max(first)) {
@@ -195,7 +196,7 @@ impl SnipeFilmApp {
                 let fill = crate::play_ahead::spawn(mix, cursor, sr, audio.channels(), self.source_playback.clock.audio_stats.clone());
                 #[cfg(target_arch = "wasm32")]
                 let fill = {
-                    let (mix, mut cursor) = (mix, cursor);
+                    let (mut mix, mut cursor) = (mix, cursor);
                     Box::new(move |buf: &mut [f32], ch: usize| {
                         mix(cursor, buf, ch);
                         cursor = cursor.saturating_add(i64::try_from(buf.len() / ch.max(1)).unwrap_or(0));
