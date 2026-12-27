@@ -11,9 +11,9 @@ workspace = true
 
 [dependencies]
 craft-audio = { workspace = true }
-craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "58ec84fbcff4e92afb72cd27483ea1526528db48" }
+craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49" }
 craft-exr = { workspace = true }
-craft-png = { git = "https://github.com/steve12345585/snipe-libs", rev = "58ec84fbcff4e92afb72cd27483ea1526528db48" }
+craft-png = { git = "https://github.com/steve12345585/snipe-libs", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49" }
 craft-tga = { workspace = true }
 craft-tiff = { workspace = true, features = ["plain-rgba16"] }
 craft-dpx = { workspace = true }

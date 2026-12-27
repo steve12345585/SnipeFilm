@@ -21,7 +21,7 @@ snipefilm-isobmff = { workspace = true }
 snipefilm-matroska = { workspace = true }
 craft-media = { workspace = true, features = ["avi", "mpegts", "mxf", "ogg"] }
 snipefilm-bitstream = { workspace = true }
-craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "58ec84fbcff4e92afb72cd27483ea1526528db48" }
+craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49" }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
