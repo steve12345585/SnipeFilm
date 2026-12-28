@@ -433,7 +433,7 @@ fn switch_track(app: &mut SnipeFilmApp, track: craft::timeline::TrackId, switch:
 /// A drag of a clip's Volume line, or of one of its keyframes, that began with Shift held (`shift`) on one of several
 /// selected audio clips: their levels move together by the decibels the pointer moved, as one undo step. Whether `event`
 /// is of such a drag.
-fn volumes(app: &mut FilmcraftApp, owner: LineOwner, event: &EditEvent<ValueLineEdit>, shift: bool) -> bool {
+fn volumes(app: &mut SnipeFilmApp, owner: LineOwner, event: &EditEvent<ValueLineEdit>, shift: bool) -> bool {
     use craft::behavior::Mixed;
     let db = |position: f32| FADER_SCALE.value_at(&FADER_RANGE, f64::from(position));
     let position = |edit: &ValueLineEdit| match edit {

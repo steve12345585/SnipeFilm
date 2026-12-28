@@ -38,7 +38,7 @@ fn software(s: &Stream) -> Box<dyn VideoDecoder> {
 
 /// The stream info the decoder factories would make for `entry`: NAL codecs first, then the
 /// frame codecs (`vp09` / `av01`).
-fn stream_info(entry: &filmcraft_isobmff::SampleEntry) -> StreamInfo {
+fn stream_info(entry: &snipefilm_isobmff::SampleEntry) -> StreamInfo {
     if let Some(info) = NalStreamInfo::from_entry(entry).transpose().expect("a NAL sample entry parses") {
         return StreamInfo::Nal(info);
     }
@@ -92,7 +92,7 @@ fn bit_exact_with_the_software_decoders() {
 /// their shown pictures in presentation order, so the reorder buffer adds no depth of its own.
 #[test]
 fn a_keyframe_seek_returns_its_picture_without_later_samples() {
-    let ff = filmcraft_testkit::require_ffmpeg!();
+    let ff = snipefilm_testkit::require_ffmpeg!();
     for name in ["av1_main.mp4", "vp9_profile0.mp4"] {
         let Some(path) = named(&ff, name) else { continue };
         let s = read_stream(&path);
@@ -145,7 +145,7 @@ fn av1_obus(data: &[u8]) -> Vec<(u8, &[u8])> {
 /// follows the one in #2608 by monomadic.)
 #[test]
 fn av1_key_frame_without_a_sequence_header_decodes_from_av1c() {
-    let ff = filmcraft_testkit::require_ffmpeg!();
+    let ff = snipefilm_testkit::require_ffmpeg!();
     let Some(path) = named(&ff, "av1_main.mp4") else { return };
     let s = read_stream(&path);
     if hardware(&s).is_none() {
@@ -154,7 +154,7 @@ fn av1_key_frame_without_a_sequence_header_decodes_from_av1c() {
     // The stream's own header: an encoder's `av1C` may hold a provisional one (SVT-AV1's does).
     let header = av1_obus(&s.samples[0].0).into_iter().find(|o| o.0 == 1).expect("the first sample has a sequence header").1.to_vec();
     let mut entry = s.entry.clone();
-    let filmcraft_isobmff::CodecConfig::Av1(c) = &mut entry.codec else { panic!("an av1C entry") };
+    let snipefilm_isobmff::CodecConfig::Av1(c) = &mut entry.codec else { panic!("an av1C entry") };
     c.config_obus = header;
     let stripped: Vec<(Vec<u8>, i64)> =
         s.samples.iter().map(|(smp, pts)| (av1_obus(smp).into_iter().filter(|o| o.0 != 1).flat_map(|o| o.1.iter().copied()).collect(), *pts)).collect();
@@ -204,7 +204,7 @@ fn mid_stream_failure_continues_in_software() {
 /// (other tests of this binary), the event is counted as omitted.
 #[test]
 fn a_declined_stream_is_reported_with_its_reason() {
-    let ff = filmcraft_testkit::require_ffmpeg!();
+    let ff = snipefilm_testkit::require_ffmpeg!();
     // a picture size no other fixture of this binary has
     let (w, h) = (336, 192);
     let src = format!("testsrc2=s={w}x{h}:r=24:d=1");
@@ -212,14 +212,14 @@ fn a_declined_stream_is_reported_with_its_reason() {
     let Some(path) = fixture(&ff, "vt_h264_interlaced.mp4", &args) else { return };
     let s = read_stream(&path);
     let reported = || {
-        let d = filmcraft_codecs::hw::hw_declines();
+        let d = snipefilm_codecs::hw::hw_declines();
         let mine = d.causes.iter().filter(|c| !c.mid_stream && c.backend == "VideoToolbox" && c.codec == s.entry.codec.name() && (c.width, c.height) == (w, h));
         (mine.map(|c| (c.count, c.reason.clone())).collect::<Vec<_>>(), d.omitted)
     };
     let (listed, omitted) = reported();
-    let declined = filmcraft_codecs::hw::hw_stats().declined;
-    assert!(filmcraft_platform::videotoolbox_factory(&s.entry).is_none(), "left to the software decoder");
-    assert!(filmcraft_codecs::hw::hw_stats().declined > declined, "counted as before");
+    let declined = snipefilm_codecs::hw::hw_stats().declined;
+    assert!(snipefilm_platform::videotoolbox_factory(&s.entry).is_none(), "left to the software decoder");
+    assert!(snipefilm_codecs::hw::hw_stats().declined > declined, "counted as before");
     let (listed_after, omitted_after) = reported();
     let count = |l: &[(u64, String)]| l.iter().map(|c| c.0).sum::<u64>();
     assert!(count(&listed_after) > count(&listed) || omitted_after > omitted, "reported with its reason, or as omitted: {listed_after:?}");
@@ -303,18 +303,18 @@ fn damaged_samples_and_parameter_sets_never_crash_or_hang() {
             bounded(&format!("{name} record round {round}"), Duration::from_secs(60), move || {
                 let info = if av1 {
                     let mut entry = entry;
-                    let filmcraft_isobmff::CodecConfig::Av1(c) = &mut entry.codec else { return };
+                    let snipefilm_isobmff::CodecConfig::Av1(c) = &mut entry.codec else { return };
                     c.config_obus = r.clone();
-                    match filmcraft_codecs::hw::FrameStreamInfo::from_entry(&entry) {
-                        Some(Ok(i)) => filmcraft_codecs::hw::StreamInfo::Frame(i),
+                    match snipefilm_codecs::hw::FrameStreamInfo::from_entry(&entry) {
+                        Some(Ok(i)) => snipefilm_codecs::hw::StreamInfo::Frame(i),
                         _ => return,
                     }
                 } else if hevc {
                     let Ok(i) = NalStreamInfo::from_hvcc(&r) else { return };
-                    filmcraft_codecs::hw::StreamInfo::Nal(i)
+                    snipefilm_codecs::hw::StreamInfo::Nal(i)
                 } else {
                     let Ok(i) = NalStreamInfo::from_avcc(&r) else { return };
-                    filmcraft_codecs::hw::StreamInfo::Nal(i)
+                    snipefilm_codecs::hw::StreamInfo::Nal(i)
                 };
                 let Ok(mut vt) = VtDecoder::new(info) else { return };
                 for (smp, pts) in &samples {

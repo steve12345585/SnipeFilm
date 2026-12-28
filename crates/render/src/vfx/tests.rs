@@ -303,7 +303,7 @@ fn light_leaks_washes_and_saved_defaults() {
     assert_eq!(max_diff(&start, &run("light_leaks", &effect, &black, &later)), 0.0);
 
     let mut saved = inst("light_leaks");
-    saved.params.remove(filmcraft_project::effect::REFERENCE_LIGHT_LEAKS);
+    saved.params.remove(snipefilm_project::effect::REFERENCE_LIGHT_LEAKS);
     set(&mut saved, "c1", ParamValue::Color([1.0, 0.45, 0.1, 1.0]));
     set(&mut saved, "c2", ParamValue::Color([1.0, 0.15, 0.35, 1.0]));
     setf(&mut saved, "intensity", 70.0);
@@ -1477,7 +1477,7 @@ fn warp_stabilizer_removes_camera_jitter() {
     clear_stabilizer_cache();
     // the Stabilize button analyses the clip; rendering then reads the cache
     let env0 = mk(0.0);
-    let method = filmcraft_project::TrackMethod::PositionScaleRotation;
+    let method = snipefilm_project::TrackMethod::PositionScaleRotation;
     let path = stabilizer_path(&env0, 0.0, method, false).unwrap();
     e.analysis = Some(path.to_analysis(env0.clip_key(), method, false));
     let frames: Vec<(Image, Image)> = [3usize, 9, 15, 21]
@@ -1625,7 +1625,7 @@ fn warp_stabilizer_uses_the_analysis_saved_in_the_project() {
     let _guard = stabilizer_test_lock();
     let (w, h) = (192, 128);
     let mk = |now: f64, key: u64| ClipEnv { w, h, fps: 24.0, secs: 1.0, now, key, seq: (w as u32, h as u32), pic: shaky };
-    let method = filmcraft_project::TrackMethod::PositionScaleRotation;
+    let method = snipefilm_project::TrackMethod::PositionScaleRotation;
     let fresh = mk(0.0, 0x5EED);
     clear_stabilizer_cache();
     let path = stabilizer_path(&fresh, 0.0, method, false).unwrap();
@@ -1688,7 +1688,7 @@ fn auto_reframe_follows_the_subject() {
 /// compositor; here it only marks the effect as masked).
 fn masked_reframe() -> EffectInstance {
     let mut ar = inst("auto_reframe");
-    ar.masks.push(filmcraft_project::Mask::new("m", filmcraft_project::MaskPath::rect(0.0, 0.0, 160.0, 90.0)));
+    ar.masks.push(snipefilm_project::Mask::new("m", snipefilm_project::MaskPath::rect(0.0, 0.0, 160.0, 90.0)));
     ar
 }
 
@@ -1906,7 +1906,7 @@ mod pipeline {
         let mut ar = inst("auto_reframe");
         set(&mut ar, "aspect", ParamValue::Choice(s.aspect));
         if s.masked {
-            ar.masks.push(filmcraft_project::Mask::new("m", filmcraft_project::MaskPath::rect(0.0, 0.0, 32.0, 36.0)));
+            ar.masks.push(snipefilm_project::Mask::new("m", snipefilm_project::MaskPath::rect(0.0, 0.0, 32.0, 36.0)));
         }
         place(&mut p, seq, 0, clip, if s.reframe { vec![ar] } else { vec![] });
         let ti = &mut p.sequence_mut(seq).unwrap().video_tracks[0].items[0];
@@ -1947,7 +1947,7 @@ mod pipeline {
             let clip = add(&mut p, &mut map, GeneratorSource::new(Generator::Demo(DemoScene::OceanSunset), 64, 36, r, Tick(10 * TICKS_PER_SECOND)));
             let seq = p.new_sequence("s", SequenceSettings { width: 36, height: 64, frame_rate: r, ..Default::default() }, 1, 0, None);
             let mut inv = inst("invert");
-            let mut mask = filmcraft_project::Mask::new("m", filmcraft_project::MaskPath::rect(34.0, 14.0, 40.0, 20.0));
+            let mut mask = snipefilm_project::Mask::new("m", snipefilm_project::MaskPath::rect(34.0, 14.0, 40.0, 20.0));
             mask.feather = Param::new(ParamValue::Float(0.0));
             inv.masks.push(mask);
             place(&mut p, seq, 0, clip, if invert { vec![inst("auto_reframe"), inv] } else { vec![inst("auto_reframe")] });

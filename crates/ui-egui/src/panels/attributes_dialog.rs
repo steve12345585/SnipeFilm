@@ -7,11 +7,11 @@ use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
 use craft::ui::layout::GridFit;
 use craft::ui::layout_components::{Grid, Stack};
 use craft::ui::patterns::form_dialogs::{DialogFields, Param, ParamKind};
-use filmcraft_engine::{EditorState, Session};
-use filmcraft_project::{TrackItem, TrackKind};
+use snipefilm_engine::{EditorState, Session};
+use snipefilm_project::{TrackItem, TrackKind};
 use serde_json::{Map, Value, json};
 
-use crate::FilmcraftApp;
+use crate::SnipeFilmApp;
 
 pub(super) const PASTE: &str = "edit.pasteAttributes";
 pub(super) const REMOVE: &str = "edit.removeAttributes";
@@ -58,7 +58,7 @@ fn clip() -> [(&'static str, &'static str); 2] {
 
 /// The values the dialog of `command` opens with and what its rows need to know: the copied clips' attributes (Paste)
 /// or the selected clips' (Remove). Only attributes those clips have are offered.
-pub(super) fn defaults(app: &FilmcraftApp, command: &str) -> (Value, Value) {
+pub(super) fn defaults(app: &SnipeFilmApp, command: &str) -> (Value, Value) {
     let s = &app.session;
     let sequence = s.active_sequence();
     let selected = || s.state.selection.iter().filter_map(|c| sequence?.find_item(*c));
@@ -80,7 +80,7 @@ pub(super) fn defaults(app: &FilmcraftApp, command: &str) -> (Value, Value) {
                 fields.insert((*key).to_owned(), json!(true));
             }
         }
-        for def in it.effects.iter().filter(|e| filmcraft_engine::clip_ops::is_attribute_effect(e)).filter_map(|e| e.def()) {
+        for def in it.effects.iter().filter(|e| snipefilm_engine::clip_ops::is_attribute_effect(e)).filter_map(|e| e.def()) {
             if !effects.iter().any(|(id, _)| *id == def.id) {
                 effects.push((def.id, def.name));
                 fields.insert(format!("{EFFECT}{}", def.id), json!(true));

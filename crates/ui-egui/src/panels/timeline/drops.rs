@@ -223,8 +223,8 @@ fn transition_plan(app: &SnipeFilmApp, seq: &Sequence, effect: &str, l: &Landing
         if hits.next().is_some() {
             return None;
         }
-        let (_, cut, _) = filmcraft_edit::transitions::bounds(track, tr)?;
-        let alignment = filmcraft_edit::transitions::alignment(tr, cut, seq.settings.frame_rate.frame_duration());
+        let (_, cut, _) = snipefilm_edit::transitions::bounds(track, tr)?;
+        let alignment = snipefilm_edit::transitions::alignment(tr, cut, seq.settings.frame_rate.frame_duration());
         return Some(TransitionPlan {
             command: "sequence.setTransition",
             params: json!({"transition":tr.id.0,"effect":effect}),
@@ -291,20 +291,20 @@ pub(crate) struct SequenceProbe {
 }
 
 impl SequenceProbe {
-    fn start(app: &FilmcraftApp, path: String) -> Self {
+    fn start(app: &SnipeFilmApp, path: String) -> Self {
         let length = Arc::new(OnceLock::new());
         let (services, slot, first) = (app.session.services.clone(), length.clone(), path.clone());
-        let rate = filmcraft_engine::settings::timebase_rate(&app.session.prefs.media.indeterminate_timebase);
+        let rate = snipefilm_engine::settings::timebase_rate(&app.session.prefs.media.indeterminate_timebase);
         let find = move || {
             let found = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                filmcraft_engine::media_pool::image_sequence_frames(&first, &*services).ok().filter(|f| f.len() > 1)?;
-                filmcraft_engine::media_pool::open_image_sequence(&first, &*services, rate, &first).ok().map(|src| src.info().duration)
+                snipefilm_engine::media_pool::image_sequence_frames(&first, &*services).ok().filter(|f| f.len() > 1)?;
+                snipefilm_engine::media_pool::open_image_sequence(&first, &*services, rate, &first).ok().map(|src| src.info().duration)
             }));
             let _ = slot.set(found.ok().flatten());
         };
         if cfg!(target_arch = "wasm32") {
             find();
-        } else if std::thread::Builder::new().name("filmcraft-drop-sequence".into()).spawn(find).is_err() {
+        } else if std::thread::Builder::new().name("snipefilm-drop-sequence".into()).spawn(find).is_err() {
             let _ = length.set(None);
         }
         SequenceProbe { path, length }
@@ -313,9 +313,9 @@ impl SequenceProbe {
 
 /// The one file a drag would import by itself, which `file.import` may take for an image sequence:
 /// the only OS file, or the only Media Browser file not yet in the project.
-fn lone_import(app: &FilmcraftApp, os_paths: &[String], browser_paths: &[String]) -> Option<String> {
+fn lone_import(app: &SnipeFilmApp, os_paths: &[String], browser_paths: &[String]) -> Option<String> {
     let mut fresh: Vec<&String> = os_paths.iter().collect();
-    fresh.extend(browser_paths.iter().filter(|p| filmcraft_engine::media_browser::item_for_path(&app.session, p).is_none()));
+    fresh.extend(browser_paths.iter().filter(|p| snipefilm_engine::media_browser::item_for_path(&app.session, p).is_none()));
     match fresh.as_slice() {
         [one] => Some((*one).clone()),
         _ => None,
@@ -324,7 +324,7 @@ fn lone_import(app: &FilmcraftApp, os_paths: &[String], browser_paths: &[String]
 
 /// Start non-blocking probes for the files being dragged, so the Timeline drop preview knows their
 /// video/audio streams and durations without stalling the UI thread.
-pub(crate) fn pump_probes(app: &mut FilmcraftApp, ctx: &egui::Context) {
+pub(crate) fn pump_probes(app: &mut SnipeFilmApp, ctx: &egui::Context) {
     // OS files are always imported anew, so those already in the project are probed too
     let os_paths: Vec<String> = if app.session.prefs.timeline.drop_import_to_timeline {
         ctx.input(|i| i.raw.hovered_files.iter().filter_map(|f| f.path.as_ref().map(|p| p.to_string_lossy().into_owned())).collect())
@@ -338,13 +338,13 @@ pub(crate) fn pump_probes(app: &mut FilmcraftApp, ctx: &egui::Context) {
     let mut pending = false;
     for path in &os_paths {
         if !app.tl.drag_probed.contains(path) {
-            if !filmcraft_engine::media_browser::forget_probe(&mut app.session, path) {
+            if !snipefilm_engine::media_browser::forget_probe(&mut app.session, path) {
                 pending = true;
                 continue;
             }
             app.tl.drag_probed.insert(path.clone());
         }
-        if filmcraft_engine::media_browser::probe_background(&mut app.session, path).is_none() {
+        if snipefilm_engine::media_browser::probe_background(&mut app.session, path).is_none() {
             pending = true;
         }
     }
@@ -353,7 +353,7 @@ pub(crate) fn pump_probes(app: &mut FilmcraftApp, ctx: &egui::Context) {
         _ => Vec::new(),
     };
     let lone = lone_import(app, &os_paths, &browser_paths)
-        .filter(|p| app.session.prefs.media.import_image_sequences && filmcraft_media::sequence::Numbered::parse(p).is_some());
+        .filter(|p| app.session.prefs.media.import_image_sequences && snipefilm_media::sequence::Numbered::parse(p).is_some());
     // kept only while its file is dragged: the next drag sees the folder as it is then
     app.tl.sequence_probe = match (lone, app.tl.sequence_probe.take()) {
         (Some(path), Some(probe)) if probe.path == path => Some(probe),
@@ -377,8 +377,8 @@ fn files_dest(seq: &Sequence, spot: &Spot) -> Option<Dest> {
 /// other is imported: it counts as the image sequence it starts, else by its probe, else by its
 /// extension (a probe still running, or one that failed, as `timeline.place` imports such files
 /// anyway).
-fn file_lanes_and_duration(app: &FilmcraftApp, seq: &Sequence, path: &str, reuse_known: bool) -> Option<((usize, usize), Tick)> {
-    if reuse_known && let Some(item) = filmcraft_engine::media_browser::item_for_path(&app.session, path) {
+fn file_lanes_and_duration(app: &SnipeFilmApp, seq: &Sequence, path: &str, reuse_known: bool) -> Option<((usize, usize), Tick)> {
+    if reuse_known && let Some(item) = snipefilm_engine::media_browser::item_for_path(&app.session, path) {
         let (dur, range) = spans(app, seq, item, None);
         let lanes = app.session.placement_lanes(item, range, true, true);
         return (lanes != (0, 0)).then_some((lanes, dur));
@@ -393,15 +393,15 @@ fn file_lanes_and_duration(app: &FilmcraftApp, seq: &Sequence, path: &str, reuse
     if (reuse_known || app.tl.drag_probed.contains(path))
         && let Some(Some(info)) = app.session.browser.probes.get(path)
     {
-        let vlanes = usize::from(info.video.is_some() || info.kind == filmcraft_media::MediaKind::Still);
-        let alanes = info.audio_streams.len().min(filmcraft_media::MAX_AUDIO_STREAMS);
+        let vlanes = usize::from(info.video.is_some() || info.kind == snipefilm_media::MediaKind::Still);
+        let alanes = info.audio_streams.len().min(snipefilm_media::MAX_AUDIO_STREAMS);
         if vlanes == 0 && alanes == 0 {
             return None;
         }
-        let dur = if info.kind == filmcraft_media::MediaKind::Still || info.duration.0 <= 0 { still } else { info.duration };
+        let dur = if info.kind == snipefilm_media::MediaKind::Still || info.duration.0 <= 0 { still } else { info.duration };
         return Some(((vlanes, alanes), dur));
     }
-    match filmcraft_engine::media_browser::kind_of(path) {
+    match snipefilm_engine::media_browser::kind_of(path) {
         Some("video") => Some(((1, 1), still)),
         Some("audio") => Some(((0, 1), still)),
         Some("image") => Some(((1, 0), still)),
@@ -412,7 +412,7 @@ fn file_lanes_and_duration(app: &FilmcraftApp, seq: &Sequence, path: &str, reuse
 /// Preview every video and audio track each hovered file will fill, sized to its probed duration
 /// and laid out end to end as `timeline.place` places them; falls back to a placeholder for
 /// folders or unrecognized files.
-fn files_preview(app: &FilmcraftApp, seq: &Sequence, spot: &Spot, paths: &[String], reuse_known: bool) -> DropPreview {
+fn files_preview(app: &SnipeFilmApp, seq: &Sequence, spot: &Spot, paths: &[String], reuse_known: bool) -> DropPreview {
     let Some(dest) = files_dest(seq, spot) else {
         return files_placeholder(seq, spot, paths.len());
     };

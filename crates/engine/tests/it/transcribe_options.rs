@@ -271,14 +271,14 @@ fn a_background_transcription_of_a_channel_in_a_range_merges_as_a_waiting_one_do
     let r = generate(&mut s, background);
     assert!(r["job"].is_u64(), "a background job: {r}");
     for _ in 0..1000 {
-        if filmcraft_engine::transcript::running_job(&s).is_none() {
+        if snipefilm_engine::transcript::running_job(&s).is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(10));
         // a headless session stores a finished job before its next command
         let _ = s.execute("transcript.inspect", json!({}));
     }
-    assert!(filmcraft_engine::transcript::running_job(&s).is_none(), "the job finished");
+    assert!(snipefilm_engine::transcript::running_job(&s).is_none(), "the job finished");
     assert_eq!(transcript(&s, item), waited, "the background result is the waiting call's");
     assert_eq!(s.history.undo.len(), undo + 1, "stored as one undo step");
     let _ = std::fs::remove_dir_all(&dir);

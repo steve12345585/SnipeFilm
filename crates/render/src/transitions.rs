@@ -42,7 +42,7 @@ mod tests;
 
 /// Sample the seeded pattern at the first frame of each hold. The two
 /// moving sources are still decoded at the actual playhead time.
-pub(crate) fn flicker_progress(tr: &filmcraft_project::Transition, t: Tick, frame: Tick) -> f32 {
+pub(crate) fn flicker_progress(tr: &snipefilm_project::Transition, t: Tick, frame: Tick) -> f32 {
     let hold = tr.effect.f64_at("hold_frames", Tick::ZERO).round().clamp(1.0, 10.0) as i64;
     let elapsed = (t - tr.start).0;
     if hold <= 1 || frame.0 <= 0 || elapsed <= 0 || elapsed >= tr.duration.0 {
@@ -53,7 +53,7 @@ pub(crate) fn flicker_progress(tr: &filmcraft_project::Transition, t: Tick, fram
 }
 
 /// Only the seeded pattern holds. Endpoints and envelopes follow live time.
-pub(crate) fn apply_timed(tr: &filmcraft_project::Transition, a: &Image, b: &Image, t: Tick, frame: Tick, scale: f32) -> Image {
+pub(crate) fn apply_timed(tr: &snipefilm_project::Transition, a: &Image, b: &Image, t: Tick, frame: Tick, scale: f32) -> Image {
     let p = tr.progress(t) as f32;
     let pattern = (tr.effect.effect == "flicker").then(|| flicker_progress(tr, t, frame));
     // Play both clocks backwards and swap inputs so the cut still goes from A to B.

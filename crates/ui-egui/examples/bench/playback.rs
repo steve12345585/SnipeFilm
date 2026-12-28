@@ -481,7 +481,7 @@ impl Bench {
             let frame = (next() % frames as u64) as i64;
             let key = FrameKey { target, frame, size, revision: s.revision, draft: false };
             let latency = wait(display, key, Instant::now());
-            if std::env::var("FILMCRAFT_SCRUB_DETAIL").as_deref() == Ok("1") {
+            if std::env::var("SNIPEMOTION_SCRUB_DETAIL").as_deref() == Ok("1") {
                 eprintln!("seek requested={} shown={:?} exact_ms={latency:?}", key.frame, display.last.map(|k| k.frame));
                 if latency.is_some() {
                     assert_eq!(display.last, Some(key), "scrub returned a different frame");
@@ -505,7 +505,7 @@ impl Bench {
             }
             let key = FrameKey { target, frame: (from + drag_frames).min(frames - 1), size, revision: s.revision, draft: false };
             let latency = wait(display, key, Instant::now());
-            if std::env::var("FILMCRAFT_SCRUB_DETAIL").as_deref() == Ok("1") {
+            if std::env::var("SNIPEMOTION_SCRUB_DETAIL").as_deref() == Ok("1") {
                 eprintln!("settle requested={} shown={:?} exact_ms={latency:?}", key.frame, display.last.map(|k| k.frame));
                 if latency.is_some() {
                     assert_eq!(display.last, Some(key), "scrub returned a different frame");

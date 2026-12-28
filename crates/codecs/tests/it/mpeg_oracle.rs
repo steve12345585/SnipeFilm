@@ -576,7 +576,7 @@ fn program_streams() {
 /// content in an ordinary system stream does.
 #[test]
 fn mpeg1_system_stream_from_the_vcd_writer() {
-    let ff = filmcraft_testkit::require_ffmpeg!();
+    let ff = snipefilm_testkit::require_ffmpeg!();
     let f = make(&ff, "mpeg1_vcd.mpg");
     let src = open(&f);
     assert_eq!(src.info().container, "MPEG-1 System");

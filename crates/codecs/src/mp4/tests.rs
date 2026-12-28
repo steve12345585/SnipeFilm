@@ -21,7 +21,7 @@ fn raw_mov_depth_controls_alpha_and_channel_order() {
         let source = Mp4Source::open("raw.mov", bytes.into()).expect("open");
         assert_eq!(source.info().video.as_ref().expect("video").has_alpha, depth == 32);
         let frame = source.video_frame(FrameRequest::full(Tick::ZERO)).expect("frame");
-        let filmcraft_frame::PixelData::Rgba8(pixels) = &frame.data else { panic!("expected RGBA") };
+        let snipefilm_frame::PixelData::Rgba8(pixels) = &frame.data else { panic!("expected RGBA") };
         assert_eq!(pixels.as_slice(), expected);
     }
 }
@@ -157,7 +157,7 @@ fn an_edit_rounded_to_the_movie_timescale_keeps_the_last_frame() {
 /// now. Cut after that point, it opens with what it holds.
 #[test]
 fn a_file_cut_before_the_part_it_plays_fails_to_open() {
-    use filmcraft_isobmff::Edit;
+    use snipefilm_isobmff::Edit;
     // eight frames at 25 fps (two ticks each), the edit list playing from the middle of the third
     // (movie timescale 1000 ms)
     let fr = craft_video::prores::Frame::new(64, 32, craft_video::prores::ChromaFormat::Yuv422, 10, false).expect("valid ProRes test frame");
@@ -529,7 +529,7 @@ fn prores_alpha_comes_from_the_frame_header() {
 fn a_dnx_or_prores_first_frame_being_fetched_fails_the_open() {
     use crate::tests::FetchingOnce;
     use craft_video::{dnx, prores};
-    use filmcraft_media::{pending, reader::open_reader};
+    use snipefilm_media::{pending, reader::open_reader};
     let picture = dnx::Frame::new(64, 32, dnx::ChromaFormat::Yuv422, 10, false);
     let picture = dnx::Encoder::new(dnx::Profile::Hqx, 64, 32).expect("encoder").encode(&picture).expect("encode");
     let movies = [
@@ -539,7 +539,7 @@ fn a_dnx_or_prores_first_frame_being_fetched_fails_the_open() {
     let info = |s: &dyn MediaSource| s.info().video.as_ref().map(|v| (v.codec.clone(), v.pixel_format.clone(), v.has_alpha));
     for (what, bytes) in movies {
         let desktop = info(&Mp4Source::open("clip.mov", bytes.clone()).expect("open"));
-        let at = filmcraft_isobmff::open(&bytes[..]).expect("index").tracks[0].samples[0].offset;
+        let at = snipefilm_isobmff::open(&bytes[..]).expect("index").tracks[0].samples[0].offset;
         let fetching = Arc::new(FetchingOnce::new(bytes.clone(), at));
         let _ = pending::take();
         assert!(open_reader("clip.mov", fetching.clone(), &crate::reader_openers(), &[]).is_err(), "{what}: opened while its first frame was being fetched");
@@ -564,13 +564,13 @@ struct NeverFetched {
     at: u64,
 }
 
-impl filmcraft_media::reader::ByteReader for NeverFetched {
+impl snipefilm_media::reader::ByteReader for NeverFetched {
     fn len(&self) -> u64 {
         self.bytes.len() + crate::MAX_SAMPLE_BYTES + 1
     }
     fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
         if offset == self.at {
-            return Err(filmcraft_media::pending::would_block());
+            return Err(snipefilm_media::pending::would_block());
         }
         buf.fill(0);
         let held = usize::try_from(offset).ok().and_then(|from| self.bytes.get(from..)).unwrap_or_default();

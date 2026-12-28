@@ -1,6 +1,6 @@
 use super::{CUSTOM, ExportUi, SnipeFilmApp, FrameKey, Scaling, Target, Tick, Value, export_params, format_bytes, is_export_busy, json, output_path};
 use egui::{Rect, vec2};
-use filmcraft_project::marked_end;
+use snipefilm_project::marked_end;
 
 // ---------------------------------------------------------------------------------------------
 // right: preview, range, summary, buttons
@@ -253,7 +253,7 @@ pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: 
 
 /// Would this video export lose visible caption text? Burn-in keeps every enabled track; a sidecar
 /// keeps only the first track, so text on any other enabled track is still lost.
-fn omits_captions(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate) -> bool {
+fn omits_captions(ex: &ExportUi, seq: &snipefilm_engine::project::Sequence, rate: snipefilm_time::FrameRate) -> bool {
     if !ex.settings.has_video() || ex.settings.burn_captions {
         return false;
     }
@@ -262,12 +262,12 @@ fn omits_captions(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate
 }
 
 /// Does burn-in have visible caption text to draw in this video export?
-fn burns_captions(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate) -> bool {
+fn burns_captions(ex: &ExportUi, seq: &snipefilm_engine::project::Sequence, rate: snipefilm_time::FrameRate) -> bool {
     ex.settings.has_video() && ex.settings.burn_captions && has_caption_text(ex, seq, rate, 0)
 }
 
 /// Do enabled caption tracks, after the first `skipped` tracks, have text on an actual frame in the export range?
-fn has_caption_text(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, rate: filmcraft_time::FrameRate, skipped: usize) -> bool {
+fn has_caption_text(ex: &ExportUi, seq: &snipefilm_engine::project::Sequence, rate: snipefilm_time::FrameRate, skipped: usize) -> bool {
     if seq.caption_tracks.len() <= skipped {
         return false;
     }
@@ -278,11 +278,11 @@ fn has_caption_text(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, ra
         _ => range_ticks(ex, seq),
     };
     let Some(duration) = end.checked_sub(start) else { return false };
-    let range = filmcraft_time::TimeRange::new(start, duration);
-    if filmcraft_engine::export::validate_range(range).is_err() {
+    let range = snipefilm_time::TimeRange::new(start, duration);
+    if snipefilm_engine::export::validate_range(range).is_err() {
         return false;
     }
-    let (first, end) = filmcraft_engine::export::frame_span(rate, range);
+    let (first, end) = snipefilm_engine::export::frame_span(rate, range);
     let first_time = rate.tick_of(first);
     let last_time = rate.tick_of(end - 1);
     seq.caption_tracks.iter().skip(skipped).filter(|track| track.enabled).any(|track| {
@@ -290,7 +290,7 @@ fn has_caption_text(ex: &ExportUi, seq: &filmcraft_engine::project::Sequence, ra
         track.captions[first_cue..].iter().take_while(|cue| cue.start <= last_time).any(|cue| {
             let frame = rate.frame_at(cue.start);
             let frame = frame + i64::from(rate.tick_of(frame) < cue.start);
-            rate.tick_of(frame.max(first)) < cue.end() && !filmcraft_engine::project::plain_text(&cue.text).trim().is_empty()
+            rate.tick_of(frame.max(first)) < cue.end() && !snipefilm_engine::project::plain_text(&cue.text).trim().is_empty()
         })
     })
 }

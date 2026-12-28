@@ -388,7 +388,7 @@ impl VideoDecoder for Marked {
 }
 
 fn marked(mut d: DecodedFrame) -> DecodedFrame {
-    if let filmcraft_frame::PixelData::Rgba8(px) = &mut d.frame.data {
+    if let snipefilm_frame::PixelData::Rgba8(px) = &mut d.frame.data {
         Arc::make_mut(px)[3] = 7;
     }
     d
@@ -396,7 +396,7 @@ fn marked(mut d: DecodedFrame) -> DecodedFrame {
 
 fn is_marked(f: &VideoFrame) -> bool {
     match &f.data {
-        filmcraft_frame::PixelData::Rgba8(d) => d[3] == 7,
+        snipefilm_frame::PixelData::Rgba8(d) => d[3] == 7,
         _ => unreachable!(),
     }
 }
@@ -440,7 +440,7 @@ impl VideoSamples for TwoDecoders {
 }
 
 fn exactly<T>(f: impl FnOnce() -> T) -> T {
-    filmcraft_media::cancel::with_exact(true, f)
+    snipefilm_media::cancel::with_exact(true, f)
 }
 
 #[test]
@@ -604,7 +604,7 @@ fn cancelled_catch_up_does_not_wait_for_a_skipped_picture() {
     let flag = Arc::new(std::sync::atomic::AtomicBool::new(false));
     s.cancel_on_read = Some((5, flag.clone()));
     let c = GopCache::new(None);
-    let r = filmcraft_media::cancel::with_cancel(&flag, || c.frame_late(&s, 41_000, Some(41_000)));
+    let r = snipefilm_media::cancel::with_cancel(&flag, || c.frame_late(&s, 41_000, Some(41_000)));
     assert!(matches!(r, Err(CodecError::Cancelled)));
     assert_eq!(s.decodes.load(Ordering::Relaxed), 3);
     // Already submitted picture 4 is still in flight and can be retrieved
@@ -1476,7 +1476,7 @@ fn recovery_samples(omit_on_gpu: bool) -> impl VideoSamples {
     // A device picture whose download fails, as after the GPU went away.
     #[derive(Debug)]
     struct Lost;
-    impl filmcraft_frame::Nv12Surface for Lost {
+    impl snipefilm_frame::Nv12Surface for Lost {
         fn textures(&self) -> &dyn std::any::Any {
             &()
         }
@@ -1490,14 +1490,14 @@ fn recovery_samples(omit_on_gpu: bool) -> impl VideoSamples {
     }
     impl VideoDecoder for Resident {
         fn decode(&mut self, sample: &[u8], pts: i64) -> crate::Result<Vec<DecodedFrame>> {
-            let resident = filmcraft_frame::wants_resident_nv12();
+            let resident = snipefilm_frame::wants_resident_nv12();
             let mut out = self.decoder.decode(sample, pts)?;
             if resident == self.omit_on_gpu {
                 out.retain(|d| d.pts != 2000);
             }
             if resident {
                 for picture in &mut out {
-                    picture.frame.data = filmcraft_frame::PixelData::Nv12(Arc::new(Lost));
+                    picture.frame.data = snipefilm_frame::PixelData::Nv12(Arc::new(Lost));
                 }
             }
             Ok(out)
@@ -1540,7 +1540,7 @@ fn recovery_samples(omit_on_gpu: bool) -> impl VideoSamples {
 fn recovered_picture_is_not_cached_under_an_earlier_stand_in() {
     let s = recovery_samples(true);
     let c = GopCache::new(None);
-    let asked = filmcraft_frame::with_resident_nv12(true, || c.frame(&s, 2000)).expect("recovered frame");
+    let asked = snipefilm_frame::with_resident_nv12(true, || c.frame(&s, 2000)).expect("recovered frame");
     assert_eq!(index_of(&asked), 2, "the CPU decode recovers the requested picture");
     assert_eq!(index_of(&c.frame(&s, 1000).expect("frame 1")), 1, "frame 1 keeps its own picture");
 }
@@ -1550,7 +1550,7 @@ fn a_nested_request_recovers_a_lost_device_picture_on_the_cpu() {
     let s = recovery_samples(true);
     let c = GopCache::new(None);
     let i = s.sample_at(2000).unwrap();
-    let t = filmcraft_frame::with_resident_nv12(true, || c.private_frame(&s, i, s.pts(i), s.count())).expect("recovered frame");
+    let t = snipefilm_frame::with_resident_nv12(true, || c.private_frame(&s, i, s.pts(i), s.count())).expect("recovered frame");
     assert_eq!(index_of(&t.frame), 2, "the CPU decode recovers the requested picture");
 }
 
@@ -1558,9 +1558,9 @@ fn a_nested_request_recovers_a_lost_device_picture_on_the_cpu() {
 fn an_earlier_cpu_recovery_is_not_cached_as_the_exact_picture() {
     let samples = recovery_samples(false);
     let cache = GopCache::new(None);
-    let resident = || filmcraft_frame::with_resident_nv12(true, || cache.frame_late_unturned(&samples, 2000, None)).unwrap().0;
+    let resident = || snipefilm_frame::with_resident_nv12(true, || cache.frame_late_unturned(&samples, 2000, None)).unwrap().0;
     let original = resident();
-    assert!(matches!(original.data, filmcraft_frame::PixelData::Nv12(_)));
+    assert!(matches!(original.data, snipefilm_frame::PixelData::Nv12(_)));
 
     let recovered = cache.frame(&samples, 2000).unwrap();
     assert_eq!(index_of(&recovered), 1, "CPU recovery may return the earlier picture");

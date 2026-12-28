@@ -17,7 +17,7 @@ pub(crate) fn ffmpeg() -> Option<&'static str> {
 /// created.
 fn dir() -> Option<PathBuf> {
     ffmpeg()?;
-    Some(filmcraft_testkit::fixtures_dir("codecs"))
+    Some(snipefilm_testkit::fixtures_dir("codecs"))
 }
 
 fn fixture(name: &str, args: &[&str]) -> Option<Arc<[u8]>> {
@@ -375,7 +375,7 @@ pub(crate) fn fixture_path(name: &str, args: &[&str]) -> Option<PathBuf> {
     };
     // Tests in other processes may want the same fixture at once, so ffmpeg writes a file of its
     // own that is published whole.
-    filmcraft_testkit::fixtures::generate_with_ffmpeg(Path::new(ff), &dir()?.join(name), args)
+    snipefilm_testkit::fixtures::generate_with_ffmpeg(Path::new(ff), &dir()?.join(name), args)
 }
 
 /// A reader that fails the first read starting at `at` with `WouldBlock`, marking it pending, and
@@ -390,7 +390,7 @@ pub(crate) struct FetchingOnce {
 
 impl FetchingOnce {
     pub(crate) fn new(bytes: Arc<[u8]>, at: u64) -> Self {
-        Self::failing(bytes, at, filmcraft_media::pending::would_block)
+        Self::failing(bytes, at, snipefilm_media::pending::would_block)
     }
 
     /// Fails the first read at `at` with what `error` makes.
@@ -412,8 +412,8 @@ impl ByteReader for FetchingOnce {
 }
 
 /// An MP4 of one `entry` track holding the one sample `data`.
-pub(crate) fn one_sample_mp4(entry: filmcraft_isobmff::SampleEntry, data: &[u8]) -> Arc<[u8]> {
-    use filmcraft_isobmff::{Brand, Mp4Writer, TrackConfig, WriteSample, WriterOptions};
+pub(crate) fn one_sample_mp4(entry: snipefilm_isobmff::SampleEntry, data: &[u8]) -> Arc<[u8]> {
+    use snipefilm_isobmff::{Brand, Mp4Writer, TrackConfig, WriteSample, WriterOptions};
     let mut mux = Mp4Writer::new(std::io::Cursor::new(Vec::new()), WriterOptions::new(Brand::Mp4)).expect("writer");
     let t = mux.add_track(TrackConfig::new(entry, 30)).expect("track");
     mux.write_sample(t, WriteSample { data, duration: 1, composition_offset: 0, is_sync: true }).expect("sample");
@@ -1009,8 +1009,8 @@ fn mp4_colour_comes_from_the_sps_without_colr() {
 /// used, and a damaged name is cut short.
 #[test]
 fn mov_timecode_track_names_the_reel() {
-    use filmcraft_isobmff::{AvcConfig, Brand, Mp4Writer, SampleEntry, TimecodeConfig, TrackConfig, WriteSample, WriterOptions};
-    use filmcraft_media::MediaSource;
+    use snipefilm_isobmff::{AvcConfig, Brand, Mp4Writer, SampleEntry, TimecodeConfig, TrackConfig, WriteSample, WriterOptions};
+    use snipefilm_media::MediaSource;
     // one timecode track per (name, start frame), in file order
     let mov = |tracks: &[(Option<&str>, u32)]| -> Arc<[u8]> {
         let mut w = Mp4Writer::new(std::io::Cursor::new(Vec::new()), WriterOptions::new(Brand::Mov)).unwrap();
@@ -1050,7 +1050,7 @@ fn mov_timecode_track_names_the_reel() {
 
 #[test]
 fn a_decoder_registered_with_a_tolerance_plays_and_is_skipped_for_exact_pictures() {
-    use filmcraft_isobmff::SampleEntry;
+    use snipefilm_isobmff::SampleEntry;
     struct StandIn(Box<dyn crate::VideoDecoder>);
     impl crate::VideoDecoder for StandIn {
         fn decode(&mut self, sample: &[u8], pts: i64) -> crate::Result<Vec<crate::DecodedFrame>> {

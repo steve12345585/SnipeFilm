@@ -291,7 +291,7 @@ fn attach_partial_preserves_skipped_proxies_and_reports_invalid_or_ambiguous_pic
     s.execute("file.saveAs", json!({"path":saved})).unwrap();
     let mut reopened = Session::default();
     reopened.execute("file.open", json!({"path":saved})).unwrap();
-    assert_eq!(proxy(&reopened, 0), Some(filmcraft_project::MediaRef::File { path: pa.to_string_lossy().into_owned() }));
+    assert_eq!(proxy(&reopened, 0), Some(snipefilm_project::MediaRef::File { path: pa.to_string_lossy().into_owned() }));
     assert_eq!(proxy(&reopened, 1), previous);
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -586,11 +586,11 @@ fn render_previews_ignore_proxies() {
 /// A 12-frame MXF OP1a (ProRes) movie of a demo scene at `rate`, its sound in `channels`
 /// channels, with its timecode starting at frame `start` (drop-frame or not): a source with a start
 /// timecode made by our own encoders.
-fn make_mxf(path: &std::path::Path, rate: filmcraft_time::FrameRate, start: i64, drop_frame: bool, channels: u32) {
-    use filmcraft_media::generators::GeneratorSource;
-    use filmcraft_media::{Generator, MediaSource};
-    use filmcraft_project::{ItemKind, Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
-    use filmcraft_time::{Tick, TimeRange};
+fn make_mxf(path: &std::path::Path, rate: snipefilm_time::FrameRate, start: i64, drop_frame: bool, channels: u32) {
+    use snipefilm_media::generators::GeneratorSource;
+    use snipefilm_media::{Generator, MediaSource};
+    use snipefilm_project::{ItemKind, Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
+    use snipefilm_time::{Tick, TimeRange};
     let dur = rate.tick_of(12);
     let demo = Generator::Demo(DemoScene::Aurora);
     let src = GeneratorSource::new(demo.clone(), W, H, rate, dur);
@@ -617,27 +617,27 @@ fn make_mxf(path: &std::path::Path, rate: filmcraft_time::FrameRate, start: i64,
     q.start_timecode = start;
     q.video_tracks[0].items.push(v);
     q.audio_tracks[0].items.push(a);
-    let settings = filmcraft_export::ExportSettings {
-        format: filmcraft_export::Format::MxfOp1a,
-        mxf_video_codec: filmcraft_export::MxfVideoCodec::ProRes,
+    let settings = snipefilm_export::ExportSettings {
+        format: snipefilm_export::Format::MxfOp1a,
+        mxf_video_codec: snipefilm_export::MxfVideoCodec::ProRes,
         path: path.to_string_lossy().into_owned(),
-        audio: filmcraft_export::AudioSettings { channels, ..Default::default() },
+        audio: snipefilm_export::AudioSettings { channels, ..Default::default() },
         ..Default::default()
     };
-    let shared: filmcraft_media::SharedSource = std::sync::Arc::new(src);
-    let provider = move |id: filmcraft_project::ItemId| (id == item).then(|| shared.clone());
-    filmcraft_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
+    let shared: snipefilm_media::SharedSource = std::sync::Arc::new(src);
+    let provider = move |id: snipefilm_project::ItemId| (id == item).then(|| shared.clone());
+    snipefilm_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
 }
 
 /// One source for [`proxies_keep_the_source_timecode_reel_and_channels`].
 struct ProxyCase {
     name: &'static str,
-    rate: filmcraft_time::FrameRate,
+    rate: snipefilm_time::FrameRate,
     drop_frame: bool,
     start: i64,
     channels: u32,
     /// Interpret Footage ▸ frame rate.
-    interpret: Option<filmcraft_time::FrameRate>,
+    interpret: Option<snipefilm_time::FrameRate>,
     presets: &'static [&'static str],
     /// The proxy's start frame (at the proxy's rate) and whether its timecode track is drop-frame.
     want: (i64, bool),
@@ -650,7 +650,7 @@ struct ProxyCase {
 /// drop-frame.
 #[test]
 fn proxies_keep_the_source_timecode_reel_and_channels() {
-    use filmcraft_time::FrameRate;
+    use snipefilm_time::FrameRate;
     let root = tmp_dir("proxy-traceable");
     // 14:30:42:00 at 25 fps
     let tc_25 = ((14 * 60 + 30) * 60 + 42) * 25;
@@ -724,13 +724,13 @@ fn proxies_keep_the_source_timecode_reel_and_channels() {
             let r = s.execute("media.createProxies", json!({"items": [items[0].0], "preset": preset, "wait": true})).unwrap();
             let out = r["outputs"][0]["path"].as_str().unwrap().to_string();
             let bytes = std::fs::read(&out).unwrap();
-            let tc = filmcraft_isobmff::open(bytes.as_slice()).unwrap().tracks.iter().find_map(|t| match t.codec() {
-                Some(filmcraft_isobmff::CodecConfig::Timecode(tc)) => Some(tc.clone()),
+            let tc = snipefilm_isobmff::open(bytes.as_slice()).unwrap().tracks.iter().find_map(|t| match t.codec() {
+                Some(snipefilm_isobmff::CodecConfig::Timecode(tc)) => Some(tc.clone()),
                 _ => None,
             });
             let tc = tc.unwrap_or_else(|| panic!("{}, {preset}: no timecode track", c.name));
             assert_eq!((tc.name.as_deref(), tc.drop_frame()), (Some("A001"), c.want.1), "{}, {preset}: the reel and drop-frame", c.name);
-            let proxy = filmcraft_codecs::open_bytes(&out, bytes.into()).unwrap();
+            let proxy = snipefilm_codecs::open_bytes(&out, bytes.into()).unwrap();
             assert_eq!(proxy.info().start_timecode, Some(c.want.0), "{}, {preset}", c.name);
             assert_eq!(proxy.info().audio().map(|a| a.channels), Some(c.channels), "{}, {preset}", c.name);
             if c.name == "mono" && *preset == "prores_proxy_quarter" {
@@ -749,7 +749,7 @@ fn proxies_keep_the_source_timecode_reel_and_channels() {
 /// starts at the range's first frame. A source without a timecode gets no timecode track.
 #[test]
 fn a_trimmed_transcode_starts_at_its_first_frame_and_an_untimed_one_has_no_track() {
-    use filmcraft_time::{FrameRate, TimeRange};
+    use snipefilm_time::{FrameRate, TimeRange};
     let root = tmp_dir("proxy-range");
     let tc_25 = ((14 * 60 + 30) * 60 + 42) * 25;
     let timed = root.join("timed.mxf");
@@ -766,7 +766,7 @@ fn a_trimmed_transcode_starts_at_its_first_frame_and_an_untimed_one_has_no_track
         let src = s.media.full_res_source(&s.project, item, &*s.services).unwrap();
         let out = root.join(format!("copy{k}.mov"));
         crate::proxies::transcode(&source, src, range, &out.to_string_lossy(), preset, &Default::default()).unwrap();
-        let info = filmcraft_codecs::open_bytes("copy.mov", std::fs::read(&out).unwrap().into()).unwrap().info().clone();
+        let info = snipefilm_codecs::open_bytes("copy.mov", std::fs::read(&out).unwrap().into()).unwrap().info().clone();
         assert_eq!(info.start_timecode, want, "case {k}");
     }
     let _ = std::fs::remove_dir_all(&root);
@@ -778,10 +778,10 @@ fn a_trimmed_transcode_starts_at_its_first_frame_and_an_untimed_one_has_no_track
 /// The starts are set as Modify Timecode sets them: the generated source has none of its own.
 #[test]
 fn a_timecode_the_proxy_cant_hold_is_reported_and_an_untimed_source_is_quiet() {
-    use filmcraft_media::generators::GeneratorSource;
-    use filmcraft_media::{Generator, MediaSource};
-    use filmcraft_project::{ItemKind, Label, MediaClip, Project};
-    use filmcraft_time::FrameRate;
+    use snipefilm_media::generators::GeneratorSource;
+    use snipefilm_media::{Generator, MediaSource};
+    use snipefilm_project::{ItemKind, Label, MediaClip, Project};
+    use snipefilm_time::FrameRate;
     let root = temp_root("proxy-timecode-held");
     let preset = crate::proxies::preset("prores_proxy_quarter").unwrap();
     // (rate, the start Modify Timecode set, written, reported)
@@ -818,7 +818,7 @@ fn a_timecode_the_proxy_cant_hold_is_reported_and_an_untimed_source_is_quiet() {
         let out = root.join(format!("timed{k}.mov"));
         let report = crate::proxies::transcode(&source, std::sync::Arc::new(src), None, &out.to_string_lossy(), preset, &Default::default())
             .unwrap_or_else(|e| panic!("case {k}: {e}"));
-        let info = filmcraft_codecs::open_bytes("timed.mov", std::fs::read(&out).unwrap().into()).unwrap().info().clone();
+        let info = snipefilm_codecs::open_bytes("timed.mov", std::fs::read(&out).unwrap().into()).unwrap().info().clone();
         assert!(info.video.is_some(), "case {k}: the proxy has its picture");
         assert_eq!(info.start_timecode.is_some(), written, "case {k}");
         assert_eq!(report.warnings.iter().any(|w| w.contains("timecode")), reported, "case {k}: {:?}", report.warnings);
@@ -877,7 +877,7 @@ fn generated_proxy_attaches_when_the_stored_duration_is_too_long() {
 fn proxy_made(s: &mut Session, item: ItemId) -> ((u32, u32), Option<(u32, u32)>, Vec<u8>) {
     let r = s.execute("media.createProxies", json!({"items": [item.0], "preset": "prores_proxy_half", "wait": true})).unwrap();
     let out = r["outputs"][0]["path"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
-    let proxy = filmcraft_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap();
+    let proxy = snipefilm_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap();
     let info = proxy.info();
     let v = info.video.as_ref().unwrap_or_else(|| panic!("{out}: the proxy has no picture"));
     let frame = proxy.video_frame(FrameRequest { time: v.frame_rate.tick_of(6), scale: 1.0 }).unwrap();
@@ -892,7 +892,7 @@ fn proxy_made(s: &mut Session, item: ItemId) -> ((u32, u32), Option<(u32, u32)>,
 /// pictures are made in, so they are as unstretched as without it.
 #[test]
 fn a_proxy_is_made_from_its_file_whatever_the_project_stores_of_it() {
-    use filmcraft_time::FrameRate;
+    use snipefilm_time::FrameRate;
     let root = temp_root("proxy-stored-info");
     let a = root.join("a.mxf");
     // square pixels, 5.1 sound
@@ -903,7 +903,7 @@ fn a_proxy_is_made_from_its_file_whatever_the_project_stores_of_it() {
     assert_eq!(truly.1.map(|(channels, _)| channels), Some(6), "the premise: a proxy of a truly described file keeps its 5.1 sound");
     let file = s.project.item(item).unwrap().as_media().unwrap().clone();
     // what a project can store of a file that another has replaced since
-    let stored: [(&str, fn(&mut filmcraft_project::MediaClip)); 3] = [
+    let stored: [(&str, fn(&mut snipefilm_project::MediaClip)); 3] = [
         ("another size, pixel aspect and sound", |m| {
             let v = m.info.video.as_mut().unwrap();
             (v.width, v.height, v.par) = (2 * v.width, 2 * v.height, (4, 3));
@@ -1291,7 +1291,7 @@ fn create_proxies_rebuilds_a_stale_proxy() {
 /// copy of the file it was made from that kept its time (Finder, `cp -p`), a current proxy stays
 /// current, now made from the copy, so the copy edited in place later makes it stale; a copy of
 /// another date (`cp` without `-p`) proves nothing, and the proxy is stale on it. Linked to another
-/// file, or to the file at its own path written over since FilmCraft last read it (automatic
+/// file, or to the file at its own path written over since SnipeFilm last read it (automatic
 /// refresh off), it is stale; and a stale proxy stays stale.
 #[test]
 fn reconnecting_full_resolution_media_keeps_a_proxy_as_current_as_it_was() {
@@ -1350,7 +1350,7 @@ fn a_copy_or_a_hard_link_of_an_original_edited_in_place_keeps_its_proxy_stale() 
         if !hard_link {
             copy_keeping_its_time(&a, &other);
         } else if let Err(e) = std::fs::hard_link(&a, &other) {
-            assert!(filmcraft_format::atomic::is_unsupported(&e), "a hard link where the file system has them: {e}");
+            assert!(snipefilm_format::atomic::is_unsupported(&e), "a hard link where the file system has them: {e}");
             eprintln!("SKIPPED (the hard link case): this file system has no hard links ({e})");
             continue;
         }
@@ -1360,7 +1360,7 @@ fn a_copy_or_a_hard_link_of_an_original_edited_in_place_keeps_its_proxy_stale() 
     }
 }
 
-/// A file written over the original that won't open as media (bad bytes, media FilmCraft can't
+/// A file written over the original that won't open as media (bad bytes, media SnipeFilm can't
 /// read): the item records what the watcher saw of it all the same, so the proxy made from the old
 /// file is stale and the monitors stand down from it, as export already does.
 #[test]
@@ -1690,7 +1690,7 @@ fn queue_finished(
     item: ItemId,
     on_done: crate::proxies::OnDone,
     out: &Path,
-    copy: (filmcraft_media::SharedSource, filmcraft_project::FileRecord),
+    copy: (snipefilm_media::SharedSource, snipefilm_project::FileRecord),
 ) {
     queue_outputs(s, item, on_done, vec![output_of(s, item, out, copy)]);
 }
@@ -1714,9 +1714,9 @@ fn run_hook(hook: &Hook) {
     }
 }
 
-/// The file system, as other apps and the host change it around FilmCraft's reads: it runs
+/// The file system, as other apps and the host change it around SnipeFilm's reads: it runs
 /// `before` and `after` just before and just after the next reader it opens (another app saving
-/// over a file the moment FilmCraft opens it), counts the reads of each file's content by the
+/// over a file the moment SnipeFilm opens it), counts the reads of each file's content by the
 /// file's name, and stats the file `untimed` names, while it names one, and opens readers of it,
 /// without the time it was last written (a host that can't tell).
 #[derive(Default)]
@@ -1779,9 +1779,9 @@ impl TestFiles {
 }
 
 /// A reader that can't tell when its file was last written.
-struct Untimed(filmcraft_media::SharedReader);
+struct Untimed(snipefilm_media::SharedReader);
 
-impl filmcraft_media::ByteReader for Untimed {
+impl snipefilm_media::ByteReader for Untimed {
     fn len(&self) -> u64 {
         self.0.len()
     }
@@ -1801,14 +1801,14 @@ impl crate::Services for TestFiles {
     fn file_size(&self, path: &str) -> std::io::Result<u64> {
         crate::FsServices.file_size(path)
     }
-    fn file_stamp(&self, path: &str) -> std::io::Result<Option<filmcraft_project::FileStamp>> {
+    fn file_stamp(&self, path: &str) -> std::io::Result<Option<snipefilm_project::FileStamp>> {
         Ok(crate::FsServices.file_stamp(path)?.filter(|_| !self.is_untimed(path)))
     }
     fn read_range(&self, path: &str, offset: u64, len: usize) -> std::io::Result<Vec<u8>> {
         self.count(path);
         crate::FsServices.read_range(path, offset, len)
     }
-    fn reader(&self, path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         run_hook(&self.before);
         self.hold_named(path, false);
         self.count(path);
@@ -1818,7 +1818,7 @@ impl crate::Services for TestFiles {
         if !self.is_untimed(path) {
             return opened;
         }
-        Some(opened?.map(|r| -> filmcraft_media::SharedReader { std::sync::Arc::new(Untimed(r)) }))
+        Some(opened?.map(|r| -> snipefilm_media::SharedReader { std::sync::Arc::new(Untimed(r)) }))
     }
 }
 
@@ -1972,7 +1972,7 @@ fn each_output_of_a_job_attaches_with_the_record_of_its_own_copy() {
 }
 
 /// An import's read of a file is the latest at its path, and it is the imported item's: another
-/// item on the file keeps its own record and source until FilmCraft reads the file for it. With the
+/// item on the file keeps its own record and source until SnipeFilm reads the file for it. With the
 /// item's file written over and imported again before the watcher first looked at it, the
 /// watcher's first look reads the file again for the item imported before, whose own record no
 /// longer matches the file; and an undo of the import gives that item the newer read, so it lets go
@@ -3005,7 +3005,7 @@ fn job_proxy_current_before_the_read(t: &mut Session, item: ItemId) {
 /// A proxy job's own copy lands as the read anew a project's open asked for, and the job reads
 /// the file anew itself only after. When the original is replaced between the copy opening and
 /// that read, the job's read tells of a newer file than the copy did: it lands, the item records
-/// it, and the proxy made from the copy is stale, not current for a file FilmCraft hasn't read.
+/// it, and the proxy made from the copy is stale, not current for a file SnipeFilm hasn't read.
 #[test]
 fn a_read_anew_of_a_file_replaced_after_a_jobs_copy_still_lands() {
     let Proxied { mut s, item, root, a, b, .. } = proxied("read-after-copy");
@@ -3035,7 +3035,7 @@ fn a_read_anew_of_a_file_replaced_after_a_jobs_copy_still_lands() {
 /// saved.
 #[test]
 fn a_proxy_made_while_a_replacements_read_is_held_carries_the_replacements_start() {
-    use filmcraft_time::FrameRate;
+    use snipefilm_time::FrameRate;
     let root = temp_root("proxy-replacement-start");
     let (a, b, px) = (root.join("a.mxf"), root.join("b.mxf"), root.join("proxy.mp4"));
     // two movies of one length and rate, one start apiece
@@ -3065,7 +3065,7 @@ fn a_proxy_made_while_a_replacements_read_is_held_carries_the_replacements_start
         Some(MediaRef::File { path }) => path.clone(),
         other => panic!("the job's proxy is attached: {other:?}"),
     };
-    let info = filmcraft_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap().info().clone();
+    let info = snipefilm_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap().info().clone();
     assert_eq!(info.start_timecode, Some(new_start), "the proxy carries the replacement's start, not the one the project saved");
     release.send(()).unwrap();
     reads_landed(&mut t);
@@ -3077,7 +3077,7 @@ fn a_proxy_made_while_a_replacements_read_is_held_carries_the_replacements_start
 /// carries that one, counted at the file's rate and carried over to the footage's.
 #[test]
 fn a_proxy_carries_a_start_modify_timecode_set_until_the_file_is_read_anew() {
-    use filmcraft_time::FrameRate;
+    use snipefilm_time::FrameRate;
     let root = temp_root("proxy-modified-start");
     let a = root.join("a.mxf");
     // one hour at 24 fps
@@ -3090,7 +3090,7 @@ fn a_proxy_carries_a_start_modify_timecode_set_until_the_file_is_read_anew() {
     let proxy_start = |s: &mut Session| {
         let r = s.execute("media.createProxies", json!({"items": [item.0], "wait": true})).unwrap();
         let out = r["outputs"][0]["path"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
-        filmcraft_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap().info().start_timecode
+        snipefilm_codecs::open_bytes(&out, std::fs::read(&out).unwrap().into()).unwrap().info().start_timecode
     };
     s.execute("clip.modifyTimecode", json!({"item": item.0, "timecode": "01:02:03:04"})).unwrap();
     assert_eq!(proxy_start(&mut s), Some((62 * 60 + 3) * 25 + 4), "the start the user set");
@@ -3107,7 +3107,7 @@ fn a_proxy_carries_a_start_modify_timecode_set_until_the_file_is_read_anew() {
 /// A proxy job's own copy lands as the read anew the open asked for, then the original is
 /// replaced by another file at the copy's very stamp: whether the job's own read of the file is
 /// before or after the copy can't be known from what either tells. The read is taken too: a
-/// proxy left stale by mistake is read again, one left current for a file FilmCraft never read
+/// proxy left stale by mistake is read again, one left current for a file SnipeFilm never read
 /// is not.
 #[test]
 fn a_read_at_the_stats_stamp_with_another_identity_than_the_copy_still_lands() {
@@ -3271,7 +3271,7 @@ fn two_copies_of_a_path_landing_together_both_reach_its_items() {
     reached.recv_timeout(std::time::Duration::from_secs(60)).expect("the open's job is about to read the file");
     let recorded = |t: &Session| t.project.item(item).unwrap().as_media().unwrap().last_read.clone();
     let stat = recorded(&t).expect("the item records the stat until a read lands");
-    let copy = |fingerprint| filmcraft_project::FileRecord { identity: Some(filmcraft_project::MediaIdentity { size: 1, fingerprint }), ..stat.clone() };
+    let copy = |fingerprint| snipefilm_project::FileRecord { identity: Some(snipefilm_project::MediaIdentity { size: 1, fingerprint }), ..stat.clone() };
     let opened = t.pending_reads.asked.load(std::sync::atomic::Ordering::Acquire);
     let path = a.to_string_lossy().into_owned();
     t.land_reads(vec![(path.clone(), copy(1), crate::media_watch::Made::Since(opened)), (path, copy(2), crate::media_watch::Made::Since(opened))]);

@@ -41,7 +41,7 @@ fn control_rect(h: &Harness<'static, SnipeFilmApp>, id: &str) -> egui::Rect {
         nodes => panic!("expected one element for {id}, found {}", nodes.len()),
     }
 }
-fn has_control(h: &Harness<'static, FilmcraftApp>, id: &str) -> bool {
+fn has_control(h: &Harness<'static, SnipeFilmApp>, id: &str) -> bool {
     let tree = craft::ui::runtime::windows::WindowHost::of(&h.ctx).access_tree_view(egui::ViewportId::ROOT).expect("access tree");
     !tree.find_key(id).is_empty()
 }
@@ -212,12 +212,12 @@ fn source_range_body_seeks_until_both_marks_are_explicit() {
         (json!({"item":5,"in":null,"out":out_mark.0}), (None, Some(out_mark))),
     ] {
         let mut h = marked_harness();
-        assert_eq!(h.state().session.state.source_item, Some(filmcraft_engine::project::ItemId(5)));
+        assert_eq!(h.state().session.state.source_item, Some(snipefilm_engine::project::ItemId(5)));
         // Reuse the movable body's lane in this same view; incomplete ranges omit that automation key.
         let body_y = control_rect(&h, "source.range.body").center().y;
         h.state_mut().session.execute("project.setMarks", marks).unwrap();
         step(&mut h);
-        let source = filmcraft_engine::clip_ops::source_view(&h.state().session, filmcraft_engine::project::ItemId(5)).unwrap();
+        let source = snipefilm_engine::clip_ops::source_view(&h.state().session, snipefilm_engine::project::ItemId(5)).unwrap();
         assert_eq!((source.mark_in, source.mark_out), expected_marks, "use the selected source's stored marks");
         let before = h.state().session.project.to_json();
         let source_time = h.state().session.state.source_playhead;

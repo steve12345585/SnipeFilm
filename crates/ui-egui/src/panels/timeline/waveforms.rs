@@ -93,10 +93,10 @@ struct ScanIdentity {
     root: ItemId,
     media: String,
     offline: bool,
-    identity: Option<filmcraft_project::MediaIdentity>,
-    last_read: Option<filmcraft_project::FileRecord>,
+    identity: Option<snipefilm_project::MediaIdentity>,
+    last_read: Option<snipefilm_project::FileRecord>,
     proxy: Option<String>,
-    proxy_made_from: Option<filmcraft_project::FileRecord>,
+    proxy_made_from: Option<snipefilm_project::FileRecord>,
     duration: i64,
     file_size: Option<u64>,
 }
@@ -121,7 +121,7 @@ impl ScanIdentity {
 }
 
 /// [`ScanIdentity`] of `item`, whose audio the lookup that opened its source named `audio`.
-fn scan_identity(app: &FilmcraftApp, item: ItemId, audio: String) -> ScanIdentity {
+fn scan_identity(app: &SnipeFilmApp, item: ItemId, audio: String) -> ScanIdentity {
     let picture = app.session.media.picture_key(&app.session.project, item).unwrap_or(0);
     match app.session.project.resolve_media(item) {
         Some((root, m, _)) => ScanIdentity {
@@ -378,10 +378,10 @@ fn take(
 
 /// One mesh per visible clip. The timeline pump evicts entries unused in the previous pass.
 /// Weak identities distinguish edits, undo and regenerated peaks without retaining either source.
-pub(super) type Meshes = HashMap<(Option<ItemId>, filmcraft_project::ClipId), CachedMesh>;
+pub(super) type Meshes = HashMap<(Option<ItemId>, snipefilm_project::ClipId), CachedMesh>;
 
 pub(super) struct CachedMesh {
-    project: std::sync::Weak<filmcraft_project::Project>,
+    project: std::sync::Weak<snipefilm_project::Project>,
     peaks: std::sync::Weak<Vec<(f32, f32)>>,
     style: Waveform,
     shape: Shape,
@@ -401,7 +401,7 @@ struct Waveform {
 /// band, rectified, one column a point. As in Premiere it shows the clip's Volume. `dynamic` is View ▸ Dynamic Audio
 /// Waveforms: a logarithmic scale (−48 dB to 0, 0 dB full) instead of the linear one. Quiet sources
 /// keep their recorded level unless View ▸ Boost Quiet Audio Waveforms is enabled.
-pub(super) fn paint(app: &FilmcraftApp, cx: &ContentPainterCx<'_>, face: &ClipFace, visible: Rect, it: &TrackItem, peaks: &Peaks, preview: bool) {
+pub(super) fn paint(app: &SnipeFilmApp, cx: &ContentPainterCx<'_>, face: &ClipFace, visible: Rect, it: &TrackItem, peaks: &Peaks, preview: bool) {
     let body = face.picture;
     let area = Rect::from_min_max(pos2(body.min.x + 1.0, body.min.y), pos2(body.max.x - 1.0, body.max.y - 1.0));
     let shown = visible.intersect(area);
@@ -432,8 +432,8 @@ impl Waveform {
     fn cached(
         self,
         meshes: &mut Meshes,
-        key: (Option<ItemId>, filmcraft_project::ClipId),
-        project: &Arc<filmcraft_project::Project>,
+        key: (Option<ItemId>, snipefilm_project::ClipId),
+        project: &Arc<snipefilm_project::Project>,
         peaks: &Peaks,
         draw: impl FnOnce() -> Shape,
     ) -> Shape {
@@ -569,7 +569,7 @@ pub(super) fn source_peaks(src: &dyn snipefilm_media::MediaSource, stream: usize
                 }
             }
             Err(_) => {
-                return if filmcraft_media::pending::is_set() { ScanResult::Retry { peaks: out, next: s } } else { ScanResult::Failed };
+                return if snipefilm_media::pending::is_set() { ScanResult::Retry { peaks: out, next: s } } else { ScanResult::Failed };
             }
         }
         s += n;
@@ -594,7 +594,7 @@ mod tests {
 
     #[test]
     fn waveform_mesh_reuses_only_matching_snapshots_peaks_and_display_settings() {
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", serde_json::json!({})).unwrap();
         let clip = &session.active_sequence().unwrap().audio_tracks[0].items[0];
         let key = (session.state.active_sequence, clip.id);
@@ -624,7 +624,7 @@ mod tests {
         }
         let regenerated = source();
         assert_eq!(style.cached(&mut meshes, key, project, &regenerated, || Shape::Noop), Shape::Noop);
-        let reopened = Arc::new(filmcraft_project::Project::default());
+        let reopened = Arc::new(snipefilm_project::Project::default());
         assert_eq!(style.cached(&mut meshes, key, &reopened, &regenerated, || first.clone()), first);
         assert_eq!(meshes.len(), 1);
     }
@@ -730,12 +730,12 @@ mod tests {
     /// handing back a list the cache would install as complete.
     struct FailsAfterFirstChunk;
 
-    impl filmcraft_media::MediaSource for FailsAfterFirstChunk {
-        fn info(&self) -> &filmcraft_media::MediaInfo {
-            static INFO: std::sync::OnceLock<filmcraft_media::MediaInfo> = std::sync::OnceLock::new();
-            INFO.get_or_init(|| filmcraft_media::MediaInfo {
+    impl snipefilm_media::MediaSource for FailsAfterFirstChunk {
+        fn info(&self) -> &snipefilm_media::MediaInfo {
+            static INFO: std::sync::OnceLock<snipefilm_media::MediaInfo> = std::sync::OnceLock::new();
+            INFO.get_or_init(|| snipefilm_media::MediaInfo {
                 name: "bad.mkv".into(),
-                kind: filmcraft_media::MediaKind::Movie,
+                kind: snipefilm_media::MediaKind::Movie,
                 duration: Tick(8 * TICKS_PER_SECOND),
                 video: None,
                 audio_streams: Vec::new(),
@@ -745,17 +745,17 @@ mod tests {
                 file_size: None,
             })
         }
-        fn video_frame(&self, _req: filmcraft_media::FrameRequest) -> filmcraft_media::Result<Arc<filmcraft_frame::VideoFrame>> {
-            Err(filmcraft_media::MediaError::NoStream("video"))
+        fn video_frame(&self, _req: snipefilm_media::FrameRequest) -> snipefilm_media::Result<Arc<snipefilm_frame::VideoFrame>> {
+            Err(snipefilm_media::MediaError::NoStream("video"))
         }
-        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             if start > 0 {
-                Err(filmcraft_media::MediaError::Decode("bad packet".into()))
+                Err(snipefilm_media::MediaError::Decode("bad packet".into()))
             } else {
-                Ok(filmcraft_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
+                Ok(snipefilm_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
             }
         }
-        fn audio_stream(&self, stream: usize, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio_stream(&self, stream: usize, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             let _ = stream;
             self.audio(start, frames, sample_rate)
         }
@@ -772,26 +772,26 @@ mod tests {
     /// through the real queue decode the first chunk once, settle, and only rescan
     /// after `forget` (the user's regeneration).
     struct CountingFail {
-        info: filmcraft_media::MediaInfo,
+        info: snipefilm_media::MediaInfo,
         chunks: Arc<std::sync::atomic::AtomicUsize>,
     }
 
-    impl filmcraft_media::MediaSource for CountingFail {
-        fn info(&self) -> &filmcraft_media::MediaInfo {
+    impl snipefilm_media::MediaSource for CountingFail {
+        fn info(&self) -> &snipefilm_media::MediaInfo {
             &self.info
         }
-        fn video_frame(&self, _req: filmcraft_media::FrameRequest) -> filmcraft_media::Result<Arc<filmcraft_frame::VideoFrame>> {
-            Err(filmcraft_media::MediaError::NoStream("video"))
+        fn video_frame(&self, _req: snipefilm_media::FrameRequest) -> snipefilm_media::Result<Arc<snipefilm_frame::VideoFrame>> {
+            Err(snipefilm_media::MediaError::NoStream("video"))
         }
-        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             self.chunks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             if start > 0 {
-                Err(filmcraft_media::MediaError::Decode("bad packet".into()))
+                Err(snipefilm_media::MediaError::Decode("bad packet".into()))
             } else {
-                Ok(filmcraft_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
+                Ok(snipefilm_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
             }
         }
-        fn audio_stream(&self, _stream: usize, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio_stream(&self, _stream: usize, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             self.audio(start, frames, sample_rate)
         }
     }
@@ -799,14 +799,14 @@ mod tests {
     #[test]
     fn a_failing_scan_is_not_resubmitted_until_forgotten() {
         let ctx = egui::Context::default();
-        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmCraft", version: "0" })
+        craft::host::Host::builder(craft::host::AppInfo { id: "snipefilm", name: "SnipeFilm", version: "0" })
             .jobs(Arc::new(craft::host::InlineJobs))
             .install(&ctx);
         let chunks = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let src = Arc::new(CountingFail {
-            info: filmcraft_media::MediaInfo {
+            info: snipefilm_media::MediaInfo {
                 name: "bad.mkv".into(),
-                kind: filmcraft_media::MediaKind::Movie,
+                kind: snipefilm_media::MediaKind::Movie,
                 duration: Tick(8 * TICKS_PER_SECOND),
                 video: None,
                 audio_streams: Vec::new(),
@@ -849,25 +849,25 @@ mod tests {
     /// (`pending::would_block`) and succeeds afterwards: the scan must retry without
     /// anything being settled, and once data has arrived produce a complete waveform.
     struct PendingOnceDirect {
-        info: filmcraft_media::MediaInfo,
+        info: snipefilm_media::MediaInfo,
         pending_first: std::sync::atomic::AtomicBool,
     }
 
-    impl filmcraft_media::MediaSource for PendingOnceDirect {
-        fn info(&self) -> &filmcraft_media::MediaInfo {
+    impl snipefilm_media::MediaSource for PendingOnceDirect {
+        fn info(&self) -> &snipefilm_media::MediaInfo {
             &self.info
         }
-        fn video_frame(&self, _req: filmcraft_media::FrameRequest) -> filmcraft_media::Result<Arc<filmcraft_frame::VideoFrame>> {
-            Err(filmcraft_media::MediaError::NoStream("video"))
+        fn video_frame(&self, _req: snipefilm_media::FrameRequest) -> snipefilm_media::Result<Arc<snipefilm_frame::VideoFrame>> {
+            Err(snipefilm_media::MediaError::NoStream("video"))
         }
-        fn audio(&self, _start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
-            Ok(filmcraft_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
+        fn audio(&self, _start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
+            Ok(snipefilm_frame::AudioBuffer { sample_rate, channels: vec![vec![0.25; frames]] })
         }
-        fn audio_stream(&self, _stream: usize, _start: i64, _frames: usize, _sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio_stream(&self, _stream: usize, _start: i64, _frames: usize, _sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             if self.pending_first.swap(false, std::sync::atomic::Ordering::SeqCst) {
-                // mark + WouldBlock + error, as `filmcraft_media::pending::would_block` produces
-                let _err = filmcraft_media::pending::would_block();
-                return Err(filmcraft_media::MediaError::Io("media data is still loading".into()));
+                // mark + WouldBlock + error, as `snipefilm_media::pending::would_block` produces
+                let _err = snipefilm_media::pending::would_block();
+                return Err(snipefilm_media::MediaError::Io("media data is still loading".into()));
             }
             self.audio(0, _frames, _sample_rate)
         }
@@ -875,9 +875,9 @@ mod tests {
 
     #[test]
     fn a_pending_once_read_retries_and_completes_without_settling() {
-        let info = filmcraft_media::MediaInfo {
+        let info = snipefilm_media::MediaInfo {
             name: "web.wav".into(),
-            kind: filmcraft_media::MediaKind::AudioOnly,
+            kind: snipefilm_media::MediaKind::AudioOnly,
             duration: Tick(TICKS_PER_SECOND),
             video: None,
             audio_streams: Vec::new(),
@@ -969,9 +969,9 @@ mod tests {
     /// on entry, so only its own reads count.
     #[test]
     fn a_stale_pending_mark_does_not_turn_a_permanent_failure_into_a_retry() {
-        let info = filmcraft_media::MediaInfo {
+        let info = snipefilm_media::MediaInfo {
             name: "web.wav".into(),
-            kind: filmcraft_media::MediaKind::AudioOnly,
+            kind: snipefilm_media::MediaKind::AudioOnly,
             duration: Tick(TICKS_PER_SECOND),
             video: None,
             audio_streams: Vec::new(),
@@ -982,7 +982,7 @@ mod tests {
         };
         let pending = PendingOnceDirect { info, pending_first: std::sync::atomic::AtomicBool::new(true) };
         assert!(matches!(source_peaks_outcome(&pending, 0, Tick(TICKS_PER_SECOND)), ScanResult::Retry { .. }));
-        assert!(filmcraft_media::pending::is_set(), "the deferral left its mark set");
+        assert!(snipefilm_media::pending::is_set(), "the deferral left its mark set");
         let failing = FailsAfterFirstChunk;
         assert!(
             matches!(source_peaks_outcome(&failing, 0, Tick(8 * TICKS_PER_SECOND)), ScanResult::Failed),
@@ -994,28 +994,28 @@ mod tests {
     /// (bytes still arriving): the retry resumes from the retained prefix instead of
     /// restarting at sample zero, and completes without manual regeneration.
     struct PendingAtSecondChunk {
-        info: filmcraft_media::MediaInfo,
+        info: snipefilm_media::MediaInfo,
         chunks: Arc<std::sync::atomic::AtomicUsize>,
         deferred: std::sync::atomic::AtomicBool,
         level: f32,
     }
 
-    impl filmcraft_media::MediaSource for PendingAtSecondChunk {
-        fn info(&self) -> &filmcraft_media::MediaInfo {
+    impl snipefilm_media::MediaSource for PendingAtSecondChunk {
+        fn info(&self) -> &snipefilm_media::MediaInfo {
             &self.info
         }
-        fn video_frame(&self, _req: filmcraft_media::FrameRequest) -> filmcraft_media::Result<Arc<filmcraft_frame::VideoFrame>> {
-            Err(filmcraft_media::MediaError::NoStream("video"))
+        fn video_frame(&self, _req: snipefilm_media::FrameRequest) -> snipefilm_media::Result<Arc<snipefilm_frame::VideoFrame>> {
+            Err(snipefilm_media::MediaError::NoStream("video"))
         }
-        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio(&self, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             self.chunks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             if start > 0 && self.deferred.swap(false, std::sync::atomic::Ordering::SeqCst) {
-                let _err = filmcraft_media::pending::would_block();
-                return Err(filmcraft_media::MediaError::Io("media data is still loading".into()));
+                let _err = snipefilm_media::pending::would_block();
+                return Err(snipefilm_media::MediaError::Io("media data is still loading".into()));
             }
-            Ok(filmcraft_frame::AudioBuffer { sample_rate, channels: vec![vec![self.level; frames]] })
+            Ok(snipefilm_frame::AudioBuffer { sample_rate, channels: vec![vec![self.level; frames]] })
         }
-        fn audio_stream(&self, _stream: usize, start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio_stream(&self, _stream: usize, start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             self.audio(start, frames, sample_rate)
         }
     }
@@ -1023,14 +1023,14 @@ mod tests {
     #[test]
     fn a_deferred_scan_resumes_from_retained_progress() {
         let ctx = egui::Context::default();
-        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmCraft", version: "0" })
+        craft::host::Host::builder(craft::host::AppInfo { id: "snipefilm", name: "SnipeFilm", version: "0" })
             .jobs(Arc::new(craft::host::InlineJobs))
             .install(&ctx);
         let chunks = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let src = Arc::new(PendingAtSecondChunk {
-            info: filmcraft_media::MediaInfo {
+            info: snipefilm_media::MediaInfo {
                 name: "web.wav".into(),
-                kind: filmcraft_media::MediaKind::AudioOnly,
+                kind: snipefilm_media::MediaKind::AudioOnly,
                 duration: Tick(8 * TICKS_PER_SECOND),
                 video: None,
                 audio_streams: Vec::new(),
@@ -1080,12 +1080,12 @@ mod tests {
     #[test]
     fn a_deferred_scan_relinked_to_another_source_restarts_on_the_new_source() {
         let ctx = egui::Context::default();
-        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmCraft", version: "0" })
+        craft::host::Host::builder(craft::host::AppInfo { id: "snipefilm", name: "SnipeFilm", version: "0" })
             .jobs(Arc::new(craft::host::InlineJobs))
             .install(&ctx);
-        let info = |name: &str| filmcraft_media::MediaInfo {
+        let info = |name: &str| snipefilm_media::MediaInfo {
             name: name.into(),
-            kind: filmcraft_media::MediaKind::AudioOnly,
+            kind: snipefilm_media::MediaKind::AudioOnly,
             duration: Tick(8 * TICKS_PER_SECOND),
             video: None,
             audio_streams: Vec::new(),
@@ -1169,16 +1169,16 @@ mod tests {
     /// source scans afresh, and only the new waveform appears.
     #[test]
     fn relinking_to_an_unavailable_source_hides_the_cached_waveform() {
-        use filmcraft_project::{ItemKind, Label};
-        use filmcraft_time::TimeRange;
+        use snipefilm_project::{ItemKind, Label};
+        use snipefilm_time::TimeRange;
         let ctx = egui::Context::default();
         // jobs run as they are submitted, so a pass's scan has finished before the next pump
-        craft::host::Host::builder(craft::host::AppInfo { id: "filmcraft", name: "FilmCraft", version: "0" })
+        craft::host::Host::builder(craft::host::AppInfo { id: "snipefilm", name: "SnipeFilm", version: "0" })
             .jobs(Arc::new(craft::host::InlineJobs))
             .install(&ctx);
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", serde_json::json!({})).unwrap();
-        let media = |s: &filmcraft_engine::Session, name: &str| s.project.items.values().find(|i| i.name == name).map(|i| i.id);
+        let media = |s: &snipefilm_engine::Session, name: &str| s.project.items.values().find(|i| i.name == name).map(|i| i.id);
         let (first, second) =
             (media(&session, "Bars and Tone").expect("the demo's tone"), media(&session, "Universal Counting Leader").expect("the demo's leader"));
         let sub = Arc::make_mut(&mut session.project).add_item(
@@ -1187,7 +1187,7 @@ mod tests {
             ItemKind::Subclip { parent: first, range: TimeRange::new(Tick::ZERO, Tick(TICKS_PER_SECOND)), restrict_trims: false },
             None,
         );
-        let mut app = FilmcraftApp::new(session, &ctx);
+        let mut app = SnipeFilmApp::new(session, &ctx);
         let key = (sub, 0);
 
         // one pass as the Timeline runs it: the pump builds the queue, the painter asks, the next pump takes the result

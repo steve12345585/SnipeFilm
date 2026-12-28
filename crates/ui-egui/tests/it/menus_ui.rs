@@ -360,7 +360,7 @@ fn project_settings_video_display_updates_the_timeline() {
     d.exec("edit.undo", json!({}));
     d.frames(3);
     assert_eq!(d.find_element("timeline.timecode").unwrap()["value"], before);
-    assert_eq!(d.app().session.project.settings.video_display, filmcraft_time::TimeDisplay::Timecode);
+    assert_eq!(d.app().session.project.settings.video_display, snipefilm_time::TimeDisplay::Timecode);
 }
 
 #[test]
@@ -755,7 +755,7 @@ fn the_export_tab_and_progress_button_stop_playback() {
 /// does, while the colour it searches for stays the stable name the command takes.
 #[test]
 fn find_dialog_marker_colors_are_translated_and_search_by_their_stable_name() {
-    use filmcraft_ui_egui::i18n::{I18N, code_lang};
+    use snipefilm_ui_egui::i18n::{I18N, code_lang};
     let mut d = Driver::new();
     let german = code_lang("de").unwrap_or_else(|| panic!("de is offered"));
     let cerulean = I18N.t(german, "Cerulean").to_owned();

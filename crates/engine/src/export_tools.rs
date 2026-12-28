@@ -561,8 +561,8 @@ fn write_sidecar(s: &Session, project: &Project, seq: ItemId, settings: &ExportS
     Ok(Some(json!({"path": path, "format": format.name(), "captions": doc.cues.len(), "warnings": warnings})))
 }
 
-fn sidecar_path(path: &str, kind: &str, format: filmcraft_captions::Format) -> String {
-    let ext = if format == filmcraft_captions::Format::WebVtt { "vtt" } else { kind };
+fn sidecar_path(path: &str, kind: &str, format: snipefilm_captions::Format) -> String {
+    let ext = if format == snipefilm_captions::Format::WebVtt { "vtt" } else { kind };
     format!("{}.{ext}", path.rsplit_once('.').map_or(path, |x| x.0))
 }
 
@@ -665,7 +665,7 @@ pub(crate) fn guard_job(
 
 /// End a job that will never finish on its own as failed, saying why: its error, finished, and
 /// an `Err` result, so `jobs.list`, the header and the polls that wait on it all see it over.
-pub(crate) fn fail_job(progress: &filmcraft_export::Progress, result: &crate::narration::JobResult, msg: String) {
+pub(crate) fn fail_job(progress: &snipefilm_export::Progress, result: &crate::narration::JobResult, msg: String) {
     *progress.error.lock().unwrap_or_else(|x| x.into_inner()) = Some(msg.clone());
     // Release, as where a media job marks itself finished: whoever sees it finished sees the error
     progress.finished.store(true, Ordering::Release);
@@ -708,9 +708,9 @@ fn sequence_count(project: &Project, seq: ItemId, settings: &ExportSettings) -> 
         return None;
     }
     let q = project.sequence(seq)?;
-    let range = filmcraft_export::export_range(project, seq, settings).ok()?;
+    let range = snipefilm_export::export_range(project, seq, settings).ok()?;
     let r = settings.resolve(q.settings.width, q.settings.height, q.settings.frame_rate, q.settings.sample_rate);
-    let (f0, f1) = filmcraft_export::frame_span(r.rate, range);
+    let (f0, f1) = snipefilm_export::frame_span(r.rate, range);
     u64::try_from(f1.saturating_sub(f0)).ok().filter(|n| *n > 0)
 }
 
@@ -988,16 +988,16 @@ fn queue_path_key(path: &str) -> String {
 }
 
 /// Whether an export to `path` would replace a file: the file itself, or for an image sequence any
-/// of its numbered stills ([`filmcraft_export::image_sequence_path`]: the stem, at least three
+/// of its numbered stills ([`snipefilm_export::image_sequence_path`]: the stem, at least three
 /// digits, the extension). Asked of the host too, whose files (web) are not on the native file
 /// system: its listing is searched, and for a host that cannot list, the first still is checked
 /// at every padding width.
-fn output_occupied(s: &Session, path: &str, format: filmcraft_export::Format) -> bool {
+fn output_occupied(s: &Session, path: &str, format: snipefilm_export::Format) -> bool {
     let there = |f: &str| Path::new(f).exists() || s.services.file_size(f).is_ok();
     if !format.is_image_sequence() {
         return there(path);
     }
-    if (3..=9).any(|digits| there(&filmcraft_export::image_sequence_path(path, 0, 10u64.pow(digits)))) {
+    if (3..=9).any(|digits| there(&snipefilm_export::image_sequence_path(path, 0, 10u64.pow(digits)))) {
         return true;
     }
     let p = Path::new(path);
@@ -1034,7 +1034,7 @@ fn free_queue_path(path: &str, free: impl Fn(&str) -> bool) -> String {
         .unwrap_or_else(|| path.to_string())
 }
 
-/// The numbered stills an image-sequence export writes ([`filmcraft_export::image_sequence_path`]):
+/// The numbered stills an image-sequence export writes ([`snipefilm_export::image_sequence_path`]):
 /// `prefix` (the lower-cased path up to the frame number), frame numbers `0..count` padded to
 /// `digits`, then `.ext`.
 #[derive(Debug, Clone, PartialEq)]
@@ -1049,7 +1049,7 @@ impl Stills {
     fn of(project: &Project, seq: ItemId, settings: &ExportSettings) -> Option<Stills> {
         let count = sequence_count(project, seq, settings)?;
         let digits = u32::try_from(count.saturating_sub(1).max(1).to_string().len().max(3)).ok()?;
-        let first = filmcraft_export::image_sequence_path(&settings.path, 0, count).to_lowercase();
+        let first = snipefilm_export::image_sequence_path(&settings.path, 0, count).to_lowercase();
         let (body, ext) = first.rsplit_once('.')?;
         let prefix = body.get(..body.len().checked_sub(digits as usize)?)?;
         Some(Stills { prefix: prefix.to_string(), ext: ext.to_string(), digits, count })

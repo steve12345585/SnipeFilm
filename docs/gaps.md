@@ -101,9 +101,9 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 - **Have:** a graphics start-up fallback (#820): after two starts in a row that died within 15 s
   of launch without painting (a driver crash in wgpu instance / device creation; hangs, later
   crashes and concurrent instances don't count), the next launch moves on to DirectX 12 only
-  (Windows) or the integrated GPU (Linux, #2553). On 64-bit Windows, FilmCraft then tries
+  (Windows) or the integrated GPU (Linux, #2553). On 64-bit Windows, SnipeFilm then tries
   hardware OpenGL (#525). The last fallback is a software adapter (WARP, lavapipe,
-  llvmpipe) with CPU compositing. FilmCraft keeps the mode that works. A start-up error wgpu reports
+  llvmpipe) with CPU compositing. SnipeFilm keeps the mode that works. A start-up error wgpu reports
   moves on in the same process, and a wgpu panic before the app exists saves the next mode and
   starts SnipeFilm again in it, once. A saved fallback that no longer works goes back to the
   default, and when every mode fails the message lists each one with its error (#4616, #2581). On
@@ -388,18 +388,18 @@ platforms** G4, G9, G17; **performance** G16; **ecosystem** G11; **measurement**
 
 ## G19. Speech to text off in release builds (closed)
 
-- **Done:** `whisper` is a default feature of the `filmcraft` and `filmcraft-cli` apps, so
+- **Done:** `whisper` is a default feature of the `snipefilm` and `snipefilm-cli` apps, so
   release builds transcribe. Transcribe without the model asks first (size, source, licence, the
   audio stays local), downloads it as a cancellable background job and then transcribes. Settings
   ▸ Media Analysis & Transcription removes a downloaded model. The licences are disclosed, not
   cleared: see [transcripts.md](transcripts.md#models).
 - **Limits:** the release configuration was only built on macOS arm64 (riscv64, FreeBSD and
   Windows-ARM now compile candle too). Measured on an Apple M1 Ultra (clean
-  `cargo build --release -p filmcraft -p filmcraft-cli`, #2507, with FilmCraft's own engine before
-  craft-asr): Whisper added about 7 s (4%) to the build, 2.8 MB (5.5%) to `filmcraft` and 2.8 MB
-  (7.5%) to `filmcraft-cli`. craft-asr also builds `tokenizers` with Oniguruma (C); not
+  `cargo build --release -p snipefilm -p snipefilm-cli`, #2507, with SnipeFilm's own engine before
+  craft-asr): Whisper added about 7 s (4%) to the build, 2.8 MB (5.5%) to `snipefilm` and 2.8 MB
+  (7.5%) to `snipefilm-cli`. craft-asr also builds `tokenizers` with Oniguruma (C); not
   remeasured. The catalogue and the guarded downloader are craft-asr's; the licence labels stay a
-  FilmCraft table until craft-asr carries them.
+  SnipeFilm table until craft-asr carries them.
 - **Estimate:** 0 h.
 
 ## G20. The web app shell

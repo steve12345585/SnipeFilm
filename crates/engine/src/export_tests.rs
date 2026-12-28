@@ -913,11 +913,11 @@ fn timeline_subclips_in_a_bin_export_their_own_audio_ranges() {
     let rate = s.sequence_rate();
     let cut = rate.tick_of(4);
     let end = rate.tick_of(10);
-    let samples_at = |time: filmcraft_time::Tick| (time.seconds() * 48_000.0).round() as usize;
+    let samples_at = |time: snipefilm_time::Tick| (time.seconds() * 48_000.0).round() as usize;
     // Original mono fixture: the part before the cut is quieter than the part after it.
     let mut samples = vec![0.5; samples_at(end)];
     samples[..samples_at(cut)].fill(0.125);
-    let original = filmcraft_export::write_wav(&samples, 1, 48_000, filmcraft_export::SampleFormat::Int16).unwrap();
+    let original = snipefilm_export::write_wav(&samples, 1, 48_000, snipefilm_export::SampleFormat::Int16).unwrap();
     std::fs::write(&input, &original).unwrap();
     let source = s.execute("file.import", json!({"paths": [input]})).unwrap()["items"][0].as_u64().unwrap();
     s.execute("timeline.place", json!({"item": source, "audioTrack": "A1", "frame": 0})).unwrap();
@@ -940,13 +940,13 @@ fn timeline_subclips_in_a_bin_export_their_own_audio_ranges() {
     s.execute("clip.editSubclip", json!({"item": subclips[1], "start": 0, "end": cut.0})).unwrap();
     let ran = s.execute("export.queue.start", json!({"wait": true})).unwrap();
     let items = ran["items"].as_array().unwrap();
-    let check = |i: usize, duration: filmcraft_time::Tick| {
+    let check = |i: usize, duration: snipefilm_time::Tick| {
         let job = &items[i];
         assert_eq!(job["sourceItem"], subclips[i]);
         assert_eq!(job["status"], "done", "{job}");
         let out = Path::new(job["path"].as_str().unwrap());
         assert_ne!(out, Path::new(&input));
-        let audio = filmcraft_media::open_path(out, &[]).unwrap();
+        let audio = snipefilm_media::open_path(out, &[]).unwrap();
         assert!((audio.info().duration - duration).seconds().abs() < 2.0 / 48_000.0, "{job}");
         audio.audio((samples_at(duration) / 2) as i64, 1, 48_000).unwrap().channels[0][0]
     };
@@ -1008,7 +1008,7 @@ fn bin_exports_reserve_the_audio_files_of_queued_mxf_outputs() {
     let two = add(&mut s, second);
     let original = one["items"][0]["path"].as_str().unwrap();
     let later = two["items"][1]["path"].as_str().unwrap();
-    assert!(!filmcraft_export::opatom_audio_paths(original, 2).iter().any(|audio| audio.eq_ignore_ascii_case(later)));
+    assert!(!snipefilm_export::opatom_audio_paths(original, 2).iter().any(|audio| audio.eq_ignore_ascii_case(later)));
 }
 
 #[test]
@@ -1149,7 +1149,7 @@ fn ordinary_queue_add_refuses_a_bin_jobs_reserved_movie_stills_or_sidecars() {
     s.execute("export.queue.clear", json!({"all": true})).unwrap();
 
     let atom = add_bin(&mut s, "mxf-opatom");
-    let companion = &filmcraft_export::opatom_audio_paths(&atom, 2)[0];
+    let companion = &snipefilm_export::opatom_audio_paths(&atom, 2)[0];
     conflict(&mut s, json!({"path": companion, "format": "mxf-op1a"}));
 }
 
@@ -1165,7 +1165,7 @@ fn bin_exports_keep_files_created_after_enqueue_and_retry_to_a_free_name() {
         let added = s.execute("export.queue.addBin", json!({"bin": bin, "path": folder, "format": format})).unwrap();
         let id = added["added"][0].clone();
         let base = added["items"][0]["path"].as_str().unwrap();
-        let path = if format == "png" { filmcraft_export::image_sequence_path(base, 0, 3) } else { base.to_string() };
+        let path = if format == "png" { snipefilm_export::image_sequence_path(base, 0, 3) } else { base.to_string() };
         std::fs::write(&path, b"another writer").unwrap();
 
         let failed = s.execute("export.queue.start", json!({"wait": true})).unwrap();
@@ -1242,11 +1242,11 @@ fn a_bin_skips_incompatible_streams_and_bad_ranges_but_queues_valid_siblings() {
     let bin = s.execute("file.newBin", json!({"name": "Sources"})).unwrap()["bin"].clone();
     let picture = s.execute("file.newColorMatte", json!({"bin": bin, "width": 64, "height": 36, "seconds": 0.25})).unwrap()["item"].clone();
     let audio_path = dir.path("tone.wav");
-    let wav = filmcraft_export::write_wav(&[0.125; 12_000], 1, 48_000, filmcraft_export::SampleFormat::Int16).unwrap();
+    let wav = snipefilm_export::write_wav(&[0.125; 12_000], 1, 48_000, snipefilm_export::SampleFormat::Int16).unwrap();
     std::fs::write(&audio_path, wav).unwrap();
     let audio = s.execute("file.import", json!({"paths": [audio_path], "bin": bin})).unwrap()["items"][0].clone();
     let bad = s.execute("file.newBarsAndTone", json!({"bin": bin, "width": 64, "height": 36, "seconds": 0.25})).unwrap()["item"].clone();
-    s.execute("project.setMarks", json!({"item": bad, "in": filmcraft_time::Tick::from_seconds_f64(1.0).0})).unwrap();
+    s.execute("project.setMarks", json!({"item": bad, "in": snipefilm_time::Tick::from_seconds_f64(1.0).0})).unwrap();
     for (format, source, wrong) in [("png", picture.clone(), audio.clone()), ("wav", audio, picture)] {
         let queued = s.execute("export.queue.addBin", json!({"bin": bin, "path": dir.0, "format": format})).unwrap();
         assert_eq!(queued["items"].as_array().unwrap().len(), 1);
@@ -1263,7 +1263,7 @@ fn bin_exports_keep_surround_channels_separate_with_a_surround_preset() {
     let dir = Scratch(crate::media_test_util::tmp_dir("bin-surround"));
     let source = dir.path("surround.wav");
     let frame = [0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375];
-    let wav = filmcraft_export::write_wav(&frame.repeat(12_000), 6, 48_000, filmcraft_export::SampleFormat::Int16).unwrap();
+    let wav = snipefilm_export::write_wav(&frame.repeat(12_000), 6, 48_000, snipefilm_export::SampleFormat::Int16).unwrap();
     std::fs::write(&source, wav).unwrap();
     let mut s = Session::default();
     let bin = s.execute("file.newBin", json!({"name": "Surround"})).unwrap()["bin"].clone();
@@ -1276,7 +1276,7 @@ fn bin_exports_keep_surround_channels_separate_with_a_surround_preset() {
         .unwrap();
     let job = &result["items"][0];
     assert_eq!(job["status"], "done", "{job}");
-    let audio = filmcraft_media::open_path(Path::new(job["path"].as_str().unwrap()), &[]).unwrap().audio(6_000, 1, 48_000).unwrap();
+    let audio = snipefilm_media::open_path(Path::new(job["path"].as_str().unwrap()), &[]).unwrap().audio(6_000, 1, 48_000).unwrap();
     let levels: Vec<_> = audio.channels.iter().map(|ch| ch[0]).collect();
     assert_eq!(levels.len(), frame.len());
     assert!(levels.iter().zip(frame).all(|(got, wanted)| (got - wanted).abs() < 0.001), "{levels:?}");
@@ -1475,7 +1475,7 @@ fn a_waiting_queue_start_sees_a_running_encode_through_then_the_rest() {
     s.export_queue.running = true;
     let ender = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(300));
-        let report = filmcraft_export::Report { frames: 1, ..Default::default() };
+        let report = snipefilm_export::Report { frames: 1, ..Default::default() };
         *result.lock().unwrap() = Some(Ok(report));
         progress.finished.store(true, std::sync::atomic::Ordering::Relaxed);
     });
@@ -1509,7 +1509,7 @@ fn a_waiting_cancel_of_one_item_does_not_wait_for_another_items_encode() {
     s.export_queue.running = true;
     let ender = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(2));
-        *result.lock().unwrap() = Some(Ok(filmcraft_export::Report { frames: 1, ..Default::default() }));
+        *result.lock().unwrap() = Some(Ok(snipefilm_export::Report { frames: 1, ..Default::default() }));
         progress.finished.store(true, std::sync::atomic::Ordering::Relaxed);
     });
     let b = s.export_queue.items[1].id;
@@ -1534,7 +1534,7 @@ fn a_waiting_queue_never_returns_with_an_encode_unsettled() {
     )
     .unwrap();
     let base = s.export_queue.items[0].clone();
-    let finished = || Some(Ok(filmcraft_export::Report { frames: 1, ..Default::default() }));
+    let finished = || Some(Ok(snipefilm_export::Report { frames: 1, ..Default::default() }));
     for delay_us in (0..40u64).map(|k| k * 100) {
         s.jobs.clear();
         s.export_queue.items.clear();

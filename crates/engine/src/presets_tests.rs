@@ -592,9 +592,9 @@ fn applying_a_preset_does_not_reuse_a_missing_pin_target_of_an_untouched_layer()
         let sid = s.state.active_sequence.unwrap();
         let it = Arc::make_mut(&mut s.project).sequence_mut(sid).unwrap().find_item_mut(clip).unwrap().1;
         let e = it.effects.iter_mut().find(|e| e.effect == effect).unwrap();
-        e.layer = Some(Box::new(filmcraft_project::graphic_design::LayerExtra {
+        e.layer = Some(Box::new(snipefilm_project::graphic_design::LayerExtra {
             uid,
-            pin: pin.map(|uid| filmcraft_project::graphic_design::Pin { to: filmcraft_project::graphic_design::PinTarget::Layer(uid), ..Default::default() }),
+            pin: pin.map(|uid| snipefilm_project::graphic_design::Pin { to: snipefilm_project::graphic_design::PinTarget::Layer(uid), ..Default::default() }),
             ..Default::default()
         }));
     };
@@ -620,7 +620,7 @@ fn applying_a_preset_does_not_reuse_a_missing_pin_target_of_an_untouched_layer()
 
     let it = item(&s, b);
     let tint = it.effects.iter().find(|e| e.effect == "tint").unwrap();
-    assert_eq!(tint.layer.as_ref().unwrap().pin.as_ref().unwrap().to, filmcraft_project::graphic_design::PinTarget::Layer(1));
+    assert_eq!(tint.layer.as_ref().unwrap().pin.as_ref().unwrap().to, snipefilm_project::graphic_design::PinTarget::Layer(1));
     let added = it.effects.iter().find(|e| e.effect == "brightness_contrast").unwrap();
     assert_ne!(added.layer.as_ref().unwrap().uid, 1, "the added layer reuses the missing parent's UID");
 }
@@ -642,7 +642,7 @@ fn applying_a_preset_without_layer_keeps_the_clicked_uid() {
     {
         let sid = s.state.active_sequence.unwrap();
         let it = Arc::make_mut(&mut s.project).sequence_mut(sid).unwrap().find_item_mut(b).unwrap().1;
-        it.effects[bi].layer = Some(Box::new(filmcraft_project::graphic_design::LayerExtra { uid: 2, ..Default::default() }));
+        it.effects[bi].layer = Some(Box::new(snipefilm_project::graphic_design::LayerExtra { uid: 2, ..Default::default() }));
     }
     s.execute("presets.applyEffect", json!({"clip": b.0, "index": bi, "preset": "plain tint"})).unwrap();
 
@@ -655,7 +655,7 @@ fn set_test_layer(s: &mut Session, clip: ClipId, effect: &str, uid: u64) {
     let sid = s.state.active_sequence.unwrap();
     let it = Arc::make_mut(&mut s.project).sequence_mut(sid).unwrap().find_item_mut(clip).unwrap().1;
     let e = it.effects.iter_mut().find(|e| e.effect == effect).unwrap();
-    e.layer = Some(Box::new(filmcraft_project::graphic_design::LayerExtra { uid, ..Default::default() }));
+    e.layer = Some(Box::new(snipefilm_project::graphic_design::LayerExtra { uid, ..Default::default() }));
 }
 
 /// With no clicked UID to retain, an incoming UID that already belongs to another layer of the
@@ -712,7 +712,7 @@ fn a_preset_without_a_point_places_it_like_a_new_effect() {
     // the gradient's first corner)
     let fresh: Vec<_> = ids
         .map(|id| {
-            let mut e = filmcraft_project::find_effect(id).unwrap().instance();
+            let mut e = snipefilm_project::find_effect(id).unwrap().instance();
             match id {
                 "lens_flare" => e.params.remove("center"),
                 "four_color_gradient" => e.params.remove("p1"),

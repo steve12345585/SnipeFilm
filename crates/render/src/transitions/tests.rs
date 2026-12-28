@@ -40,9 +40,9 @@ fn mean_abs(a: &Image, b: &Image) -> f32 {
     a.px.iter().zip(&b.px).map(|(x, y)| (x - y).abs()).sum::<f32>() / a.px.len() as f32
 }
 
-fn timed_flicker(effect: EffectInstance) -> filmcraft_project::Transition {
-    filmcraft_project::Transition {
-        id: filmcraft_project::TransitionId(1),
+fn timed_flicker(effect: EffectInstance) -> snipefilm_project::Transition {
+    snipefilm_project::Transition {
+        id: snipefilm_project::TransitionId(1),
         effect,
         start: Tick(137),
         duration: Tick(600),
@@ -56,7 +56,7 @@ fn timed_flicker(effect: EffectInstance) -> filmcraft_project::Transition {
 #[test]
 fn camera_dissolve_can_move_without_retiming_either_shot() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("motion_camera").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("motion_camera").unwrap().instance();
     let mut legacy = e.clone();
     legacy.params.remove("dissolve_duration");
     legacy.params.remove("dissolve_position");
@@ -91,7 +91,7 @@ fn camera_dissolve_can_move_without_retiming_either_shot() {
 
 #[test]
 fn flicker_holds_whole_frames_relative_to_the_start() {
-    let mut tr = timed_flicker(filmcraft_project::find_effect("flicker").unwrap().instance());
+    let mut tr = timed_flicker(snipefilm_project::find_effect("flicker").unwrap().instance());
     let frame = Tick(10);
     for frames in [60, 83] {
         tr.duration = Tick(frames * frame.0);
@@ -112,7 +112,7 @@ fn flicker_holds_whole_frames_relative_to_the_start() {
 #[test]
 fn vhs_desaturation_preserves_old_frames_and_adjusts_only_colour() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("vhs_damage").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("vhs_damage").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("desaturation");
     assert_eq!(e.param("desaturation").unwrap().value, ParamValue::Float(40.0));
@@ -142,7 +142,7 @@ fn vhs_desaturation_preserves_old_frames_and_adjusts_only_colour() {
 fn flicker_blend_still_works_when_the_hold_spans_the_transition() {
     let a = Image::filled(2, 2, [1.0, 0.0, 0.0, 1.0]);
     let b = Image::filled(2, 2, [0.0, 0.0, 1.0, 1.0]);
-    let mut tr = timed_flicker(filmcraft_project::find_effect("flicker").unwrap().instance());
+    let mut tr = timed_flicker(snipefilm_project::find_effect("flicker").unwrap().instance());
     tr.duration = Tick(100);
     tr.effect.param_mut("hold_frames").unwrap().value = ParamValue::Float(10.0);
     for reverse in [false, true] {
@@ -157,7 +157,7 @@ fn flicker_blend_still_works_when_the_hold_spans_the_transition() {
 #[test]
 fn earthquake_can_blend_without_moving_either_shot() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("earthquake").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("earthquake").unwrap().instance();
     e.params.get_mut("strength").unwrap().value = ParamValue::Float(0.0);
     // Even with Shake and Motion Blur enabled, matching features must stay put.
     for p in [0.25, 0.5, 0.75] {
@@ -180,7 +180,7 @@ fn earthquake_can_blend_without_moving_either_shot() {
 #[test]
 fn earthquake_without_the_new_controls_keeps_its_zoom_even_at_zero_shake() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("earthquake").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("earthquake").unwrap().instance();
     e.params.get_mut("shake").unwrap().value = ParamValue::Float(0.0);
     let blend = apply(&e, &a, &b, 0.4);
     let full = apply(&e, &a, &a, 0.5);
@@ -198,7 +198,7 @@ fn earthquake_without_the_new_controls_keeps_its_zoom_even_at_zero_shake() {
 fn flicker_blend_eases_during_the_last_hold() {
     let a = Image::filled(2, 2, [1.0, 0.0, 0.0, 1.0]);
     let b = Image::filled(2, 2, [0.0, 0.0, 1.0, 1.0]);
-    let mut tr = timed_flicker(filmcraft_project::find_effect("flicker").unwrap().instance());
+    let mut tr = timed_flicker(snipefilm_project::find_effect("flicker").unwrap().instance());
     tr.effect.param_mut("hold_frames").unwrap().value = ParamValue::Float(10.0);
     for reverse in [false, true] {
         tr.reverse = reverse;
@@ -216,7 +216,7 @@ fn flicker_blend_eases_during_the_last_hold() {
 fn flicker_blends_opposite_shots_and_preserves_old_instances() {
     let a = Image::filled(2, 2, [1.0, 0.0, 0.0, 1.0]);
     let b = Image::filled(2, 2, [0.0, 0.0, 1.0, 1.0]);
-    let mut e = filmcraft_project::find_effect("flicker").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("flicker").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("hold_frames");
     old.params.remove("blend");
@@ -240,7 +240,7 @@ fn flicker_blends_opposite_shots_and_preserves_old_instances() {
 fn legacy_wipe_controls_keep_old_instances_and_scale_the_border() {
     let (a, b) = (frame_a(), frame_b());
     for id in ["clock_wipe_legacy", "push_legacy"] {
-        let mut e = filmcraft_project::find_effect(id).unwrap().instance();
+        let mut e = snipefilm_project::find_effect(id).unwrap().instance();
         let mut old = e.clone();
         old.params.retain(|k, _| id == "push_legacy" && k == "direction");
         for p in [0.0, 0.25, 0.5, 0.75, 1.0] {
@@ -265,7 +265,7 @@ fn legacy_wipe_controls_keep_old_instances_and_scale_the_border() {
 
 #[test]
 fn legacy_clock_starts_at_each_compass_point_and_can_trim_the_sweep() {
-    let mut e = filmcraft_project::find_effect("clock_wipe_legacy").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("clock_wipe_legacy").unwrap().instance();
     let (a, b) = (frame_a(), frame_b());
     let quarter = apply(&e, &a, &b, 0.25);
     let half = apply(&e, &a, &b, 0.5);
@@ -288,7 +288,7 @@ fn legacy_clock_starts_at_each_compass_point_and_can_trim_the_sweep() {
 #[test]
 fn glitch_interval_changes_the_pattern_without_retiming_the_cut() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("glitch").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("glitch").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("pattern_interval");
     for i in 0..=60 {
@@ -350,7 +350,7 @@ fn midpoint_is_a_real_transition_and_sane() {
 
 #[test]
 fn roll_3d_revisits_both_shots_and_keeps_the_old_cube() {
-    let mut e = filmcraft_project::find_effect("roll_3d").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("roll_3d").unwrap().instance();
     let (a, b) = (frame_a(), frame_b());
     let mut saved = e.clone();
     saved.params.retain(|id, _| matches!(id.as_str(), "direction" | "perspective"));
@@ -395,7 +395,7 @@ fn roll_3d_revisits_both_shots_and_keeps_the_old_cube() {
 
 #[test]
 fn roll_3d_curvature_moves_the_join_without_changing_source_order() {
-    let mut e = filmcraft_project::find_effect("roll_3d").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("roll_3d").unwrap().instance();
     e.param_mut("blur_enabled").unwrap().value = ParamValue::Bool(false);
     let a = paint(W, H, |_, _| [1., 0., 0., 1.]);
     let b = paint(W, H, |_, _| [0., 0., 1., 1.]);
@@ -422,7 +422,7 @@ fn roll_3d_curvature_moves_the_join_without_changing_source_order() {
 
 #[test]
 fn roll_3d_blurs_a_moving_rail_without_separate_copies() {
-    let mut e = filmcraft_project::find_effect("roll_3d").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("roll_3d").unwrap().instance();
     let rail = |pos| paint(640, 16, |x, _| [if (pos..pos + 1.).contains(&x) { 1.0 } else { 0.0 }, 0., 0., 1.]);
     let interior = rail(320.);
     let edge = rail(160.);
@@ -448,7 +448,7 @@ fn roll_3d_blurs_a_moving_rail_without_separate_copies() {
 
 #[test]
 fn roll_3d_bends_across_the_join_and_can_expose_a_lower_track() {
-    let mut e = filmcraft_project::find_effect("roll_3d").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("roll_3d").unwrap().instance();
     let a = paint(W, H, |x, _| [1., x / W as f32, 0., 1.]);
     let b = paint(W, H, |x, _| [0., x / W as f32, 1., 1.]);
     e.param_mut("angle").unwrap().value = ParamValue::Float(0.);
@@ -480,7 +480,7 @@ fn roll_3d_bends_across_the_join_and_can_expose_a_lower_track() {
 
 #[test]
 fn plateau_lift_preserves_old_steps_and_turns_from_below_to_the_left() {
-    let mut e = filmcraft_project::find_effect("plateau_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("plateau_wipe").unwrap().instance();
     let (a, b) = (frame_a(), frame_b());
     let mut old = e.clone();
     old.params.retain(|k, _| matches!(k.as_str(), "angle" | "plateaus" | "feather" | "border_width" | "border_color" | "antialias"));
@@ -519,7 +519,7 @@ fn plateau_lift_preserves_old_steps_and_turns_from_below_to_the_left() {
 
 #[test]
 fn plateau_does_not_extend_a_bright_border_into_the_image() {
-    let e = filmcraft_project::find_effect("plateau_wipe").unwrap().instance();
+    let e = snipefilm_project::find_effect("plateau_wipe").unwrap().instance();
     let lines = paint(W, H, |x, y| {
         let l = if x < 1.0 || y < 1.0 || x > W as f32 - 1.0 || y > H as f32 - 1.0 { 1.0 } else { 0.0 };
         [l, l, l, 1.0]
@@ -536,7 +536,7 @@ fn plateau_does_not_extend_a_bright_border_into_the_image() {
 
 #[test]
 fn plateau_lifts_are_independent_and_colorize_only_tints_the_soft_edge() {
-    let mut e = filmcraft_project::find_effect("plateau_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("plateau_wipe").unwrap().instance();
     let a = paint(W, H, |x, y| [x / W as f32, y / H as f32, 0.5, 1.]);
     let b = a.clone();
     e.param_mut("blur_enabled").unwrap().value = ParamValue::Bool(false);
@@ -644,7 +644,7 @@ fn changed(def: &snipefilm_project::ParamDef) -> Option<ParamValue> {
 fn saved_burn_alpha_without_its_colour_keeps_the_old_orange() {
     // #6369: new Burn Alphas start black; one stored without `burn_color` burns as it did before
     let (a, b) = (frame_a(), frame_b());
-    let fresh = filmcraft_project::find_effect("burn_alpha").unwrap().instance();
+    let fresh = snipefilm_project::find_effect("burn_alpha").unwrap().instance();
     let mut saved = fresh.clone();
     saved.params.remove("burn_color");
     let mut orange = fresh.clone();
@@ -704,11 +704,11 @@ fn every_parameter_changes_the_picture() {
             if d.id == "stretch_wipe" && pd.id == "angle" {
                 base.param_mut("direction").unwrap().value = ParamValue::Choice(4);
             }
-            if d.id == "roll_3d" && filmcraft_project::vtransition::cube_field(pd.id) {
+            if d.id == "roll_3d" && snipefilm_project::vtransition::cube_field(pd.id) {
                 base.param_mut("style").unwrap().value = ParamValue::Choice(0);
             }
             if d.id == "plateau_wipe" {
-                if filmcraft_project::vtransition::plateau_step_field(pd.id) {
+                if snipefilm_project::vtransition::plateau_step_field(pd.id) {
                     base.param_mut("style").unwrap().value = ParamValue::Choice(0);
                 }
                 if pd.id == "tint" {
@@ -787,7 +787,7 @@ fn wipe_border_and_centre() {
 
 #[test]
 fn mosaic_tile_grid_scales_and_keeps_the_pixel_grid_compatible() {
-    let mut e = filmcraft_project::find_effect("mosaic_transition").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("mosaic_transition").unwrap().instance();
     let (a, b) = (frame_a(), frame_b());
     let pixels = apply(&e, &a, &b, 0.5);
     let mut old = e.clone();
@@ -808,7 +808,7 @@ fn mosaic_tile_grid_scales_and_keeps_the_pixel_grid_compatible() {
 
 #[test]
 fn mosaic_relief_wraps_angles_before_subtracting() {
-    let mut e = filmcraft_project::find_effect("mosaic_transition").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("mosaic_transition").unwrap().instance();
     e.param_mut("grid").unwrap().value = ParamValue::Choice(1);
     e.param_mut("relief").unwrap().value = ParamValue::Float(100.0);
     e.param_mut("light_strength").unwrap().value = ParamValue::Float(100.0);
@@ -827,7 +827,7 @@ fn mosaic_relief_wraps_angles_before_subtracting() {
 
 #[test]
 fn mosaic_radial_origin_falls_back_per_axis_after_scaling() {
-    let mut e = filmcraft_project::find_effect("mosaic_transition").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("mosaic_transition").unwrap().instance();
     e.param_mut("grid").unwrap().value = ParamValue::Choice(1);
     e.param_mut("wipe").unwrap().value = ParamValue::Choice(2);
     let (a, b) = (frame_a(), frame_b());
@@ -845,7 +845,7 @@ fn mosaic_radial_origin_falls_back_per_axis_after_scaling() {
 
 #[test]
 fn mosaic_wipes_follow_the_selected_side_or_origin() {
-    let mut e = filmcraft_project::find_effect("mosaic_transition").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("mosaic_transition").unwrap().instance();
     let a = Image::filled(160, 90, [1.0, 0.0, 0.0, 1.0]);
     let b = Image::filled(160, 90, [0.0, 0.0, 1.0, 1.0]);
     e.param_mut("grid").unwrap().value = ParamValue::Choice(1);
@@ -868,7 +868,7 @@ fn mosaic_wipes_follow_the_selected_side_or_origin() {
 
 #[test]
 fn modern_radial_iris_reveals_the_centre_and_keeps_the_pictures_registered() {
-    let e = filmcraft_project::find_effect("radial_wipe").unwrap().instance();
+    let e = snipefilm_project::find_effect("radial_wipe").unwrap().instance();
     let a = paint(W, H, |x, y| [x / W as f32, y / H as f32, 0., 1.]);
     let b = paint(W, H, |x, y| [x / W as f32, y / H as f32, 1., 1.]);
     for f in [7, 15, 22] {
@@ -897,7 +897,7 @@ fn modern_radial_iris_reveals_the_centre_and_keeps_the_pictures_registered() {
 fn modern_radial_iris_starts_clean_just_outside_the_frame() {
     let a = paint(1920, 480, |_, _| [1., 0., 0., 1.]);
     let b = paint(1920, 480, |_, _| [0., 0., 1., 1.]);
-    let mut e = filmcraft_project::find_effect("radial_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("radial_wipe").unwrap().instance();
     e.param_mut("center").unwrap().value = ParamValue::Vec2(Vec2::new(980., -1.));
     for roundness in [100., 40., 0.] {
         e.param_mut("roundness").unwrap().value = ParamValue::Float(roundness);
@@ -912,7 +912,7 @@ fn modern_radial_iris_starts_clean_between_range_samples() {
     // The centre is between adjacent samples in both dimensions on the 48-interval grid.
     let a = paint(1152, 648, |_, _| [1., 0., 0., 1.]);
     let b = paint(1152, 648, |_, _| [0., 0., 1., 1.]);
-    let mut e = filmcraft_project::find_effect("radial_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("radial_wipe").unwrap().instance();
     e.param_mut("center").unwrap().value = ParamValue::Vec2(Vec2::new(588., 331.));
     for roundness in [100., 40., 0.] {
         e.param_mut("roundness").unwrap().value = ParamValue::Float(roundness);
@@ -924,7 +924,7 @@ fn modern_radial_iris_starts_clean_between_range_samples() {
 
 #[test]
 fn modern_radial_roundness_keeps_angle_and_older_corner_wipes() {
-    let mut e = filmcraft_project::find_effect("radial_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("radial_wipe").unwrap().instance();
     let (a, b) = (frame_a(), frame_b());
     let at = |e: &EffectInstance| apply(e, &a, &b, 0.5);
     let circle = at(&e);
@@ -959,7 +959,7 @@ fn linear_wipe_reveals_from_the_trailing_side() {
 #[test]
 fn stretch_wipe_custom_angle_keeps_the_four_stored_directions() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("stretch_wipe").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("stretch_wipe").unwrap().instance();
     e.param_mut("stretch").unwrap().value = ParamValue::Float(5.0);
     let mut old = e.clone();
     old.params.remove("angle");
@@ -998,7 +998,7 @@ fn push_moves_frames_by_the_eased_distance() {
 #[test]
 fn liquid_distortion_can_retime_the_blend_without_retiming_the_warp() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("liquid_distortion").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("liquid_distortion").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("dissolve_duration");
     for i in 0..=30 {
@@ -1020,11 +1020,11 @@ fn liquid_distortion_can_retime_the_blend_without_retiming_the_warp() {
 
 #[test]
 fn legacy_radial_wipe_pivots_at_a_corner_and_keeps_old_edits_centred() {
-    let mut e = filmcraft_project::find_effect("radial_wipe_legacy").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("radial_wipe_legacy").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("direction");
     let old: EffectInstance = serde_json::from_str(&serde_json::to_string(&old).unwrap()).unwrap();
-    let clock = filmcraft_project::find_effect("clock_wipe_legacy").unwrap().instance();
+    let clock = snipefilm_project::find_effect("clock_wipe_legacy").unwrap().instance();
     for (w, h) in [(128, 72), (72, 128)] {
         let a = Image::filled(w, h, [1.0, 0.0, 0.0, 1.0]);
         let b = Image::filled(w, h, [0.0, 0.0, 1.0, 1.0]);
@@ -1048,7 +1048,7 @@ fn legacy_radial_wipe_pivots_at_a_corner_and_keeps_old_edits_centred() {
 #[test]
 fn kaleidoscope_samples_a_movable_center_independent_of_rotation() {
     let (a, b) = (frame_a(), frame_b());
-    let mut e = filmcraft_project::find_effect("kaleidoscope").unwrap().instance();
+    let mut e = snipefilm_project::find_effect("kaleidoscope").unwrap().instance();
     let mut old = e.clone();
     old.params.remove("center");
     old.params.remove("rotation");

@@ -546,9 +546,9 @@ fn graphics_list_reveals_timeline_selection_once_without_moving_focus() {
 
     let (label, track) = {
         let q = d.app().session.active_sequence().unwrap();
-        let (track, clip) = q.find_item(filmcraft_project::ClipId(last)).unwrap();
+        let (track, clip) = q.find_item(snipefilm_project::ClipId(last)).unwrap();
         let index = q.video_tracks.iter().position(|t| t.id == track).unwrap() + 1;
-        let timecode = filmcraft_time::format_time(clip.start, q.settings.frame_rate, q.settings.drop_frame, filmcraft_time::TimeDisplay::Timecode, 48_000);
+        let timecode = snipefilm_time::format_time(clip.start, q.settings.frame_rate, q.settings.drop_frame, snipefilm_time::TimeDisplay::Timecode, 48_000);
         (timecode, index)
     };
     let announcement = format!("Selected graphic on V{track} at {label}");
@@ -593,9 +593,9 @@ fn row_selected(d: &mut Driver, clip: u64, layer: impl std::fmt::Display) -> Opt
 /// The announcement the Graphics list makes when it follows `clip`.
 fn follow_announcement(d: &mut Driver, clip: u64) -> String {
     let q = d.app().session.active_sequence().unwrap();
-    let (track, item) = q.find_item(filmcraft_project::ClipId(clip)).unwrap();
+    let (track, item) = q.find_item(snipefilm_project::ClipId(clip)).unwrap();
     let index = q.video_tracks.iter().position(|t| t.id == track).unwrap() + 1;
-    let timecode = filmcraft_time::format_time(item.start, q.settings.frame_rate, q.settings.drop_frame, filmcraft_time::TimeDisplay::Timecode, 48_000);
+    let timecode = snipefilm_time::format_time(item.start, q.settings.frame_rate, q.settings.drop_frame, snipefilm_time::TimeDisplay::Timecode, 48_000);
     format!("Selected graphic on V{index} at {timecode}")
 }
 
@@ -670,7 +670,7 @@ fn graphics_list_does_not_follow_a_row_chosen_by_editing_it() {
     let center = |d: &mut Driver| row_center(d, &edited_row);
     d.ok("ui.click", json!({"id": format!("text.graphics.{edited}.0.text")}));
     d.frames(5);
-    assert_eq!(d.app().session.state.selection, vec![filmcraft_project::ClipId(edited)], "focusing the text selects its clip");
+    assert_eq!(d.app().session.state.selection, vec![snipefilm_project::ClipId(edited)], "focusing the text selects its clip");
     d.ok("ui.scroll", json!({"x": search[0] + 30.0, "y": (top + bottom) / 2.0, "dy": -2000.0}));
     d.frames(10);
     assert!(center(&mut d).is_none_or(|c| c < top), "the edited row scrolled out above the list");
@@ -688,7 +688,7 @@ fn graphics_list_does_not_announce_a_row_chosen_with_its_timecode() {
     let chosen = clips[3];
     let text = follow_announcement(&mut d, chosen);
     d.ok("ui.click", json!({"id": format!("text.graphics.{chosen}.0.goto")}));
-    assert_eq!(d.app().session.state.selection, vec![filmcraft_project::ClipId(chosen)], "the timecode selects its clip");
+    assert_eq!(d.app().session.state.selection, vec![snipefilm_project::ClipId(chosen)], "the timecode selects its clip");
     assert_eq!(announced_within(&mut d, &[&text], 5), [false], "the list does not announce the user's own click");
 }
 

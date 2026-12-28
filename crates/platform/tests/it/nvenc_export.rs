@@ -244,7 +244,7 @@ fn qsv_h264_available() -> bool {
     #[cfg(target_os = "windows")]
     {
         let s = settings(String::new(), HardwareEncoding::Auto);
-        matches!(filmcraft_platform::qsv::export::factory(Format::H264, 640, 360, FrameRate::FPS_24, &s), Some(Ok(_)))
+        matches!(snipefilm_platform::qsv::export::factory(Format::H264, 640, 360, FrameRate::FPS_24, &s), Some(Ok(_)))
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -268,8 +268,8 @@ fn amf_available() -> bool {
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 #[test]
 fn vulkan_rgba_and_host_rgba_match_after_nvenc_reorders_pictures() {
-    use filmcraft_export::EncoderFrame;
-    use filmcraft_platform::nvenc::{export::factory, gpu};
+    use snipefilm_export::EncoderFrame;
+    use snipefilm_platform::nvenc::{export::factory, gpu};
 
     let _one = crate::common::NVENC_SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
@@ -282,9 +282,9 @@ fn vulkan_rgba_and_host_rgba_match_after_nvenc_reorders_pictures() {
     };
     let (width, height) = (322, 192); // above the encoder minimum, with padded Vulkan rows
     let mut settings = settings(String::new(), HardwareEncoding::Auto);
-    settings.h264_profile = filmcraft_export::H264Profile::High;
+    settings.h264_profile = snipefilm_export::H264Profile::High;
     let encoder = || factory(Format::H264, width, height, FrameRate::FPS_24, &settings);
-    if !filmcraft_platform::nvenc::available() {
+    if !snipefilm_platform::nvenc::available() {
         eprintln!("no NVENC export session");
         return;
     }
@@ -338,8 +338,8 @@ fn vulkan_rgba_and_host_rgba_match_after_nvenc_reorders_pictures() {
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 #[test]
 fn nvenc_keeps_the_oldest_packet_when_a_gpu_picture_is_declined() {
-    use filmcraft_export::EncoderFrame;
-    use filmcraft_platform::nvenc::{export::factory, gpu};
+    use snipefilm_export::EncoderFrame;
+    use snipefilm_platform::nvenc::{export::factory, gpu};
 
     let _one = crate::common::NVENC_SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
@@ -350,7 +350,7 @@ fn nvenc_keeps_the_oldest_packet_when_a_gpu_picture_is_declined() {
         eprintln!("no matching Vulkan/CUDA export device");
         return;
     };
-    if !filmcraft_platform::nvenc::available() {
+    if !snipefilm_platform::nvenc::available() {
         eprintln!("no NVENC export session");
         return;
     }
@@ -358,7 +358,7 @@ fn nvenc_keeps_the_oldest_packet_when_a_gpu_picture_is_declined() {
     let (width, height) = (322, 192);
     let rate = FrameRate::FPS_24;
     let mut settings = settings(String::new(), HardwareEncoding::Auto);
-    settings.h264_profile = filmcraft_export::H264Profile::High;
+    settings.h264_profile = snipefilm_export::H264Profile::High;
     settings.lookahead = None;
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("too-narrow NVENC export frame"),

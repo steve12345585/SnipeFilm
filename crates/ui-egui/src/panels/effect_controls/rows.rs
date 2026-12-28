@@ -123,7 +123,7 @@ fn group_key(clip: ClipId, idx: usize, group: &str) -> String {
 }
 
 /// Keep the visible property name first, including when the group heading has scrolled away.
-pub(super) fn param_label(pd: &filmcraft_project::ParamDef) -> String {
+pub(super) fn param_label(pd: &snipefilm_project::ParamDef) -> String {
     let label = crate::i18n::t(pd.label);
     match pd.group {
         Some(group) => format!("{label} ({})", crate::i18n::t(group)),
@@ -355,25 +355,25 @@ mod tests {
 
     #[test]
     fn old_vr_gradients_keep_inactive_points_visible_and_protect_their_keys() {
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let seq = session.state.active_sequence.unwrap();
         let clip = session.active_sequence().unwrap().video_tracks[0].items[0].id;
         let item = std::sync::Arc::make_mut(&mut session.project).sequence_mut(seq).unwrap().find_item_mut(clip).unwrap().1;
-        let mut old = filmcraft_project::find_effect("vr_color_gradients").unwrap().instance();
+        let mut old = snipefilm_project::find_effect("vr_color_gradients").unwrap().instance();
         let start = item.start;
         let mid = item.effect_time_at(start + Tick::from_seconds_f64(0.5));
         old.params.remove("point_count");
-        for ids in &filmcraft_project::effect::VR_GRADIENT_POINTS[3..] {
+        for ids in &snipefilm_project::effect::VR_GRADIENT_POINTS[3..] {
             for &id in ids {
                 old.params.remove(id);
             }
         }
         item.effects = vec![old];
         session.execute("timeline.select", json!({"clips": [clip.0]})).unwrap();
-        let mut app = FilmcraftApp::new(session, &egui::Context::default());
+        let mut app = SnipeFilmApp::new(session, &egui::Context::default());
         app.ui.focused = crate::dock::PanelKind::EffectControls;
-        let enabled = |app: &mut FilmcraftApp, id: &str| {
+        let enabled = |app: &mut SnipeFilmApp, id: &str| {
             let (_, item, _) = super::super::selected_clips(app).remove(0);
             let mut rows = RowsBuild::default();
             effect_rows(app, &mut rows, clip, &item, Tick::ZERO);
@@ -384,7 +384,7 @@ mod tests {
         assert!(enabled(&mut app, "c3"));
         assert!(!enabled(&mut app, "p4_lon"));
         assert!(app.session.active_sequence().unwrap().find_item(clip).unwrap().1.effects[0].param("point_count").is_none());
-        let count = |app: &mut FilmcraftApp, value: &str| {
+        let count = |app: &mut SnipeFilmApp, value: &str| {
             app.session.execute("effects.setParam", json!({"clip":clip.0,"effect":0,"param":"point_count","value":value})).unwrap();
         };
         count(&mut app, "8");
@@ -393,7 +393,7 @@ mod tests {
             let params = json!({"clip":clip.0,"effect":0,"param":"p4_lon","value":value,"keyframe":true,"time":time.0});
             app.session.execute("effects.setParam", params).unwrap();
         }
-        let midpoint = |app: &FilmcraftApp| app.session.active_sequence().unwrap().find_item(clip).unwrap().1.effects[0].f64_at("p4_lon", mid);
+        let midpoint = |app: &SnipeFilmApp| app.session.active_sequence().unwrap().find_item(clip).unwrap().1.effects[0].f64_at("p4_lon", mid);
         count(&mut app, "1");
         assert!(!enabled(&mut app, "p8_lon"));
         assert!(!enabled(&mut app, "c2"));
@@ -417,13 +417,13 @@ mod tests {
 
     #[test]
     fn folding_one_group_keeps_every_other_property_and_its_row_key() {
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let mut item = session.active_sequence().unwrap().video_tracks[0].items[0].clone();
-        let mut app = FilmcraftApp::new(session, &egui::Context::default());
-        for def in filmcraft_project::effect_defs().iter().filter(|d| d.params.iter().any(|p| p.group.is_some())) {
+        let mut app = SnipeFilmApp::new(session, &egui::Context::default());
+        for def in snipefilm_project::effect_defs().iter().filter(|d| d.params.iter().any(|p| p.group.is_some())) {
             item.effects = vec![def.instance()];
-            let build = |app: &mut FilmcraftApp| {
+            let build = |app: &mut SnipeFilmApp| {
                 let mut rows = RowsBuild::default();
                 effect_rows(app, &mut rows, item.id, &item, Tick::ZERO);
                 rows

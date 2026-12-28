@@ -129,8 +129,8 @@ fn consolidate_trims_to_used_ranges_with_handles() {
 /// file it describes as a movie gets a WAV file.
 #[test]
 fn a_consolidated_copy_is_named_for_what_it_holds() {
-    use filmcraft_project::TrackKind;
-    use filmcraft_time::{Tick, TimeRange};
+    use snipefilm_project::TrackKind;
+    use snipefilm_time::{Tick, TimeRange};
     let root = tmp_dir("pm-named-for-what-it-holds");
     let media = root.join("Media");
     std::fs::create_dir_all(&media).unwrap();
@@ -144,7 +144,7 @@ fn a_consolidated_copy_is_named_for_what_it_holds() {
     let seq = s.state.active_sequence.unwrap();
     let mut p = (*s.project).clone();
     let (after, length) = (p.item(movie).unwrap().duration(), p.item(sound).unwrap().duration());
-    let placed = p.make_track_item(sound, TrackKind::Audio, after, TimeRange::new(Tick::ZERO, length), filmcraft_time::FrameRate::FPS_24).unwrap();
+    let placed = p.make_track_item(sound, TrackKind::Audio, after, TimeRange::new(Tick::ZERO, length), snipefilm_time::FrameRate::FPS_24).unwrap();
     p.sequence_mut(seq).unwrap().audio_tracks[0].items.push(placed);
     // each item describes the other's file
     let described = |i: ItemId| p.item(i).unwrap().as_media().unwrap().info.clone();

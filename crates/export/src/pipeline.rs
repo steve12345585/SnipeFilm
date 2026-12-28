@@ -297,19 +297,19 @@ impl Pipeline {
     pub fn frame(&self, f: i64, sources: &dyn SourceProvider) -> (Vec<u8>, Vec<f32>) {
         // A decoder registered with a tolerance plays the file, and never supplies a picture of
         // an export, a proxy or a render preview (#6446).
-        let sources: &dyn SourceProvider = &filmcraft_render::ExactSources(sources);
+        let sources: &dyn SourceProvider = &snipefilm_render::ExactSources(sources);
         let t = self.rate.tick_of(f);
         self.pixels(t, sources, self.gpu_pool(t))
     }
 
     /// Recover a picture without taking a renderer from the next render batch.
     pub(crate) fn cpu_frame(&self, f: i64, sources: &dyn SourceProvider) -> (Vec<u8>, Vec<f32>) {
-        let sources: &dyn SourceProvider = &filmcraft_render::ExactSources(sources);
+        let sources: &dyn SourceProvider = &snipefilm_render::ExactSources(sources);
         self.pixels(self.rate.tick_of(f), sources, None)
     }
 
     pub(crate) fn frame_for_encoder(&self, f: i64, sources: &dyn SourceProvider, accepts_gpu: bool) -> Frame {
-        let sources: &dyn SourceProvider = &filmcraft_render::ExactSources(sources);
+        let sources: &dyn SourceProvider = &snipefilm_render::ExactSources(sources);
         let t = self.rate.tick_of(f);
         let pool = self.gpu_pool(t);
         if accepts_gpu
@@ -445,7 +445,7 @@ impl Pipeline {
             }
             let rgba = if self.alpha { img.to_rgba8() } else { Vec::new() };
             // the float image is not needed any more: its buffer serves the next frame's layers
-            filmcraft_frame::pool::recycle_f32(img.px);
+            snipefilm_frame::pool::recycle_f32(img.px);
             return (rgba, out);
         }
         let mut rgba = if self.alpha { img.to_rgba8() } else { img.over_black_rgba8() };
@@ -693,7 +693,7 @@ pub(crate) fn srgb_floats(img: &Image, straight: bool) -> Vec<f32> {
     if img.w == 0 || img.h == 0 {
         return Vec::new();
     }
-    let encode = |v: f32| if v > 0.0 { filmcraft_color::linear_to_srgb(v.min(1.0)) } else { 0.0 };
+    let encode = |v: f32| if v > 0.0 { snipefilm_color::linear_to_srgb(v.min(1.0)) } else { 0.0 };
     let mut out = vec![0f32; img.w * img.h * 3];
     out.par_chunks_mut(img.w * 3).zip(img.px.par_chunks(img.w * 4)).for_each(|(o, s)| {
         for (o, p) in o.as_chunks_mut::<3>().0.iter_mut().zip(s.as_chunks::<4>().0) {

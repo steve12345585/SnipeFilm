@@ -355,7 +355,7 @@ fn recorder_camera_and_music_at(at: [(usize, i64); 3]) -> (Session, [ItemId; 3])
     let mut paths = Vec::new();
     for (name, samples) in [("rec.wav", &rec), ("cam.wav", &cam), ("music.wav", &music)] {
         let path = dir.join(name);
-        std::fs::write(&path, filmcraft_media::wav::write_wav16(samples, 1, SR as u32)).unwrap();
+        std::fs::write(&path, snipefilm_media::wav::write_wav16(samples, 1, SR as u32)).unwrap();
         paths.push(path);
     }
     let mut s = Session::default();
@@ -363,10 +363,10 @@ fn recorder_camera_and_music_at(at: [(usize, i64); 3]) -> (Session, [ItemId; 3])
     let items = import(&mut s, &refs);
     let mut p = (*s.project).clone();
     let rate = FrameRate::FPS_24;
-    let seq = p.new_sequence("Sync", filmcraft_project::SequenceSettings { frame_rate: rate, ..Default::default() }, 1, 3, None);
+    let seq = p.new_sequence("Sync", snipefilm_project::SequenceSettings { frame_rate: rate, ..Default::default() }, 1, 3, None);
     for (it, (track, frame)) in items.iter().zip(at) {
-        let range = filmcraft_time::TimeRange::new(Tick::ZERO, p.item(*it).unwrap().duration());
-        let clip = p.make_track_item(*it, filmcraft_project::TrackKind::Audio, rate.tick_of(frame), range, rate).unwrap();
+        let range = snipefilm_time::TimeRange::new(Tick::ZERO, p.item(*it).unwrap().duration());
+        let clip = p.make_track_item(*it, snipefilm_project::TrackKind::Audio, rate.tick_of(frame), range, rate).unwrap();
         p.sequence_mut(seq).unwrap().audio_tracks[track].items.push(clip);
     }
     s.project = std::sync::Arc::new(p);
@@ -868,7 +868,7 @@ fn video_only_recording_preserves_the_rendered_audio_fades() {
 
 fn multicam_fade_mix(s: &Session) -> Vec<Vec<f32>> {
     let provider = s.media.provider(s.project.clone(), s.services.clone());
-    filmcraft_render::audio::mix_sequence(&s.project, s.active_sequence().unwrap(), 0, 4 * 48_000, &provider).channels
+    snipefilm_render::audio::mix_sequence(&s.project, s.active_sequence().unwrap(), 0, 4 * 48_000, &provider).channels
 }
 
 /// The 40-frame fades are a continuity control for Roll, Rate Stretch and Undo.

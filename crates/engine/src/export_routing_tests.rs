@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use filmcraft_codecs::{DecodedFrame, VideoDecoder};
-use filmcraft_frame::PixelData;
-use filmcraft_isobmff::{CodecConfig, SampleEntry};
-use filmcraft_media::DemoScene;
-use filmcraft_project::find_effect;
+use snipefilm_codecs::{DecodedFrame, VideoDecoder};
+use snipefilm_frame::PixelData;
+use snipefilm_isobmff::{CodecConfig, SampleEntry};
+use snipefilm_media::DemoScene;
+use snipefilm_project::find_effect;
 use serde_json::json;
 
 use crate::media_test_util::{frame_rgba, make_movie, session_with, tmp_dir};
@@ -29,7 +29,7 @@ const OFF_BY: u16 = 2;
 struct StandIn(Box<dyn VideoDecoder>);
 
 impl VideoDecoder for StandIn {
-    fn decode(&mut self, sample: &[u8], pts: i64) -> filmcraft_codecs::Result<Vec<DecodedFrame>> {
+    fn decode(&mut self, sample: &[u8], pts: i64) -> snipefilm_codecs::Result<Vec<DecodedFrame>> {
         self.0.decode(sample, pts).map(|out| out.into_iter().map(off).collect())
     }
     fn flush(&mut self) -> Vec<DecodedFrame> {
@@ -64,11 +64,11 @@ fn off(mut d: DecodedFrame) -> DecodedFrame {
     d
 }
 
-fn stand_in(e: &SampleEntry) -> Option<filmcraft_codecs::Result<Box<dyn VideoDecoder>>> {
+fn stand_in(e: &SampleEntry) -> Option<snipefilm_codecs::Result<Box<dyn VideoDecoder>>> {
     let ours = ON.load(Ordering::Relaxed)
         && matches!(e.codec, CodecConfig::ProRes { .. })
         && e.video.as_ref().is_some_and(|v| (u32::from(v.width), u32::from(v.height)) == SIZE);
-    ours.then(|| filmcraft_codecs::software_video_decoder(e).map(|d| Box::new(StandIn(d)) as Box<dyn VideoDecoder>))
+    ours.then(|| snipefilm_codecs::software_video_decoder(e).map(|d| Box::new(StandIn(d)) as Box<dyn VideoDecoder>))
 }
 
 /// What one session plays and writes of `movie`.
@@ -151,8 +151,8 @@ fn what_is_written_never_comes_from_a_decoder_with_a_tolerance() {
     let root = tmp_dir("export-routing");
     let movie = root.join("a.mov");
     make_movie(&movie, DemoScene::OceanSunset, SIZE.0, SIZE.1, 12);
-    filmcraft_codecs::register_video_decoder_with_tolerance(stand_in);
-    assert!(filmcraft_codecs::video_decoder_registered(stand_in), "the stand-in is available");
+    snipefilm_codecs::register_video_decoder_with_tolerance(stand_in);
+    assert!(snipefilm_codecs::video_decoder_registered(stand_in), "the stand-in is available");
 
     let ours = run(&movie, &root.join("ours"));
     ON.store(true, Ordering::Relaxed);

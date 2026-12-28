@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 
 use craft::ui::fonts::{FetchDone, FetchWake, FontFetcher};
-use filmcraft_text::fonts::FetchRetry;
+use snipefilm_text::fonts::FetchRetry;
 use wasm_bindgen::JsCast as _;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen_futures::JsFuture;
@@ -25,14 +25,14 @@ fn now_secs() -> f64 {
     craft::platform::clock::monotonic_ms() / 1000.0
 }
 
-/// Install a hook so document/title text (`filmcraft_text::fonts::fallback_for`) also triggers
+/// Install a hook so document/title text (`snipefilm_text::fonts::fallback_for`) also triggers
 /// on-demand downloads of matching `SERVED_FONTS` faces, even when the UI itself never draws that
 /// script (for example, a Hindi or Thai title in an English UI). Failed fetches retry directly
 /// after backoff while keeping in-flight requests deduplicated, so an unchanged title whose layout
 /// is already cached still recovers without an edit, UI font request, or reload.
 pub fn install_document_font_hook(ctx: egui::Context) {
-    filmcraft_text::fonts::set_missing_char_hook(move |c| {
-        let Some(face) = filmcraft_text::fonts::SERVED_FONTS.iter().find(|f| f.covers(c)) else {
+    snipefilm_text::fonts::set_missing_char_hook(move |c| {
+        let Some(face) = snipefilm_text::fonts::SERVED_FONTS.iter().find(|f| f.covers(c)) else {
             return;
         };
         let key = (face.url, face.integrity);
@@ -134,26 +134,26 @@ async fn fetch_bytes(url: &str, integrity: &str, timeout_ms: i32) -> Result<Vec<
 /// Register fetched font bytes in the document font database, skipping duplicates already loaded.
 fn register_document_font(bytes: &[u8]) {
     let data = std::sync::Arc::new(bytes.to_vec());
-    let faces: Vec<filmcraft_text::fonts::FaceInfo> = filmcraft_text::sfnt::read_faces_bytes(&data)
+    let faces: Vec<snipefilm_text::fonts::FaceInfo> = snipefilm_text::sfnt::read_faces_bytes(&data)
         .into_iter()
-        .map(|n| filmcraft_text::fonts::FaceInfo {
+        .map(|n| snipefilm_text::fonts::FaceInfo {
             family: n.family,
             style: n.style,
             weight: n.weight,
             italic: n.italic,
             index: n.index,
-            data: filmcraft_text::fonts::FaceData::Shared(std::sync::Arc::clone(&data)),
-            origin: filmcraft_text::fonts::CRAFT_ORIGIN,
+            data: snipefilm_text::fonts::FaceData::Shared(std::sync::Arc::clone(&data)),
+            origin: snipefilm_text::fonts::CRAFT_ORIGIN,
         })
         .collect();
     if !faces.is_empty() {
-        struct BytesSource(Vec<filmcraft_text::fonts::FaceInfo>);
-        impl filmcraft_text::fonts::FontSource for BytesSource {
-            fn faces(&self) -> Vec<filmcraft_text::fonts::FaceInfo> {
+        struct BytesSource(Vec<snipefilm_text::fonts::FaceInfo>);
+        impl snipefilm_text::fonts::FontSource for BytesSource {
+            fn faces(&self) -> Vec<snipefilm_text::fonts::FaceInfo> {
                 self.0.clone()
             }
         }
-        filmcraft_text::fonts::add_source(&BytesSource(faces));
+        snipefilm_text::fonts::add_source(&BytesSource(faces));
     }
 }
 

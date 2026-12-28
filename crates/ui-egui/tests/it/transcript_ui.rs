@@ -29,7 +29,7 @@ fn show_transcript_with_words(d: &mut Driver) {
     let words = ["Hello", "world."]
         .iter()
         .enumerate()
-        .map(|(i, w)| json!({"text": w, "start": a.source_in.0 + (i as i64 * filmcraft_time::TICKS_PER_SECOND / 2), "end": a.source_in.0 + (i as i64 * filmcraft_time::TICKS_PER_SECOND / 2) + 1000, "speaker": 0}))
+        .map(|(i, w)| json!({"text": w, "start": a.source_in.0 + (i as i64 * snipefilm_time::TICKS_PER_SECOND / 2), "end": a.source_in.0 + (i as i64 * snipefilm_time::TICKS_PER_SECOND / 2) + 1000, "speaker": 0}))
         .collect::<Vec<_>>();
     d.ok("engine.execute", json!({"command": "transcript.set", "params": {"item": a.item.0, "transcript": {"language": "en", "words": words}}}));
     d.frames(3);
@@ -87,7 +87,7 @@ fn transcript_toolbar_removes_pauses() {
     d.frames(3);
     let probe = demo_session();
     let item = probe.active_sequence().unwrap().audio_tracks[0].items[0].clone();
-    let tk = |s: f64| item.source_in.0 + (s * filmcraft_time::TICKS_PER_SECOND as f64) as i64;
+    let tk = |s: f64| item.source_in.0 + (s * snipefilm_time::TICKS_PER_SECOND as f64) as i64;
     let words = json!([
         {"text": "Hello", "start": tk(0.5), "end": tk(0.9)},
         {"text": "there.", "start": tk(3.0), "end": tk(3.4)}
@@ -119,7 +119,7 @@ fn transcript_toolbar_keeps_captions_and_remove_pauses_in_a_narrow_panel() {
     d.frames(3);
     let probe = demo_session();
     let item = probe.active_sequence().unwrap().audio_tracks[0].items[0].clone();
-    let tk = |s: f64| item.source_in.0 + (s * filmcraft_time::TICKS_PER_SECOND as f64) as i64;
+    let tk = |s: f64| item.source_in.0 + (s * snipefilm_time::TICKS_PER_SECOND as f64) as i64;
     let words = json!([
         {"text": "Hello", "start": tk(0.5), "end": tk(0.9)},
         {"text": "there.", "start": tk(3.0), "end": tk(3.4)}

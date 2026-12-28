@@ -468,7 +468,7 @@ fn link_media_with_only_a_proxy_out_of_date_opens_no_dialog_and_says_so() {
     assert_eq!(s.execute("media.refreshChanged", json!({})).unwrap()["refreshed"], json!([clips[0].item]));
     let mut d = Driver::new(s);
     let ctx = d.harness.ctx.clone();
-    let result = filmcraft_ui_egui::panels::media_dialogs::route(d.app(), &ctx, "media.linkMedia", &json!({})).expect("Link Media's route").unwrap();
+    let result = snipefilm_ui_egui::panels::media_dialogs::route(d.app(), &ctx, "media.linkMedia", &json!({})).expect("Link Media's route").unwrap();
     let dialogs = craft::ui::shell::WindowDialogs::of(&ctx, &craft::ui::runtime::env::WindowKey::main()).with(|host| host.open_dialogs());
     assert!(dialogs.iter().all(|dialog| dialog.key.as_deref() != Some("linkMedia")), "no Link Media dialog without a row to list");
     let stale: Vec<u64> = result["missing"].as_array().unwrap().iter().filter(|m| m["status"] == "proxyStale").map(|m| m["item"].as_u64().unwrap()).collect();

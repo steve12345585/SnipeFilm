@@ -39,7 +39,7 @@ fn register_answers_the_hevc_question_in_the_background() {
 fn register_does_not_start_hevc_probes_on_linux() {
     assert!(!hevc_probed() && !hevc_hdr_probed(), "nothing has asked yet");
 
-    filmcraft_platform::register();
+    snipefilm_platform::register();
 
     assert!(!hevc_probed(), "register() must not probe HEVC on Linux");
     assert!(!hevc_hdr_probed(), "register() must not probe Main 10 on Linux");

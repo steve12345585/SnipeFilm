@@ -2079,14 +2079,14 @@ fn mkv_facts(bytes: &[u8]) -> (f64, i64, i64, Vec<u8>) {
 
 /// A one-second export must hold one second of audio: the reader pads what it is asked for, so ask
 /// for more and check that what follows the second is silence, and that the tone fills the second.
-fn assert_one_second_of_audio(src: &dyn filmcraft_media::MediaSource, label: &str, tolerance: usize) {
+fn assert_one_second_of_audio(src: &dyn snipefilm_media::MediaSource, label: &str, tolerance: usize) {
     let a = src.audio(0, 96_000, 48_000).unwrap();
     let c = &a.channels[0];
     assert!(c[..48_000 - tolerance].iter().filter(|v| v.abs() > 0.05).count() > 20_000, "{label}: the tone fills the first second");
     assert!(c[48_000 + tolerance..].iter().all(|v| v.abs() < 1e-3), "{label}: nothing but silence after the first second");
 }
 
-/// Matroska export with uncompressed PCM audio, read back by FilmCraft's own demuxer and by
+/// Matroska export with uncompressed PCM audio, read back by SnipeFilm's own demuxer and by
 /// ffprobe. MKV has no DNxHR/APV.
 #[test]
 fn matroska_export_muxes_pcm_audio() {
@@ -2107,7 +2107,7 @@ fn matroska_export_muxes_pcm_audio() {
     let (duration, video_start, audio_start, _) = mkv_facts(&bytes);
     assert!((duration - 1.0).abs() < 0.05, "one second long, got {duration}");
     assert_eq!((video_start, audio_start), (0, 0), "both tracks start at 0");
-    let src = filmcraft_codecs::open_bytes("out.mkv", bytes.into()).unwrap();
+    let src = snipefilm_codecs::open_bytes("out.mkv", bytes.into()).unwrap();
     assert_one_second_of_audio(&*src, "pcm", 64);
     if let Some(j) = ffprobe_json(&["-show_format", "-show_streams"], &path) {
         let streams = j["streams"].as_array().unwrap();
@@ -2148,7 +2148,7 @@ fn matroska_audio_selects_aac_flac_and_pcm() {
             let body = &private[8..42];
             assert!(body[4..10].iter().all(|b| *b == 0) && body[18..34].iter().all(|b| *b == 0), "{label}: STREAMINFO says unknown, {body:?}");
         }
-        let src = filmcraft_codecs::open_bytes("out.mkv", bytes.into()).unwrap();
+        let src = snipefilm_codecs::open_bytes("out.mkv", bytes.into()).unwrap();
         assert_eq!(src.audio(0, 100, 48_000).unwrap().channels.len(), 2, "{label}");
         assert_one_second_of_audio(&*src, label, 4_096);
         if let Some(j) = ffprobe_json(&["-show_streams", "-show_format"], &path) {
@@ -2174,7 +2174,7 @@ fn matroska_aac_audio_starts_where_mp4_does() {
         let s = ExportSettings { format: Format::H264, multiplexer: mux, audio, path: path.clone(), range, ..Default::default() };
         export(&p, seq, &s, &m, &Progress::default()).unwrap();
         let bytes = std::fs::read(&path).unwrap();
-        let src = filmcraft_codecs::open_bytes(name, bytes.into()).unwrap();
+        let src = snipefilm_codecs::open_bytes(name, bytes.into()).unwrap();
         let a = src.audio(0, 48_000, 48_000).unwrap();
         let first = a.channels[0].iter().position(|v| v.abs() > 0.01).unwrap_or(usize::MAX);
         starts.push(first);

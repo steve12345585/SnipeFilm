@@ -1,20 +1,20 @@
 use super::*;
 use crate::frames::GpuPlan;
-use filmcraft_render::plan::{DeviceCaps, FramePlan};
+use snipefilm_render::plan::{DeviceCaps, FramePlan};
 
 /// Exercise the same device, compositor registration and scope panel as the desktop app.
 /// The normal Linux gate provides a Vulkan adapter and requires GPU tests.
 #[test]
 fn resident_program_scopes_draw_native_texture_without_cpu_frame_requests() {
-    if std::env::var_os("FILMCRAFT_REQUIRE_GPU").is_none() {
-        eprintln!("Skipping the native scopes harness. Set FILMCRAFT_REQUIRE_GPU=1 to require a wgpu device.");
+    if std::env::var_os("SNIPEMOTION_REQUIRE_GPU").is_none() {
+        eprintln!("Skipping the native scopes harness. Set SNIPEMOTION_REQUIRE_GPU=1 to require a wgpu device.");
         return;
     }
-    let mut session = filmcraft_engine::Session::default();
+    let mut session = snipefilm_engine::Session::default();
     session.execute("file.openDemoProject", serde_json::json!({})).expect("demo sequence");
     let mut harness = egui_kittest::Harness::builder().wgpu().build_eframe(move |cc| {
         crate::framework::install_headless(&cc.egui_ctx);
-        let mut app = FilmcraftApp::new(session, &cc.egui_ctx);
+        let mut app = SnipeFilmApp::new(session, &cc.egui_ctx);
         app.install_gpu_compositor(cc.wgpu_render_state.clone().expect("headless wgpu device"));
         app
     });
@@ -24,14 +24,14 @@ fn resident_program_scopes_draw_native_texture_without_cpu_frame_requests() {
     assert!(app.supports_gpu_scopes(), "the required adapter must support GPU scopes");
     let target = Target::SequencePlan(app.session.state.active_sequence.expect("active sequence"), DeviceCaps::ALL);
     let key = FrameKey { target, frame: 5, revision: app.session.render_revision(), size: 250, draft: false };
-    let plan = FramePlan::Image(filmcraft_render::Image::new(64, 32));
-    let prepared = filmcraft_gpu::prepare(&plan);
+    let plan = FramePlan::Image(snipefilm_render::Image::new(64, 32));
+    let prepared = snipefilm_gpu::prepare(&plan);
     let (monitor, _) = app.gpu_present(key, &GpuPlan { plan, prepared }).expect("resident monitor picture");
     app.program_shown = Some(key);
     app.program_plan_requested = Some(key.frame);
 
     let st = app.ui.panels.scopes.clone();
-    let draw = |app: &mut FilmcraftApp, frame, reference| {
+    let draw = |app: &mut SnipeFilmApp, frame, reference| {
         let shown = ScopeKind::ALL;
         let slot = if reference { "reference" } else { "program" };
         let screen = Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 800.0));
@@ -200,7 +200,7 @@ fn until_drawn(mut draw: impl FnMut() -> std::collections::BTreeSet<egui::Textur
 
 /// A floating Scopes window runs before a floating Program window behind it in the layout. It
 /// cannot be deferred, yet must still plot Program's picture and not a signal of its own.
-fn check_floating_scopes(app: &mut FilmcraftApp, ctx: &egui::Context, screen: Rect) {
+fn check_floating_scopes(app: &mut SnipeFilmApp, ctx: &egui::Context, screen: Rect) {
     use craft::behavior::dock::Action;
     for (panel, rect) in [(crate::dock::PanelKind::LumetriScopes, [20.0, 40.0, 500.0, 400.0]), (crate::dock::PanelKind::Program, [560.0, 40.0, 600.0, 450.0])] {
         app.apply_dock(Action::float(panel, crate::dock::rect_of(rect))).expect("float");
@@ -234,7 +234,7 @@ fn check_floating_scopes(app: &mut FilmcraftApp, ctx: &egui::Context, screen: Re
 }
 
 /// Reusing an upload allocation must not make an older view valid for a new frame.
-fn check_signal_sources(app: &mut FilmcraftApp) {
+fn check_signal_sources(app: &mut SnipeFilmApp) {
     use craft_scopes::gpu::{Sampling, ScopeSettings};
 
     let signal = Signal::from_fn(32, 16, |_, _| [1.1, 0.5, -0.1]);

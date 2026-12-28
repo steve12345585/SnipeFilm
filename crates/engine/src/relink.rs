@@ -66,8 +66,8 @@ pub fn identity_of(services: &dyn Services, path: &str) -> std::io::Result<Media
 
 /// Identity of the bytes `reader` reads, reading at most 2 MiB of them: those of the file it holds
 /// open, whatever its path names by now.
-pub fn identity_of_reader(reader: &dyn filmcraft_media::ByteReader) -> std::io::Result<MediaIdentity> {
-    identity_read(reader.len(), |offset, len| filmcraft_media::reader::read_range(reader, offset, len))
+pub fn identity_of_reader(reader: &dyn snipefilm_media::ByteReader) -> std::io::Result<MediaIdentity> {
+    identity_read(reader.len(), |offset, len| snipefilm_media::reader::read_range(reader, offset, len))
 }
 
 /// Identity of `size` bytes, `read(offset, len)` giving up to `len` of them from `offset`.
@@ -376,7 +376,7 @@ fn rescale_anchors(proj: &mut Project, item: ItemId, from: (u32, u32), to: (u32,
     }
     let ((fw, fh), (tw, th)) = ((f64::from(from.0), f64::from(from.1)), (f64::from(to.0), f64::from(to.1)));
     let shows: Vec<ItemId> = proj.items.keys().copied().filter(|&i| proj.resolve_media(i).is_some_and(|(media, _, _)| media == item)).collect();
-    let shown_in = |q: &filmcraft_project::Sequence| q.video_tracks.iter().flat_map(|t| t.items.iter()).any(|c| shows.contains(&c.item));
+    let shown_in = |q: &snipefilm_project::Sequence| q.video_tracks.iter().flat_map(|t| t.items.iter()).any(|c| shows.contains(&c.item));
     let seqs: Vec<ItemId> = proj.sequences().filter(|i| i.as_sequence().is_some_and(shown_in)).map(|i| i.id).collect();
     for seq in seqs {
         let Some(q) = proj.sequence_mut(seq) else { continue };
@@ -521,7 +521,7 @@ fn apply(s: &mut Session, plans: Vec<Plan>, align_timecode: bool, confirmed_item
     for (_, clip, effect) in &stabilizers {
         crate::stabilizer::cancel(s, *clip, *effect);
     }
-    filmcraft_render::vfx::clear_stabilizer_cache();
+    snipefilm_render::vfx::clear_stabilizer_cache();
     for p in &plans {
         s.media.allow(&p.cand.path);
     }
@@ -589,7 +589,7 @@ pub fn relink(s: &mut Session, p: &Value) -> Result<Value> {
     if c.source.is_none() {
         // Forced past a failed check: the file was never opened for its properties, so do it now
         // and let the item take the new file's own info instead of keeping the old file's, and
-        // what that open read as its record. A file FilmCraft can't show is refused as the check
+        // what that open read as its record. A file SnipeFilm can't show is refused as the check
         // refuses it, saying why.
         let (src, record) = s
             .media

@@ -84,7 +84,7 @@ impl VideoEncoder for UncompressedEncoder {
         raw.extend_from_slice(&matrix.to_be_bytes());
         let color = if rgb {
             raw.push(0x80); // Full-range sRGB is stored directly.
-            filmcraft_isobmff::ColorInfo::Nclx { primaries: 1, transfer, matrix, full_range: true }
+            snipefilm_isobmff::ColorInfo::Nclx { primaries: 1, transfer, matrix, full_range: true }
         } else {
             raw.extend_from_slice(&10u32.to_be_bytes());
             raw.extend_from_slice(b"fiel");
@@ -95,11 +95,11 @@ impl VideoEncoder for UncompressedEncoder {
             for part in [self.w, 1, self.h, 1, 0, 1, 0, 1] {
                 raw.extend_from_slice(&part.to_be_bytes());
             }
-            filmcraft_isobmff::ColorInfo::Nclc { primaries: 1, transfer, matrix }
+            snipefilm_isobmff::ColorInfo::Nclc { primaries: 1, transfer, matrix }
         };
         let mut e = SampleEntry::video(
-            filmcraft_isobmff::FourCc(self.layout.fourcc()),
-            filmcraft_isobmff::CodecConfig::Unknown { fourcc: filmcraft_isobmff::FourCc(self.layout.fourcc()), raw },
+            snipefilm_isobmff::FourCc(self.layout.fourcc()),
+            snipefilm_isobmff::CodecConfig::Unknown { fourcc: snipefilm_isobmff::FourCc(self.layout.fourcc()), raw },
             self.w as u16,
             self.h as u16,
         );

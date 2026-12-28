@@ -74,7 +74,7 @@ let availability = snipefilm_platform::register(); // Available("VideoToolbox") 
   CUDA context through the runtime-loaded `libcuda.so.1`, released after the encoder is destroyed.
   No SDK, CUDA toolkit or NVIDIA binaries are bundled or required at build time. 8-bit pictures go
   in as the export's RGBA (ABGR input buffers, a ring of eight; on 64-bit Linux a matching GPU-rendered
-  SDR export copies the finished picture from GPU memory instead, `FILMCRAFT_NVENC_GPU_INPUT=off` turns that off) and NVENC converts them to BT.709
+  SDR export copies the finished picture from GPU memory instead, `SNIPEMOTION_NVENC_GPU_INPUT=off` turns that off) and NVENC converts them to BT.709
   limited 4:2:0 on the GPU, with the same codes as the software encoder's own conversion; a driver
   that refuses RGB input gets that CPU conversion into NV12 instead. The conversion used to run on
   the encode thread, where it competed with the render of the next frames for the thread pool and
@@ -163,15 +163,15 @@ let availability = snipefilm_platform::register(); // Available("VideoToolbox") 
 
 ### Linux NVIDIA Program Monitor
 
-Start FilmCraft with `FILMCRAFT_NVDEC_VULKAN=1` to enable resident 8-bit H.264
+Start SnipeFilm with `SNIPEMOTION_NVDEC_VULKAN=1` to enable resident 8-bit H.264
 preview on a matching NVIDIA Vulkan device. NVDEC fills a shared GPU buffer and
 wgpu copies its luma and chroma to textures for the Program Monitor. The
 decoder reuses its transfer buffer while the frame cache owns the finished
-textures. The GPU driver and FilmCraft must expose the same physical device UUID
+textures. The GPU driver and SnipeFilm must expose the same physical device UUID
 and support the external-memory and external-semaphore FD extensions and
 exportable timeline semaphores. Resident preview also needs the Default graphics
 mode and the GPU compositor: it stays off in a saved fallback mode, with
-`--graphics low-power` or `--graphics software`, and with `FILMCRAFT_CPU_COMPOSITE`
+`--graphics low-power` or `--graphics software`, and with `SNIPEMOTION_CPU_COMPOSITE`
 set. Start with `--graphics default` to leave a saved fallback mode; that also
 resets the saved mode.
 
@@ -347,7 +347,7 @@ transform may belong to the other one.
 - **FFI containment:** `unsafe` is confined to private modules `qsv::device` and `qsv::session`
   (no Rust callbacks into COM; async MFTs are driven via `MF_TRANSFORM_ASYNC_UNLOCK` and
   `IMFMediaEventGenerator`). Non-Windows targets report probes unavailable.
-- **Tests:** `cargo test -p filmcraft-platform --test it qsv_export` plus unit tests in
+- **Tests:** `cargo test -p snipefilm-platform --test it qsv_export` plus unit tests in
   `qsv/{mod,session,export}.rs` verify safe probing, declined settings, sequence-header / `avcC` /
   `hvcC` / `av1C` sample-entry construction, and overlong LEB128 OBU safety on any host; live
   hardware MFT encode requires an Intel GPU host with Media Foundation QSV encoder drivers.

@@ -40,8 +40,8 @@ use windows::Win32::System::Variant::{VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0
 #[cfg(target_os = "windows")]
 use windows::core::{GUID, HRESULT, Interface};
 
-use filmcraft_export::ColorSignal;
-use filmcraft_time::FrameRate;
+use snipefilm_export::ColorSignal;
+use snipefilm_time::FrameRate;
 
 #[cfg(any(target_os = "windows", test))]
 use super::device::INTEL_VENDOR_ID;

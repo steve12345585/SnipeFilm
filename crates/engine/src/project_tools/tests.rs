@@ -275,7 +275,7 @@ fn export_selection_project_of_a_bin_exports_its_contents() {
 
 #[test]
 fn project_display_reapplies_to_only_the_active_sequence_and_roundtrips() {
-    use filmcraft_time::TimeDisplay;
+    use snipefilm_time::TimeDisplay;
 
     let mut s = Session::default();
     let general = "file.projectSettings.general";
@@ -665,10 +665,10 @@ fn deleting_media_used_on_the_timeline_makes_it_offline() {
 /// A 6-frame 29.97 MXF OP1a (ProRes) movie of a demo scene whose timecode starts at frame `start`,
 /// counted drop-frame or not: made by our own encoders.
 fn make_ntsc_mxf(path: &std::path::Path, start: i64, drop_frame: bool) {
-    use filmcraft_media::generators::GeneratorSource;
-    use filmcraft_media::{Generator, MediaSource};
-    use filmcraft_project::{Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
-    use filmcraft_time::{FrameRate, TimeRange};
+    use snipefilm_media::generators::GeneratorSource;
+    use snipefilm_media::{Generator, MediaSource};
+    use snipefilm_project::{Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
+    use snipefilm_time::{FrameRate, TimeRange};
     let rate = FrameRate::FPS_29_97;
     let dur = rate.tick_of(6);
     let demo = Generator::Demo(DemoScene::Aurora);
@@ -694,16 +694,16 @@ fn make_ntsc_mxf(path: &std::path::Path, start: i64, drop_frame: bool) {
     let q = p.sequence_mut(seq).unwrap();
     q.start_timecode = start;
     q.video_tracks[0].items.push(v);
-    let settings = filmcraft_export::ExportSettings {
-        format: filmcraft_export::Format::MxfOp1a,
-        mxf_video_codec: filmcraft_export::MxfVideoCodec::ProRes,
+    let settings = snipefilm_export::ExportSettings {
+        format: snipefilm_export::Format::MxfOp1a,
+        mxf_video_codec: snipefilm_export::MxfVideoCodec::ProRes,
         path: path.to_string_lossy().into_owned(),
         include_audio: false,
         ..Default::default()
     };
-    let shared: filmcraft_media::SharedSource = std::sync::Arc::new(src);
+    let shared: snipefilm_media::SharedSource = std::sync::Arc::new(src);
     let provider = move |id: ItemId| (id == item).then(|| shared.clone());
-    filmcraft_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
+    snipefilm_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
 }
 
 /// A drop-frame source shows its timecode drop-frame, 01;00;00;00, in the file's
@@ -718,11 +718,11 @@ fn drop_frame_sources_show_their_timecode_drop_frame() {
         make_ntsc_mxf(&dir.join(name), start, df);
         files.push((dir.join(name), want));
     }
-    if let Some(ff) = filmcraft_testkit::oracle::ffmpeg_or_skip("drop-frame timecode") {
+    if let Some(ff) = snipefilm_testkit::oracle::ffmpeg_or_skip("drop-frame timecode") {
         // a MOV `tmcd` track, and MPEG-2 GOP headers in an elementary, a program and a transport stream
         for (name, encoder) in [("df.mov", "libx264"), ("df.m2v", "mpeg2video"), ("df.mpg", "mpeg2video"), ("df.ts", "mpeg2video")] {
-            if !filmcraft_testkit::oracle::ffmpeg_has_encoder(&ff, encoder) {
-                filmcraft_testkit::oracle::skip("drop-frame timecode", &format!("ffmpeg has no {encoder} for {name}"));
+            if !snipefilm_testkit::oracle::ffmpeg_has_encoder(&ff, encoder) {
+                snipefilm_testkit::oracle::skip("drop-frame timecode", &format!("ffmpeg has no {encoder} for {name}"));
                 continue;
             }
             let path = dir.join(name);
@@ -748,14 +748,14 @@ fn drop_frame_sources_show_their_timecode_drop_frame() {
         let it = s.project.item(items[0]).unwrap();
         assert_eq!(crate::project_panel::cell(&s.project, it, "Media Start").0, want, "{name}: Project panel");
         let duration = crate::project_panel::cell(&s.project, it, "Media Duration").0;
-        assert_eq!(filmcraft_project::find::column_text(&s.project, it, "Media Duration"), duration, "{name}: Find matches the Project panel");
+        assert_eq!(snipefilm_project::find::column_text(&s.project, it, "Media Duration"), duration, "{name}: Find matches the Project panel");
         // so does a subclip of it, which counts at the media's rate
         let mut p = (*s.project).clone();
-        let range = filmcraft_time::TimeRange::new(Tick::ZERO, filmcraft_time::FrameRate::FPS_29_97.tick_of(3));
-        let sub = p.add_item("sub", filmcraft_project::Label::Iris, ItemKind::Subclip { parent: items[0], range, restrict_trims: false }, None);
+        let range = snipefilm_time::TimeRange::new(Tick::ZERO, snipefilm_time::FrameRate::FPS_29_97.tick_of(3));
+        let sub = p.add_item("sub", snipefilm_project::Label::Iris, ItemKind::Subclip { parent: items[0], range, restrict_trims: false }, None);
         let sub = p.item(sub).unwrap();
         assert_eq!(
-            filmcraft_project::find::column_text(&p, sub, "Media Duration"),
+            snipefilm_project::find::column_text(&p, sub, "Media Duration"),
             crate::project_panel::cell(&p, sub, "Media Duration").0,
             "{name}: a subclip"
         );
@@ -764,7 +764,7 @@ fn drop_frame_sources_show_their_timecode_drop_frame() {
         assert_eq!(s.project.item(items[0]).unwrap().as_media().unwrap().info.start_timecode, start, "{name}: Modify Timecode, unchanged");
         let ale = dir.join(format!("{name}.ale"));
         s.execute("file.exportAle", json!({"path": ale.to_string_lossy(), "items": [items[0].0]})).unwrap();
-        let doc = filmcraft_interchange::ale::parse(&std::fs::read_to_string(&ale).unwrap()).unwrap();
+        let doc = snipefilm_interchange::ale::parse(&std::fs::read_to_string(&ale).unwrap()).unwrap();
         assert_eq!(doc.rows[0][2], want, "{name}: ALE Start");
     }
     let _ = std::fs::remove_dir_all(&dir);

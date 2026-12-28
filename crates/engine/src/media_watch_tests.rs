@@ -123,14 +123,14 @@ impl Services for HeldOpen {
     fn write_file(&self, path: &str, data: &[u8]) -> std::io::Result<()> {
         self.host.write_file(path, data)
     }
-    fn reader(&self, path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         if self.held.swap(true, Ordering::SeqCst) {
             return self.host.reader(path);
         }
         self.begun.send(()).unwrap();
         self.go.lock().unwrap().recv().unwrap();
         Some(match &self.was {
-            Some(bytes) => Ok(Arc::new(filmcraft_media::reader::MemReader(bytes.clone()))),
+            Some(bytes) => Ok(Arc::new(snipefilm_media::reader::MemReader(bytes.clone()))),
             None => Err(std::io::Error::other(format!("{path}: changed while read"))),
         })
     }
@@ -346,7 +346,7 @@ fn a_file_shared_with_media_made_offline_is_read_once_for_the_media_still_online
 /// from the slate.
 #[test]
 fn an_export_that_kept_an_online_snapshot_leaves_made_offline_media_saying_offline() {
-    use filmcraft_render::offline::OfflineReason;
+    use snipefilm_render::offline::OfflineReason;
     let root = tmp_dir("pool-stale-online");
     let a = root.join("a.mov");
     make_movie(&a, DemoScene::Aurora, W, H, 12);
@@ -397,7 +397,7 @@ fn an_export_that_kept_an_offline_snapshot_leaves_brought_back_media_on_its_file
 /// mirror, and must find the item's word where the change left it.
 #[test]
 fn a_read_that_changes_a_record_leaves_the_offline_flags_word_on_the_item() {
-    use filmcraft_render::offline::OfflineReason;
+    use snipefilm_render::offline::OfflineReason;
     for brought_back in [false, true] {
         let a = tmp_dir(if brought_back { "watch-read-brought-back" } else { "watch-read-made-offline" }).join("a.mov");
         make_movie(&a, DemoScene::Aurora, W, H, 12);

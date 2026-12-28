@@ -84,9 +84,9 @@ those files.
   *Let AI agents use Craft apps*, which also writes the MCP client entries); the page then also
   shows the agent folders and the closed-app choice.
   On macOS, leave the `AI-MCP` flag off and use SnipeFilm's own setting for now: the launcher lists
-  no apps there today ([craft-launcher#1653](https://github.com/storytold/craft-launcher/issues/1653)),
+  no apps there today ([craft-launcher#1653](https://github.com/steve12345585/snipehub/issues/1653)),
   so with the flag on the open window never takes agents. Turn the flag on once a launcher with the
-  fix ([craft-launcher#1697](https://github.com/storytold/craft-launcher/pull/1697)) is released.
+  fix ([craft-launcher#1697](https://github.com/steve12345585/snipehub/pull/1697)) is released.
 - While agents may use SnipeFilm, the open app serves its control channel on `127.0.0.1` for agents
   (Settings › AI Integrations › Control Port; 0 picks a free port) with a token kept in its data folder (`agent-token`,
   owner-only), and publishes the port, its process id and the token file in `agent-connection.json`
@@ -280,10 +280,10 @@ effects and linked audio. Select the resulting items in the Project panel and ch
 Right-click the bin, or focus it and press **Shift+F10**, then choose **Send to Export Queue**.
 The batch uses the current Export mode settings and Location. If no Location is set, it uses
 the default export directory. Each media clip, subclip or nonempty sequence in the bin or its
-sub-bins gets its own output name. FilmCraft uses the item's range and adds a suffix if the
+sub-bins gets its own output name. SnipeFilm uses the item's range and adds a suffix if the
 name is already in use. Video formats require picture and audio-only formats require sound.
 Open **Export** and choose **Start Queue** to render the jobs. If a file appears at a queued
-destination before FilmCraft writes it, the job reports a conflict. **Retry** picks another
+destination before SnipeFilm writes it, the job reports a conflict. **Retry** picks another
 name when the old destination is occupied. A job that fails or is cancelled removes the caption
 sidecar it wrote (in the browser, a sidecar already offered as a download cannot be recalled).
 Choose another destination for any individual queue export whose output would overlap a queued
@@ -303,7 +303,7 @@ with its `name` when the item still exists. Unrenderable and empty bins return a
 `sourceItem` is the item's ID in the Project tree and `sequence` is the ID used in the export snapshot.
 
 ```sh
-filmcraft-cli --project cuts.fcproj exec export.queue.addBin bin=14 path=renders preset="Apple ProRes 422 HQ" start=true wait=true
+snipefilm-cli --project cuts.fcproj exec export.queue.addBin bin=14 path=renders preset="Apple ProRes 422 HQ" start=true wait=true
 ```
 
 ## 2. Control channel

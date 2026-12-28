@@ -1,4 +1,4 @@
-use filmcraft_project::{Marker, MarkerId};
+use snipefilm_project::{Marker, MarkerId};
 
 use super::common::{is_removable, remove_items, retime_effect, retimed, used_items};
 use super::{
@@ -193,7 +193,7 @@ const MASKS: &str = "masks";
 
 /// Which attributes a Paste / Remove Attributes call touches.
 struct AttrSel {
-    intrinsic: Vec<(&'static filmcraft_project::EffectDef, Part)>,
+    intrinsic: Vec<(&'static snipefilm_project::EffectDef, Part)>,
     /// None = every standard effect; Some(ids) = those effects (Some(empty) = none).
     effects: Option<Vec<String>>,
     label: bool,
@@ -210,7 +210,7 @@ fn attr_sel(command: &str, p: &Value) -> Result<AttrSel> {
         ("channelVolume", "channel_volume"),
         ("panner", "panner"),
     ] {
-        let Some(def) = filmcraft_project::find_effect(id) else { continue };
+        let Some(def) = snipefilm_project::find_effect(id) else { continue };
         match p.get(k) {
             Some(Value::Bool(false)) => {}
             Some(Value::Array(ids)) => {
@@ -237,10 +237,10 @@ fn attr_sel(command: &str, p: &Value) -> Result<AttrSel> {
 /// Put `part` of `from` into the clip's effect of the same kind. A clip without that effect gets it as `fresh` first
 /// when only a part is put in.
 fn put_attributes(
-    it: &mut filmcraft_project::TrackItem,
-    from: filmcraft_project::EffectInstance,
+    it: &mut snipefilm_project::TrackItem,
+    from: snipefilm_project::EffectInstance,
     part: &Part,
-    fresh: impl FnOnce() -> filmcraft_project::EffectInstance,
+    fresh: impl FnOnce() -> snipefilm_project::EffectInstance,
 ) {
     let at = it.effects.iter().position(|x| x.effect == from.effect);
     let Part::Params(ids) = part else {
@@ -271,14 +271,14 @@ fn put_attributes(
 fn clip_sizes(s: &Session, clips: &[ClipId]) -> Result<((u32, u32), BTreeMap<ClipId, (u32, u32)>)> {
     let seq = s.active_sequence().ok_or(EngineError::NoSequence)?;
     let frame = (seq.settings.width, seq.settings.height);
-    let size = |c: &ClipId| seq.find_item(*c).map(|(_, i)| (*c, filmcraft_render::source_size(&s.project, i.item).unwrap_or(frame)));
+    let size = |c: &ClipId| seq.find_item(*c).map(|(_, i)| (*c, snipefilm_render::source_size(&s.project, i.item).unwrap_or(frame)));
     Ok((frame, clips.iter().filter_map(size).collect()))
 }
 
 /// A fixed effect at its defaults on a clip of picture size `source`.
-fn fresh_effect(def: &filmcraft_project::EffectDef, frame: (u32, u32), source: (u32, u32)) -> filmcraft_project::EffectInstance {
+fn fresh_effect(def: &snipefilm_project::EffectDef, frame: (u32, u32), source: (u32, u32)) -> snipefilm_project::EffectInstance {
     let mut fresh = def.instance();
-    filmcraft_project::resolve_auto_points(&mut fresh, frame, source);
+    snipefilm_project::resolve_auto_points(&mut fresh, frame, source);
     fresh
 }
 

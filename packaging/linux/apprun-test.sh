@@ -124,7 +124,7 @@ expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$TMP/nig
 mkdir -p "$TMP/var/linked-home"
 ln -s var/linked-home "$TMP/linked-home"
 out="$(env -u APPIMAGE -u XDG_DATA_HOME HOME="$TMP/linked-home" "$NIGHTLY_APPDIR/AppRun" a.fcproj)" || fail "Nightly AppRun exited non-zero"
-expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$TMP/var/linked-home/.local/share/filmcraft-nightly/profile" -- a.fcproj)"
+expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$TMP/var/linked-home/.local/share/snipefilm-nightly/profile" -- a.fcproj)"
 [[ "$out" = "$expected" ]] || fail "Nightly AppRun kept a link above the data folder: $out"
 
 echo "AppRun desktop integration ok"

@@ -13,7 +13,7 @@ EXPECTED_GUARD = (
     " && github.event.workflow_run.head_repository.full_name == github.repository"
 )
 EXPECTED_HARDEN_RUNNER = "step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a"
-EXPECTED_PRUNE = "storytold/craft-common-actions/actions/cache-prune@b2726eb1defb6eccdfad920cc6988e1e3ec1c3c9"
+EXPECTED_PRUNE = "steve12345585/snipe-common-actions/actions/cache-prune@b2726eb1defb6eccdfad920cc6988e1e3ec1c3c9"
 
 
 class CachePruneWorkflowPolicyTests(unittest.TestCase):

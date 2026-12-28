@@ -205,7 +205,7 @@ pub trait FrameRenderer: Send {
         _project: &Project,
         _seq: ItemId,
         _t: Tick,
-        _opts: filmcraft_render::RenderOptions,
+        _opts: snipefilm_render::RenderOptions,
         _sources: &dyn SourceProvider,
     ) -> Option<GpuRgba8Render> {
         None

@@ -40,7 +40,7 @@ pub(crate) fn selection(app: &mut SnipeFilmApp) -> Option<(usize, usize)> {
 /// A transcription running in the background: what it is doing, how far it is, and Cancel. Automation ids:
 /// `text.transcribing` (the notice; its label says what it is doing), `text.transcribing.progress`,
 /// `text.transcribing.cancel`.
-fn transcribing(app: &mut FilmcraftApp, ui: &mut egui::Ui, id: u64) {
+fn transcribing(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: u64) {
     use std::sync::atomic::Ordering;
     let Some(job) = app.session.jobs.iter().find(|j| j.id == id) else { return };
     let (done, total) = (job.progress.done.load(Ordering::Relaxed), job.progress.total.load(Ordering::Relaxed));
@@ -90,7 +90,7 @@ pub(super) fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: egui::Rect) 
     }
     // A transcription running in the background, or Transcribe without the speech model asking to download it (G19):
     // the notice stands above the transcript, in place of the invitation to transcribe while there is none
-    let running = filmcraft_engine::transcript::running_job(&app.session);
+    let running = snipefilm_engine::transcript::running_job(&app.session);
     if running.is_some() || app.ui.speech_download.is_some() {
         Stack::new().pad(Pad::Regular).fill_width().gap(Gap::Item).show(&mut child, |ui, _| {
             if let Some(id) = running {

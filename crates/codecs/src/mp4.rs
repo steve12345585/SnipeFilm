@@ -103,7 +103,7 @@ pub struct Mp4Source {
 
 pub fn sniff(b: &[u8]) -> bool {
     // The streaming and in-memory openers both run before the built-in still decoder.
-    b.len() >= 12 && matches!(&b[4..8], b"ftyp" | b"moov" | b"mdat" | b"wide" | b"free" | b"skip") && !filmcraft_media::still::avif::sniff(b)
+    b.len() >= 12 && matches!(&b[4..8], b"ftyp" | b"moov" | b"mdat" | b"wide" | b"free" | b"skip") && !snipefilm_media::still::avif::sniff(b)
 }
 
 /// How many of a track's samples, in decode order, the file holds: all of them up to the last whose
@@ -362,7 +362,7 @@ impl Mp4Source {
             // them is ever decoded.
             let dolby_vision_switches = t.has_mixed_descriptions() && {
                 // what the clip's information and the refusal read from a configuration
-                let configuration = |e: &filmcraft_isobmff::SampleEntry| {
+                let configuration = |e: &snipefilm_isobmff::SampleEntry| {
                     e.video.as_ref().and_then(|v| v.dolby_vision.as_ref()).map(|dv| {
                         let s = dv.summary();
                         (s.profile, s.base_layer())
@@ -393,7 +393,7 @@ impl Mp4Source {
                 color_assumed: Some(assumed),
                 // From the named description of the track played, not the first video track the
                 // file lists: a fragmented file can declare tracks whose samples never come
-                dolby_vision: entry.video.as_ref().and_then(|v| v.dolby_vision.as_ref()).map(filmcraft_isobmff::DolbyVisionConfig::summary),
+                dolby_vision: entry.video.as_ref().and_then(|v| v.dolby_vision.as_ref()).map(snipefilm_isobmff::DolbyVisionConfig::summary),
                 dolby_vision_switches,
             };
             if rotation % 2 == 1 {
@@ -661,7 +661,7 @@ impl VideoSamples for Mp4Video<'_> {
 impl Mp4Video<'_> {
     /// The sample description a decoder is made from: the same one the information is read from,
     /// which is the one the samples name.
-    fn entry(&self) -> crate::Result<&filmcraft_isobmff::SampleEntry> {
+    fn entry(&self) -> crate::Result<&snipefilm_isobmff::SampleEntry> {
         self.src.file.tracks[self.track].decoded_entry().ok_or_else(|| CodecError::Container("video track without a sample description".into()))
     }
 }
@@ -774,7 +774,7 @@ const MAX_AC3_SYNCFRAME: usize = 4096;
 /// holds. For the probes at open, which parse only the start of a sample: a damaged `stsz` can give
 /// a sample up to 4 GiB, so each probe bounds the read by what it parses.
 fn sample_head(bytes: &crate::Src, s: &Sample, max: usize) -> std::io::Result<Vec<u8>> {
-    filmcraft_media::reader::read_range(&*bytes.0, s.offset, (s.size as usize).min(max))
+    snipefilm_media::reader::read_range(&*bytes.0, s.offset, (s.size as usize).min(max))
 }
 
 /// Channel layout and sample rate metadata for AC-3 / E-AC-3 in ISO-BMFF. The sample-entry channel
@@ -1388,8 +1388,8 @@ mod corrupt_audio_tests {
 
 #[cfg(test)]
 mod nominal_rate_tests {
-    use filmcraft_isobmff::Sample;
-    use filmcraft_time::FrameRate;
+    use snipefilm_isobmff::Sample;
+    use snipefilm_time::FrameRate;
 
     fn samples(durations: &[u32]) -> Vec<Sample> {
         durations.iter().map(|&duration| Sample { duration, ..Sample::default() }).collect()

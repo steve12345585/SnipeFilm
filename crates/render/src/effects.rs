@@ -263,7 +263,7 @@ pub fn apply(img: &mut Image, e: &EffectInstance, cx: &FxCtx) {
                 (x - uy * off, y + ux * off)
             });
         }
-        "lens_distortion" if b(e, filmcraft_project::effect::REFERENCE_SIGN) => lens_distortion_reference(img, e, cx),
+        "lens_distortion" if b(e, snipefilm_project::effect::REFERENCE_SIGN) => lens_distortion_reference(img, e, cx),
         "lens_distortion" => {
             let k = f(e, "curvature", cx) as f64 / 100.0;
             let (cxp, cyp) = (
@@ -1288,7 +1288,7 @@ mod tests {
     /// 0 s, `second` at 4 s) and renders each keyframe's frame: it must equal the same curve left
     /// static, differ from no curve, and stay off the GPU shader, which has no curves.
     fn assert_keyframed_curve_renders_like_static(id: &str, first: &[[f32; 2]], second: &[[f32; 2]]) {
-        let later = Tick(4 * filmcraft_time::TICKS_PER_SECOND);
+        let later = Tick(4 * snipefilm_time::TICKS_PER_SECOND);
         let lumetri = find_effect("lumetri").unwrap();
         let orange = dec([0.6, 0.45, 0.3]);
         let render = |e: &EffectInstance, t: Tick| {

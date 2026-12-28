@@ -108,7 +108,7 @@ fn sound_starts_with_the_first_frame_of_an_unaligned_range() {
         s.range = Some(TimeRange::new(Tick::from_seconds_f64(start), Tick::from_seconds_f64(1.0)));
         export(&p, seq, &s, &m, &Progress::default()).unwrap();
         let bytes: Arc<[u8]> = std::fs::read(&path).unwrap().into();
-        let src = filmcraft_codecs::open_bytes("sync.mov", bytes).unwrap();
+        let src = snipefilm_codecs::open_bytes("sync.mov", bytes).unwrap();
         let out_rate = rate.unwrap_or(FrameRate::FPS_24);
         // the first frame that shows the red picture, in seconds of the exported file
         let picture = (0..40)
@@ -249,9 +249,9 @@ fn sdr_exports_carry_a_colr_box() {
 /// none, as before.
 #[test]
 fn timecode_track_starts_at_the_sequence_start_time_and_names_the_reel() {
-    use filmcraft_isobmff::CodecConfig;
+    use snipefilm_isobmff::CodecConfig;
     let timecode = |path: &str| {
-        let file = filmcraft_isobmff::open(std::fs::read(path).unwrap()).unwrap();
+        let file = snipefilm_isobmff::open(std::fs::read(path).unwrap()).unwrap();
         file.tracks.iter().find_map(|t| match t.codec() {
             Some(CodecConfig::Timecode(tc)) => Some(tc.clone()),
             _ => None,
@@ -274,7 +274,7 @@ fn timecode_track_starts_at_the_sequence_start_time_and_names_the_reel() {
         assert_eq!((tc.timescale, tc.frame_duration, tc.frames_per_second), (30_000, 1001, 30), "{name}");
         assert_eq!(tc.format_frame(107_892), "01:00:00;00");
         let bytes: Arc<[u8]> = std::fs::read(&path).unwrap().into();
-        assert_eq!(filmcraft_codecs::open_bytes(name, bytes).unwrap().info().start_timecode, Some(107_892), "{name}");
+        assert_eq!(snipefilm_codecs::open_bytes(name, bytes).unwrap().info().start_timecode, Some(107_892), "{name}");
         export(&p, seq, &ExportSettings { format, path: path.clone(), ..Default::default() }, &m, &Progress::default()).unwrap();
         assert_eq!(timecode(&path), None, "{name}: no timecode track unless asked for");
     }
@@ -1061,9 +1061,9 @@ struct DelayedEntryEncoder {
 impl VideoEncoder for DelayedEntryEncoder {
     fn sample_entry(&self) -> SampleEntry {
         if self.ready {
-            SampleEntry::avc(filmcraft_isobmff::AvcConfig::new(vec![vec![0x67, 0x64, 0x00, 0x28]], vec![vec![0x68, 0xee, 0x3c, 0x80]], 4), 320, 180)
+            SampleEntry::avc(snipefilm_isobmff::AvcConfig::new(vec![vec![0x67, 0x64, 0x00, 0x28]], vec![vec![0x68, 0xee, 0x3c, 0x80]], 4), 320, 180)
         } else {
-            SampleEntry::avc(filmcraft_isobmff::AvcConfig::default(), 320, 180)
+            SampleEntry::avc(snipefilm_isobmff::AvcConfig::default(), 320, 180)
         }
     }
 
@@ -1106,9 +1106,9 @@ fn a_sample_entry_that_is_only_complete_at_flush_still_opens_a_readable_track() 
     let s = ExportSettings { format: Format::H264, path: path.clone(), include_audio: false, ..Default::default() };
     export(&p, seq, &s, &m, &Progress::default()).unwrap();
     let bytes = std::fs::read(&path).unwrap();
-    let file = filmcraft_isobmff::open(bytes.as_slice()).unwrap();
-    let vt = file.track_of_kind(filmcraft_isobmff::TrackKind::Video).unwrap();
-    let filmcraft_isobmff::CodecConfig::Avc(avcc) = &file.tracks[vt].entries[0].codec else { panic!("not AVC: {:?}", file.tracks[vt].entries[0].codec) };
+    let file = snipefilm_isobmff::open(bytes.as_slice()).unwrap();
+    let vt = file.track_of_kind(snipefilm_isobmff::TrackKind::Video).unwrap();
+    let snipefilm_isobmff::CodecConfig::Avc(avcc) = &file.tracks[vt].entries[0].codec else { panic!("not AVC: {:?}", file.tracks[vt].entries[0].codec) };
     assert!(!avcc.sps.is_empty() && !avcc.pps.is_empty(), "the track carries the parameter sets the encoder produced only at flush");
 }
 
@@ -1131,7 +1131,7 @@ fn a_matroska_export_never_writes_a_header_without_codec_headers() {
     let short = tmp("delayed-entry-short.mkv");
     export(&p, seq, &settings(&short, 12), &m, &Progress::default()).unwrap();
     let private = DelayedEntryEncoder { ready: true }.sample_entry();
-    let filmcraft_isobmff::CodecConfig::Avc(avcc) = &private.codec else { panic!("not AVC: {:?}", private.codec) };
+    let snipefilm_isobmff::CodecConfig::Avc(avcc) = &private.codec else { panic!("not AVC: {:?}", private.codec) };
     let private = avcc.to_bytes();
     let bytes = std::fs::read(&short).unwrap();
     assert!(bytes.windows(private.len()).any(|w| w == private), "the header carries the parameter sets the encoder produced at flush");

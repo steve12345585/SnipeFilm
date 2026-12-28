@@ -1520,7 +1520,7 @@ impl GpuCompositor {
     fn render_export_rgba8_texture(&mut self, plan: &FramePlan, prep: Option<&PreparedPlan>) -> Option<wgpu::Texture> {
         let t = std::time::Instant::now();
         self.render_plan(plan, prep, true, false);
-        let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("filmcraft-composite-export-rgba8") });
+        let mut enc = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("snipefilm-composite-export-rgba8") });
         self.resolve_export_rgba8(&mut enc)?;
         let (texture, _, _) = self.output.take()?;
         self.queue.submit([enc.finish()]);

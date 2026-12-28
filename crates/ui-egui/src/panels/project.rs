@@ -1279,7 +1279,7 @@ pub fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, op: &str, params: &Val
             let Some(bin) = target else {
                 return Some(Err(tl!("Select a bin in the Project panel").into()));
             };
-            if app.session.project.root.find_bin(filmcraft_engine::project::BinId(bin)).is_none() {
+            if app.session.project.root.find_bin(snipefilm_engine::project::BinId(bin)).is_none() {
                 return Some(Err(tlf!("No Project bin {bin}", bin)));
             }
             let ex = &app.ui.export;

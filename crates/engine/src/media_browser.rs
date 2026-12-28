@@ -842,22 +842,22 @@ pub(crate) fn probe_at(s: &mut Session, path: &str, now: Instant) -> Option<Medi
     // The pending flag is shared by every read on this thread: take it so only this probe's
     // reads are attributed to it, and put back a flag left by another operation's on every
     // return path.
-    let stale = filmcraft_media::pending::take();
+    let stale = snipefilm_media::pending::take();
     let info = if kind_of(path).is_some_and(|k| matches!(k, "video" | "audio" | "image")) {
         s.media.probe_file(path, &*s.services).ok().map(|src| src.info().clone())
     } else {
         None
     };
-    if filmcraft_media::pending::is_set() {
+    if snipefilm_media::pending::is_set() {
         // Still fetching: no answer yet, so nothing is cached as a miss; the next attempt is
         // scheduled after the backoff. This probe's flag is consumed, and a flag taken from
         // another operation is put back. The reader's missing chunk distinguishes new ranges
         // from cache refills; available bytes remain a fallback for readers without range data.
-        let available = filmcraft_media::pending::available_bytes();
-        let requested_chunk = filmcraft_media::pending::requested_chunk();
-        let _ = filmcraft_media::pending::take();
+        let available = snipefilm_media::pending::available_bytes();
+        let requested_chunk = snipefilm_media::pending::requested_chunk();
+        let _ = snipefilm_media::pending::take();
         if stale {
-            filmcraft_media::pending::mark();
+            snipefilm_media::pending::mark();
         }
         let attempts = {
             let p = s.browser.pending_probes.entry(path.to_string()).or_default();
@@ -875,7 +875,7 @@ pub(crate) fn probe_at(s: &mut Session, path: &str, now: Instant) -> Option<Medi
         return None;
     }
     if stale {
-        filmcraft_media::pending::mark();
+        snipefilm_media::pending::mark();
     }
     s.browser.pending_probes.remove(path);
     s.browser.probes.insert(path.to_string(), info.clone());

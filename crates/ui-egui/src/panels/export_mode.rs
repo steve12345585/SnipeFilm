@@ -167,7 +167,7 @@ pub fn apply_preset(app: &mut SnipeFilmApp, name: &str) -> bool {
 /// The name that will be used on disk, shared by the path and the settings preview.
 fn output_file_name(ex: &ExportUi) -> String {
     // The user picks the folder in Location; the name must stay one component.
-    let name = filmcraft_engine::export_tools::file_safe(&ex.file_name);
+    let name = snipefilm_engine::export_tools::file_safe(&ex.file_name);
     format!("{name}.{}", ex.settings.extension())
 }
 
@@ -194,7 +194,7 @@ fn sync_sequence(app: &mut SnipeFilmApp) {
     let Some(seq) = app.session.state.active_sequence else { return };
     if app.ui.export.for_sequence != Some(seq.0) || app.ui.export.file_name.is_empty() {
         app.ui.export.file_name =
-            filmcraft_engine::export_tools::file_safe(&app.session.project.item(seq).map(|i| i.name.clone()).unwrap_or_else(|| "Sequence".into()));
+            snipefilm_engine::export_tools::file_safe(&app.session.project.item(seq).map(|i| i.name.clone()).unwrap_or_else(|| "Sequence".into()));
         app.ui.export.for_sequence = Some(seq.0);
     }
     if app.ui.export.location.is_empty() {

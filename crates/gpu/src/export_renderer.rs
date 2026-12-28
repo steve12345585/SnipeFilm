@@ -452,18 +452,18 @@ mod tests {
         };
         let (p, seq, m) = project(false);
         let mut p = Arc::unwrap_or_clone(p);
-        let rate = filmcraft_time::FrameRate::FPS_24;
+        let rate = snipefilm_time::FrameRate::FPS_24;
         let a = p.add_item("Adjustment Layer", Label::Lavender, ItemKind::AdjustmentLayer { width: 320, height: 180, rate, duration: rate.tick_of(24) }, None);
         let mut ti = p.make_track_item(a, TrackKind::Video, Tick::ZERO, TimeRange::new(Tick::ZERO, rate.tick_of(24)), rate).unwrap();
-        let mut e = filmcraft_project::find_effect("proc_amp").unwrap().instance();
-        e.param_mut("brightness").unwrap().value = filmcraft_project::ParamValue::Float(25.0);
+        let mut e = snipefilm_project::find_effect("proc_amp").unwrap().instance();
+        e.param_mut("brightness").unwrap().value = snipefilm_project::ParamValue::Float(25.0);
         ti.effects.insert(0, e);
         p.sequence_mut(seq).unwrap().video_tracks[1].items.push(ti);
         // no effect stage: the planner draws the whole frame on the CPU
         r.compositor.fx = None;
         r.shared_with_encoder = true;
         let (t, opts) = (Tick::ZERO, RenderOptions::default());
-        let expected = filmcraft_render::render_sequence(&p, seq, t, opts, &m).over_black_rgba8();
+        let expected = snipefilm_render::render_sequence(&p, seq, t, opts, &m).over_black_rgba8();
         let Some(ExportPicture::Host(w, h, rgba)) = r.render_gpu_rgba8(&p, seq, t, opts, &m) else {
             panic!("the CPU image the frame was planned as");
         };

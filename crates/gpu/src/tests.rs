@@ -624,7 +624,7 @@ fn hdr_input_gpu_matches_cpu() {
 #[test]
 fn hlg_to_sdr_in_the_shader_gives_the_shared_reference_light() {
     use craft_color_transform::hlg::REFERENCES;
-    use filmcraft_color::{ColorInfo, ColorPipeline, ColorSpace, InputTransform, Primaries};
+    use snipefilm_color::{ColorInfo, ColorPipeline, ColorSpace, InputTransform, Primaries};
     let Some((dev, q)) = device() else {
         eprintln!("no GPU adapter; skipping");
         return;
@@ -1005,7 +1005,7 @@ fn resident_nv12_matches_planar_yuv_colors() {
     #[derive(Debug)]
     struct Surface(Nv12Textures);
 
-    impl filmcraft_frame::Nv12Surface for Surface {
+    impl snipefilm_frame::Nv12Surface for Surface {
         fn textures(&self) -> &dyn std::any::Any {
             &self.0
         }
@@ -1035,7 +1035,7 @@ fn resident_nv12_matches_planar_yuv_colors() {
                 width: 4,
                 height: 2,
                 data,
-                color: filmcraft_color::ColorInfo { range, ..filmcraft_color::ColorInfo::REC709 },
+                color: snipefilm_color::ColorInfo { range, ..snipefilm_color::ColorInfo::REC709 },
                 par: (1, 1),
                 pts: Default::default(),
             };
@@ -1057,7 +1057,7 @@ fn resident_nv12_matches_planar_yuv_colors() {
             width: 4,
             height: 2,
             data: PixelData::Nv12(surface.clone()),
-            color: filmcraft_color::ColorInfo::REC709,
+            color: snipefilm_color::ColorInfo::REC709,
             par: (1, 1),
             pts: Default::default(),
         };

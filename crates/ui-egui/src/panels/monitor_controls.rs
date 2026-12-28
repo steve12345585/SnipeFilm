@@ -10,7 +10,7 @@ use craft::ui::display::{Divider, Shade, Text};
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::pickers::Select;
 use craft::ui::text::FieldLook;
-use filmcraft_project::marked_end;
+use snipefilm_project::marked_end;
 use serde_json::json;
 
 use crate::SnipeFilmApp;

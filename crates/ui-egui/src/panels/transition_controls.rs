@@ -210,7 +210,7 @@ fn settings_form(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId) {
             {
                 let x = if (p.x as f32).is_finite() { p.x } else { center[0] };
                 let y = if (p.y as f32).is_finite() { p.y } else { center[1] };
-                midpoint = ParamValue::Vec2(filmcraft_geom::Vec2::new(x, y));
+                midpoint = ParamValue::Vec2(snipefilm_geom::Vec2::new(x, y));
                 &midpoint
             } else {
                 value
@@ -241,7 +241,7 @@ fn settings_form(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId) {
                     super::effect_controls::values::show(app, ui, &target, pd, value);
                 });
             };
-            if disabled || (iris && pd.id == "angle" && x.effect.f64_at("roundness", filmcraft_time::Tick::ZERO) >= 100.0) {
+            if disabled || (iris && pd.id == "angle" && x.effect.f64_at("roundness", snipefilm_time::Tick::ZERO) >= 100.0) {
                 ui.add_enabled_ui(false, draw);
             } else {
                 draw(ui);

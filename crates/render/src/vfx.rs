@@ -113,7 +113,7 @@ pub fn is_temporal(id: &str) -> bool {
 pub fn reframes_to_sequence(item: &TrackItem) -> bool {
     item.effects
         .iter()
-        .any(|e| e.enabled && e.effect == "auto_reframe" && chv(e, "aspect") == 0 && e.masks.iter().all(|m| m.mode == filmcraft_project::MaskMode::None))
+        .any(|e| e.enabled && e.effect == "auto_reframe" && chv(e, "aspect") == 0 && e.masks.iter().all(|m| m.mode == snipefilm_project::MaskMode::None))
 }
 
 impl FxEnv for ItemEnv<'_> {
@@ -228,7 +228,7 @@ pub fn clip_key(item: &TrackItem) -> u64 {
 /// in the background; it returns `None` when the clip has no picture or was cancelled.
 ///
 /// `on_frame` is called with the frame number as each analysed frame is decoded (the caller's
-/// progress accounting), and the analysis honours [`filmcraft_media::cancel`].
+/// progress accounting), and the analysis honours [`snipefilm_media::cancel`].
 pub fn analyze_stabilizer(
     project: &Project,
     seq: &Sequence,

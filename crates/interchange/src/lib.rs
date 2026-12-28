@@ -377,7 +377,7 @@ pub(crate) fn finish_import(imported: &mut Imported, report: &mut Report) -> Res
 /// and out of it). A sequence that still fails the check (its settings: the host decides about
 /// those) refuses the import.
 pub(crate) fn bound_sequence_times(imported: &mut Imported, report: &mut Report) -> Result<()> {
-    use filmcraft_project::bounded_time_range as bounded;
+    use snipefilm_project::bounded_time_range as bounded;
     // Shortened to end at Tick::MAX if it starts inside the range; None to leave it out.
     let fit = |start: Tick, duration: Tick| -> Option<Tick> {
         if bounded(start, duration) {
@@ -878,8 +878,8 @@ mod report_tests {
 #[cfg(test)]
 mod sequence_time_tests {
     use super::*;
-    use filmcraft_project::{Caption, CaptionFormat, CaptionTrack};
-    use filmcraft_time::TimeRange;
+    use snipefilm_project::{Caption, CaptionFormat, CaptionTrack};
+    use snipefilm_time::TimeRange;
 
     const TWO_CUTS: &str = "TITLE: Bounds
 FCM: NON-DROP FRAME

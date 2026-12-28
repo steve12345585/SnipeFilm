@@ -245,7 +245,7 @@ To query the GUI version, use `--version` or `-V` alone, or pass
 `--launch-profile nightly-v1 --profile-root <dir> --version`. Callers of the older
 `--profile-root <dir> -- --version` form must omit the separator for a version query.
 After the file delimiter, `--version` and `-V` are literal filenames and start the GUI.
-The plain Linux tar wrapper keeps a caller-supplied delimiter. FilmCraft consumes it
+The plain Linux tar wrapper keeps a caller-supplied delimiter. SnipeFilm consumes it
 once at the default Nightly profile. Use `./--` to open a file named `--` unambiguously.
 Options such as `--graphics <mode>` or `--demo` given through the Linux wrappers (the plain tar
 and the packaged launchers, whose profile root is the wrapper's own) stay options; only

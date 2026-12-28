@@ -138,7 +138,7 @@ fn a_subclip_side_shows_the_frame_and_size_its_movie_shows() {
         // pictures smaller than the default frame, so a side sized as one shows
         let (mut session, bars, subclip) = bars_and_subclip((640, 360), (0, 100), true);
         let rate = session.project.item_rate(bars);
-        assert_ne!(rate, filmcraft_time::FrameRate::default(), "the movie carries a rate of its own");
+        assert_ne!(rate, snipefilm_time::FrameRate::default(), "the movie carries a rate of its own");
         let mut place = |item: ItemId, at: i64, source_in: i64| {
             let p = json!({"item": item.0, "track": "V1", "audio": false, "time": rate.tick_of(at).0, "sourceIn": rate.tick_of(source_in).0, "duration": rate.tick_of(25).0});
             session.execute("timeline.place", p).unwrap()["clips"][0].as_u64().unwrap()

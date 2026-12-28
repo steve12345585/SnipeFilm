@@ -295,37 +295,37 @@ fn os_files_dropped_under_an_interface_zoom_land_at_the_desktop_pointer() {
 
 /// A 24 fps ProRes movie of `frames` frames, with its sound when `audio` (our own encoder).
 fn movie(name: &str, frames: i64, audio: bool) -> PathBuf {
-    use filmcraft_engine::project::{Label, Project, SequenceSettings, TrackKind};
-    use filmcraft_media::generators::GeneratorSource;
-    use filmcraft_media::{DemoScene, Generator};
-    use filmcraft_time::{FrameRate, Tick, TimeRange};
+    use snipefilm_engine::project::{Label, Project, SequenceSettings, TrackKind};
+    use snipefilm_media::generators::GeneratorSource;
+    use snipefilm_media::{DemoScene, Generator};
+    use snipefilm_time::{FrameRate, Tick, TimeRange};
 
     let path = fixture(name);
     let (w, h, rate) = (64, 36, FrameRate::FPS_24);
     let dur = rate.tick_of(frames);
     let source = || GeneratorSource::new(Generator::Demo(DemoScene::OceanSunset), w, h, rate, dur);
     let mut p = Project::new("fixture");
-    let item = filmcraft_engine::demo::add_generator(&mut p, &filmcraft_engine::MediaPool::default(), source(), "scene", Label::Iris, None);
+    let item = snipefilm_engine::demo::add_generator(&mut p, &snipefilm_engine::MediaPool::default(), source(), "scene", Label::Iris, None);
     let seq = p.new_sequence("s", SequenceSettings { width: w, height: h, frame_rate: rate, ..Default::default() }, 1, usize::from(audio), None);
     let range = TimeRange::new(Tick::ZERO, dur);
     let mut v = p.make_track_item(item, TrackKind::Video, Tick::ZERO, range, rate).unwrap();
     for e in &mut v.effects {
-        filmcraft_engine::project::resolve_auto_points(e, (w, h), (w, h));
+        snipefilm_engine::project::resolve_auto_points(e, (w, h), (w, h));
     }
     p.sequence_mut(seq).unwrap().video_tracks[0].items.push(v);
     if audio {
         let a = p.make_track_item(item, TrackKind::Audio, Tick::ZERO, range, rate).unwrap();
         p.sequence_mut(seq).unwrap().audio_tracks[0].items.push(a);
     }
-    let settings = filmcraft_engine::export::ExportSettings {
-        format: filmcraft_engine::export::Format::ProRes,
+    let settings = snipefilm_engine::export::ExportSettings {
+        format: snipefilm_engine::export::Format::ProRes,
         path: path.to_string_lossy().into_owned(),
         include_audio: audio,
         ..Default::default()
     };
-    let shared: filmcraft_media::SharedSource = std::sync::Arc::new(source().with_name("scene"));
+    let shared: snipefilm_media::SharedSource = std::sync::Arc::new(source().with_name("scene"));
     let provider = move |id| (id == item).then(|| shared.clone());
-    filmcraft_engine::export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
+    snipefilm_engine::export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
     path
 }
 
@@ -477,10 +477,10 @@ fn os_file_hover_of_a_known_file_previews_a_fresh_import() {
     let key = path.to_string_lossy().to_string();
     d.exec("mediaBrowser.import", json!({"paths": [key]}));
     let session = &mut d.app().session;
-    let item = filmcraft_engine::media_browser::item_for_path(session, &key).expect("imported");
+    let item = snipefilm_engine::media_browser::item_for_path(session, &key).expect("imported");
     let media = std::sync::Arc::make_mut(&mut session.project).item_mut(item).and_then(|i| i.as_media_mut()).unwrap();
     media.interpret.audio_channels =
-        Some(filmcraft_engine::project::AudioChannelMap { format: filmcraft_engine::project::AudioChannels::Mono, clips: vec![vec![0], vec![0]] });
+        Some(snipefilm_engine::project::AudioChannelMap { format: snipefilm_engine::project::AudioChannels::Mono, clips: vec![vec![0], vec![0]] });
 
     let (bands, _) = d.hover_files(v1, &[&path], false);
     assert_eq!(ids(&bands), ["timeline.dropPreview.A1", "timeline.dropPreview.V1"], "{bands:?}");
@@ -505,7 +505,7 @@ fn os_file_hover_of_a_rerendered_file_previews_its_new_length() {
     // a probe an earlier drag started is still running: its result, of the older file, is dropped
     let key = path.to_string_lossy().to_string();
     let mut old = d.app().session.browser.probes.get(&key).cloned().flatten().unwrap();
-    old.duration = filmcraft_time::Tick(old.duration.0 / 2);
+    old.duration = snipefilm_time::Tick(old.duration.0 / 2);
     d.app().session.browser.probing.insert(key.clone());
     d.harness.input_mut().hovered_files = vec![egui::HoveredFile { path: Some(path.clone()), mime: String::new() }];
     d.frames(2);

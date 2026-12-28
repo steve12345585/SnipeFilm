@@ -4,7 +4,7 @@ use super::{
     AudioChannels, BTreeMap, BinEntry, EngineError, FrameRate, ItemId, ItemKind, Label, MediaClip, MediaRef, Project, Result, Session, Tick, TimeRange, Value,
     bad, bool_p, f64_p, json, parse_timecode, place_item, str_p, u64_p,
 };
-use filmcraft_project::marked_end;
+use snipefilm_project::marked_end;
 
 // ---------------------------------------------------------------------------------------------
 // File

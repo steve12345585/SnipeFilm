@@ -135,7 +135,7 @@ impl Input {
                     return Err(MediaError::Io(format!("{}: {len} bytes is too large to read whole", self.file)));
                 }
                 let n = usize::try_from(len).map_err(|_| MediaError::Io(format!("{}: {len} bytes is too large to read whole", self.file)))?;
-                filmcraft_media::reader::read_range(&**r, 0, n).map_err(io_error)
+                snipefilm_media::reader::read_range(&**r, 0, n).map_err(io_error)
             }
             Bytes::Whole(b) => Ok(b.to_vec()),
         }
@@ -312,7 +312,7 @@ pub fn media_key(m: &MediaClip) -> String {
 /// made from another file than the one export reads.
 fn proxy_in_use(m: &MediaClip, on: bool) -> Option<&str> {
     match &m.proxy {
-        Some(MediaRef::File { path }) if on && !m.offline && !filmcraft_media::still::dng::is_camera_raw(&m.info) && !m.proxy_is_stale() => Some(path),
+        Some(MediaRef::File { path }) if on && !m.offline && !snipefilm_media::still::dng::is_camera_raw(&m.info) && !m.proxy_is_stale() => Some(path),
         _ => None,
     }
 }
@@ -559,7 +559,7 @@ impl MediaPool {
     }
 
     /// `src` (opened from `path` for `item`) showing the unreadable slate for the frames it
-    /// cannot decode or FilmCraft can't show; the item's offline record that caching it writes
+    /// cannot decode or SnipeFilm can't show; the item's offline record that caching it writes
     /// ([`UnsupportedAsSlate::record`]); and its state, whose bound generation
     /// ([`SourceState::bound`]) caches bind through [`Self::replace`] and a source that opens
     /// without being taken into the cache binds to the generation its item had before it opened.
@@ -875,7 +875,7 @@ impl MediaPool {
                 // Develop the refreshed or relinked file on first use. A numbered sequence still
                 // needs its own opener.
                 MediaRef::File { .. }
-                    if m.info.kind != filmcraft_media::MediaKind::ImageSequence
+                    if m.info.kind != snipefilm_media::MediaKind::ImageSequence
                         && let Some(opened) = reopened_file
                         && let Some(raw) = &m.interpret.raw
                         && let Some(developed) = opened.with_raw_settings(raw) =>
@@ -891,7 +891,7 @@ impl MediaPool {
                         state.bound.store(seen, Ordering::Relaxed);
                         (source, offline)
                     }
-                    Err(_) if filmcraft_media::pending::is_set() => {
+                    Err(_) if snipefilm_media::pending::is_set() => {
                         // the host is still fetching the file's bytes: show the slate for now, retry later
                         return Some(Arc::new(SlateSource::new(m.info.clone(), &file_name(path), OfflineReason::Missing)));
                     }
@@ -1021,7 +1021,7 @@ impl MediaPool {
                 Some(src)
             }
             Err(e) => {
-                // a missing proxy, or one whose picture FilmCraft can't show, falls back to the
+                // a missing proxy, or one whose picture SnipeFilm can't show, falls back to the
                 // full-resolution media
                 log::warn!("proxy offline: {path}: {e}");
                 None
@@ -1103,7 +1103,7 @@ impl PoolProvider {
         }
         let copy = self.pool.own_source(&self.project, media, &*self.services, self.as_of);
         // the host is still fetching the file's bytes (the browser): try again next time
-        if copy.is_some() || !filmcraft_media::pending::is_set() {
+        if copy.is_some() || !snipefilm_media::pending::is_set() {
             own.insert(media, copy.clone());
         }
         copy
@@ -1216,7 +1216,7 @@ impl MediaSource for SlateSource {
 
 /// A file's source whose picture shows the unreadable slate for each frame its decoder reports as
 /// unsupported (H.264 4:4:4, a codec without a decoder...), instead of no picture at all, and for
-/// every frame of a picture FilmCraft decodes but can't show right ([`crate::dolby_vision::refusal`]),
+/// every frame of a picture SnipeFilm decodes but can't show right ([`crate::dolby_vision::refusal`]),
 /// instead of wrong colours. It marks the item unreadable with the reason, so the monitors and the
 /// Project panel say why (#626). Its sound plays as before.
 ///
@@ -1229,7 +1229,7 @@ struct UnsupportedAsSlate {
     slate: SlateSource,
     item: ItemId,
     path: String,
-    /// Why no frame of the picture shows, when FilmCraft can't show it at all.
+    /// Why no frame of the picture shows, when SnipeFilm can't show it at all.
     refused: Option<String>,
     offline: Arc<RwLock<HashMap<ItemId, Option<OfflineStatus>>>>,
     /// The pool's cached sources, weak so that this wrapper — which that table owns when the pool
@@ -1314,9 +1314,9 @@ impl UnsupportedAsSlate {
         });
     }
 
-    /// A frame `decode` gives, or for a picture FilmCraft can't show, why: unsupported, as a frame
+    /// A frame `decode` gives, or for a picture SnipeFilm can't show, why: unsupported, as a frame
     /// its decoder can't decode is.
-    fn decode<T>(&self, decode: impl FnOnce() -> filmcraft_media::Result<T>) -> filmcraft_media::Result<T> {
+    fn decode<T>(&self, decode: impl FnOnce() -> snipefilm_media::Result<T>) -> snipefilm_media::Result<T> {
         match &self.refused {
             Some(why) => Err(MediaError::Unsupported(why.clone())),
             None => decode(),
@@ -1590,7 +1590,7 @@ mod tests {
     #[test]
     fn source_and_audio_path_names_the_opened_sources_file() {
         let movie = crate::media_test_util::tmp_dir("source-and-audio-path").join("a.mp4");
-        crate::media_test_util::make_movie(&movie, filmcraft_media::DemoScene::Aurora, 64, 36, 12);
+        crate::media_test_util::make_movie(&movie, snipefilm_media::DemoScene::Aurora, 64, 36, 12);
         let (s, items, _) = crate::media_test_util::session_with(&[&movie]);
         let (src, audio) = s.source_and_audio_path(items[0]).expect("the imported file opens");
         assert!(Arc::ptr_eq(&src, &s.source(items[0]).unwrap()), "the pool's cached source, opened once");

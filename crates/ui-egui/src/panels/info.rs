@@ -15,7 +15,7 @@ fn line(ui: &mut egui::Ui, label: impl Into<craft::ui::runtime::env::Label>, val
     });
 }
 
-fn clip_names(tracks: &[filmcraft_project::Track], at: filmcraft_time::Tick) -> Vec<&str> {
+fn clip_names(tracks: &[snipefilm_project::Track], at: snipefilm_time::Tick) -> Vec<&str> {
     tracks.iter().map(|track| track.item_at(at).map_or("", |clip| clip.name.as_str())).collect()
 }
 
@@ -58,7 +58,7 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui) {
                                 line(ui, tl!("Codec"), video.codec.clone());
                                 if let Some(dv) = &video.dolby_vision {
                                     has_dolby = true;
-                                    line(ui, crate::i18n::t(filmcraft_engine::dolby_vision::CAPTION), dv.label(|base| crate::i18n::t(base).to_owned()));
+                                    line(ui, crate::i18n::t(snipefilm_engine::dolby_vision::CAPTION), dv.label(|base| crate::i18n::t(base).to_owned()));
                                 }
                             }
                             if let Some(audio) = media.info.audio() {

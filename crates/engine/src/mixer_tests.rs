@@ -73,7 +73,7 @@ fn insert_with_hidden_flag() -> Session {
     let id = a1(&s).id;
     s.edit_sequence("Test", move |q, _, _| {
         q.with_strip_mut(id, |t| {
-            t.effects[0].params.insert("reference_sign".to_string(), filmcraft_project::Param::new(ParamValue::Bool(true)));
+            t.effects[0].params.insert("reference_sign".to_string(), snipefilm_project::Param::new(ParamValue::Bool(true)));
         });
         Ok(())
     })

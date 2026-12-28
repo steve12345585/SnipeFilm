@@ -115,7 +115,7 @@ fn the_source_waveform_shades_the_span_the_ruler_marks() {
     let mut d = Driver::demo();
     let sound = d.app().session.project.items.values().find(|i| i.has_audio() && !i.has_video()).map(|i| i.id).expect("a sound clip in the demo");
     d.exec("source.open", json!({"item": sound.0}));
-    let rate = filmcraft_engine::clip_ops::source_view(&d.app().session, sound).unwrap().rate;
+    let rate = snipefilm_engine::clip_ops::source_view(&d.app().session, sound).unwrap().rate;
     let (mark_in, mark_out) = (12, 23);
     d.exec("project.setMarks", json!({"item": sound.0, "in": rate.tick_of(mark_in).0, "out": rate.tick_of(mark_out).0}));
     // zoomed in to the start of the clip, so a frame spans several points

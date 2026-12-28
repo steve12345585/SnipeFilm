@@ -104,7 +104,7 @@ mod linux {
     use super::{av1, ffi, h264, hevc, vp8, vp9};
     use crate::biplanar::Geometry;
 
-    pub(crate) fn stream_info(entry: &filmcraft_isobmff::SampleEntry) -> Option<StreamInfo> {
+    pub(crate) fn stream_info(entry: &snipefilm_isobmff::SampleEntry) -> Option<StreamInfo> {
         if let Some(nal) = NalStreamInfo::from_entry(entry) {
             return nal.ok().map(StreamInfo::Nal);
         }
@@ -257,7 +257,7 @@ mod linux {
                         let geometry = Geometry {
                             crop: (0, 0, frame.size.0, frame.size.1),
                             bits: 8,
-                            color: frame.color.unwrap_or(filmcraft_color::ColorInfo::REC709),
+                            color: frame.color.unwrap_or(snipefilm_color::ColorInfo::REC709),
                             par: (1, 1),
                         };
                         let session = Session::new(&[ffi::VAProfileVP8Version0_3], frame.size, vp8::SURFACES, geometry)?;
@@ -337,7 +337,7 @@ mod linux {
                 return Err(format!("VP9 chroma subsampling {:?} is not taken", info.subsampling));
             }
             let geometry =
-                Geometry { crop: (0, 0, info.size.0, info.size.1), bits, color: info.color.unwrap_or(filmcraft_color::ColorInfo::REC709), par: (1, 1) };
+                Geometry { crop: (0, 0, info.size.0, info.size.1), bits, color: info.color.unwrap_or(snipefilm_color::ColorInfo::REC709), par: (1, 1) };
             // 8 reference slots + the picture being decoded + one spare.
             let profiles = vp9_profiles(info.profile, bits).ok_or_else(|| format!("VP9 profile {} at {bits}-bit is not taken", info.profile))?;
             // The exact check the entry-based pre-filter cannot make: this key frame selects

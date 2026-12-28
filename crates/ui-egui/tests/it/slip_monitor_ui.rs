@@ -290,7 +290,7 @@ fn a_fast_slip_keeps_one_decode_per_picture_waiting() {
     // Isolate the drag from startup jobs. With no workers, even a fast machine
     // must replace obsolete requests instead of draining them between moves.
     let s = &d.app().session;
-    let frames = filmcraft_ui_egui::frames::FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
+    let frames = snipefilm_ui_egui::frames::FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
     d.app_mut().frames = std::sync::Arc::new(frames);
     // big jumps every frame: each refresh asks for new In and Out frames
     let mut most = 0;

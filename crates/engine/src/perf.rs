@@ -141,7 +141,7 @@ mod tests {
     /// process's and bounded; an event past the bound is in `reasonsOmitted`.
     #[test]
     fn perf_stats_reports_why_a_stream_was_decoded_in_software() {
-        use filmcraft_isobmff::{CodecConfig, FourCc, SampleEntry};
+        use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry};
         let mut s = Session::default();
         // a picture size nothing else in this process decodes
         let entry = SampleEntry::video(FourCc(*b"avc1"), CodecConfig::Avc(Default::default()), 1234, 678);
@@ -153,7 +153,7 @@ mod tests {
         };
         let (mine, omitted, declined) = read(&mut s);
         assert!(mine.is_empty(), "{mine:?}");
-        filmcraft_codecs::hw::note_hw_declined_because("A decoder", &entry, "profile not supported");
+        snipefilm_codecs::hw::note_hw_declined_because("A decoder", &entry, "profile not supported");
         let (mine, omitted_after, declined_after) = read(&mut s);
         assert!(declined_after > declined);
         match &mine[..] {

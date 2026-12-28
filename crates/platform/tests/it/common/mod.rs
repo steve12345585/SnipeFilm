@@ -16,7 +16,7 @@ pub static NVENC_SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// 64-bit Linux too (#1648), so the Linux build of these tests must not name the module.
 #[cfg(target_os = "windows")]
 pub fn amf_hevc_available() -> bool {
-    filmcraft_platform::amf::hevc_available()
+    snipefilm_platform::amf::hevc_available()
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -27,7 +27,7 @@ pub fn amf_hevc_available() -> bool {
 /// AMD AMF's HDR HEVC probe, or false where AMF is not compiled.
 #[cfg(target_os = "windows")]
 pub fn amf_hevc_hdr_available() -> bool {
-    filmcraft_platform::amf::hevc_hdr_available()
+    snipefilm_platform::amf::hevc_hdr_available()
 }
 
 #[cfg(not(target_os = "windows"))]

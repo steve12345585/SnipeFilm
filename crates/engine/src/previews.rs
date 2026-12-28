@@ -809,7 +809,7 @@ pub fn render_audio(s: &mut Session, p: &Value) -> Result<Value> {
                         floats.push(buf.channels[buf.channels.len().min(2) - 1][i]);
                     }
                     chunk.clear();
-                    filmcraft_export::encode(filmcraft_export::PcmContainer::Wav, &floats, filmcraft_export::SampleFormat::Float32, &mut chunk);
+                    snipefilm_export::encode(snipefilm_export::PcmContainer::Wav, &floats, snipefilm_export::SampleFormat::Float32, &mut chunk);
                     file.write_all(&chunk)?;
                     pos += n as i64;
                     prog.done.fetch_add(n as u64, Ordering::Relaxed);
@@ -866,13 +866,13 @@ pub fn render_audio(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// The header of a 32-bit float stereo WAV (WAVE_FORMAT_IEEE_FLOAT) of `frames` frames, from
-/// the shared PCM writer (`craft-audio`'s `pcm_export`, via `filmcraft-export`), so a streamed
+/// the shared PCM writer (`craft-audio`'s `pcm_export`, via `snipefilm-export`), so a streamed
 /// preview and a whole-file one are the same bytes: the canonical float header (with `fact`
 /// chunk). None when the writer refuses (a zero rate, or a size even RF64 cannot hold) and
 /// when the file would need RF64: a preview segment past 4 GiB is refused here as it was by
 /// the hand-written header, rather than streaming hours of audio into an intermediate file.
 pub(crate) fn wav_header_f32(frames: u64, rate: u32) -> Option<Vec<u8>> {
-    filmcraft_export::header(filmcraft_export::PcmContainer::Wav, 2, rate, filmcraft_export::SampleFormat::Float32, frames)
+    snipefilm_export::header(snipefilm_export::PcmContainer::Wav, 2, rate, snipefilm_export::SampleFormat::Float32, frames)
         .ok()
         .filter(|h| !h.starts_with(b"RF64"))
 }
@@ -881,7 +881,7 @@ pub(crate) fn wav_header_f32(frames: u64, rate: u32) -> Option<Vec<u8>> {
 /// shared PCM writer. Empty when the writer refuses (a zero rate, an odd sample count that
 /// makes no whole stereo frame, or a size even RF64 cannot hold).
 pub fn write_wav_f32(interleaved: &[f32], rate: u32) -> Vec<u8> {
-    filmcraft_export::write_wav(interleaved, 2, rate, filmcraft_export::SampleFormat::Float32).unwrap_or_default()
+    snipefilm_export::write_wav(interleaved, 2, rate, snipefilm_export::SampleFormat::Float32).unwrap_or_default()
 }
 
 /// Read the interleaved stereo samples of a file written by [`write_wav_f32`].

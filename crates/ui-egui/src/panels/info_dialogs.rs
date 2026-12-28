@@ -34,7 +34,7 @@ fn open_read_only(app: &mut SnipeFilmApp, ctx: &egui::Context, command: &str, ro
     show_report(app, ctx, title, key, ok, rows);
 }
 
-fn show_report(app: &mut FilmcraftApp, ctx: &egui::Context, title: &'static str, key: &'static str, ok: &'static str, rows: Vec<Param>) {
+fn show_report(app: &mut SnipeFilmApp, ctx: &egui::Context, title: &'static str, key: &'static str, ok: &'static str, rows: Vec<Param>) {
     let form = HostedParamDialog::new(ctx, key, DialogFields::new(), move |fields| {
         ParamDialog::new(key, title, rows.clone())
             .read_only(true)
@@ -52,7 +52,7 @@ fn string(value: &Value) -> String {
 }
 
 /// Report every skipped source and unused file in the same scrollable form as Properties.
-pub(crate) fn proxy_results(app: &mut FilmcraftApp, ctx: &egui::Context, total: usize, result: Result<Value, String>) {
+pub(crate) fn proxy_results(app: &mut SnipeFilmApp, ctx: &egui::Context, total: usize, result: Result<Value, String>) {
     let mut rows = Vec::new();
     let summary = match result {
         Ok(report) => {
@@ -115,7 +115,7 @@ pub(crate) fn open_properties(app: &mut SnipeFilmApp, ctx: &egui::Context, info:
             );
             line("colour", string(&video["color"]), |value| tlf!("Colour: {value}", value));
             // Built from the configuration, so the base layer's name is translated as in the Info panel.
-            let dolby_vision = serde_json::from_value::<filmcraft_engine::dolby_vision::DolbyVisionSummary>(video["dolbyVision"].clone())
+            let dolby_vision = serde_json::from_value::<snipefilm_engine::dolby_vision::DolbyVisionSummary>(video["dolbyVision"].clone())
                 .map(|dv| dv.label(|base| crate::i18n::t(base).to_owned()))
                 .unwrap_or_default();
             line("dolbyVision", dolby_vision, |value| tlf!("Dolby Vision: {value}", value));
@@ -193,7 +193,7 @@ pub(crate) fn open_report(app: &mut SnipeFilmApp, ctx: &egui::Context) {
 }
 
 pub(crate) struct SystemInfo {
-    /// The FilmCraft build line.
+    /// The SnipeFilm build line.
     head: String,
     /// The build architecture and graphics lines.
     rest: String,
@@ -249,10 +249,10 @@ impl Drop for Delivery {
 
 /// Collect an allowlisted snapshot on demand. Project data stays outside the copied report. The native part is read
 /// on a worker; with `collect_now` (a script or agent asked) it is also read here, and the whole report comes back.
-pub(crate) fn open_system_info(app: &mut FilmcraftApp, ctx: &egui::Context, collect_now: bool) -> Option<String> {
+pub(crate) fn open_system_info(app: &mut SnipeFilmApp, ctx: &egui::Context, collect_now: bool) -> Option<String> {
     let adapter = app.gpu.as_ref().filter(|gpu| !gpu.broken.load(std::sync::atomic::Ordering::Relaxed)).map(|gpu| gpu.render_state.adapter.get_info());
     let platform = if cfg!(target_arch = "wasm32") { "Web" } else { std::env::consts::OS };
-    let head = format!("FilmCraft {}", crate::os_window::display_version());
+    let head = format!("SnipeFilm {}", crate::os_window::display_version());
     let mut rest = format!("Build architecture: {}", std::env::consts::ARCH);
     if let Some(info) = adapter {
         rest.push_str(&format!("\nGPU: {}\nGraphics backend: {:?}", info.name, info.backend));
@@ -270,7 +270,7 @@ pub(crate) fn open_system_info(app: &mut FilmcraftApp, ctx: &egui::Context, coll
     #[cfg(not(target_arch = "wasm32"))]
     if diagnostics::available() {
         let delivery = Delivery { output: Arc::clone(&os), wake: ctx.clone(), fallback: fallback.clone(), block: None };
-        let spawned = std::thread::Builder::new().name("filmcraft-system-info".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("snipefilm-system-info".into()).spawn(move || {
             let mut delivery = delivery;
             delivery.block = Some(os_block(&delivery.fallback));
         });
@@ -290,7 +290,7 @@ pub(crate) fn open_system_info(app: &mut FilmcraftApp, ctx: &egui::Context, coll
     report
 }
 
-pub(crate) fn show_system_info(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
+pub(crate) fn show_system_info(app: &mut SnipeFilmApp, ui: &mut egui::Ui) {
     let Some(info) = app.system_info.as_mut() else { return };
     let os = info.os.lock().unwrap_or_else(PoisonError::into_inner).clone();
     let text = os.map(|os| compose(&info.head, &os, &info.rest));

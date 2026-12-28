@@ -53,7 +53,7 @@ only). "Tested" names the evidence.
 ### Import an image sequence
 
 On desktop, numbered AVIF files such as `render_0001.avif` and `render_0002.avif` use the same
-import options as WebP. FilmCraft converts them to 8-bit sRGB with straight alpha. A single
+import options as WebP. SnipeFilm converts them to 8-bit sRGB with straight alpha. A single
 animated AVIF file is outside this workflow.
 
 1. Put the frames in a single folder with a consistent name and number, such as `shot_0001.png`,
@@ -70,7 +70,7 @@ For CinemaDNG, a valid frame-rate tag on the first imported frame takes preceden
 frames tagged at 23.976 fps import at that rate with a 25 fps preference. Check the imported clip's
 frame rate in the Project panel.
 
-For EffectCraft, see its [image sequence import guide](https://github.com/storytold/effectcraft/blob/main/docs/user/guides/import-footage.md#import-an-image-sequence).
+For EffectCraft, see its [image sequence import guide](https://github.com/steve12345585/SnipeFX/blob/main/docs/user/guides/import-footage.md#import-an-image-sequence).
 
 | Format | Premiere | Read | Write (frame / sequence) | % |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ For EffectCraft, see its [image sequence import guide](https://github.com/storyt
 | WebP | — | yes, EXIF Orientation applied (#1583) | no | ahead |
 | AVIF | — | desktop stills and numbered sequences, including alpha (#4740) | no | animated AVIF and web import unsupported |
 | **PSD** (layers as sequence) | read (layered) | the flattened composite (Merge All Layers): Grayscale / RGB, 8 / 16-bit (kept at 8), raw or PackBits, merged transparency (unblended from white); files saved without Maximize Compatibility refused; no layers, PSB, CMYK, Lab, indexed, 32-bit or ZIP | — | 30% |
-| **PhotoCraft** (`.pcraft`) | — | ZIP projects with a saved full-size composite import as one flattened sRGB still. For projects without a full-size composite, export a PNG from PhotoCraft. | — | — |
+| **SnipePhoto** (`.pcraft`) | — | ZIP projects with a saved full-size composite import as one flattened sRGB still. For projects without a full-size composite, export a PNG from PhotoCraft. | — | — |
 | **OpenEXR** | read + write | stills and sequences: scan-line, none / RLE / ZIPS / ZIP / PXR24, half / float / uint, RGB(A) or Y, kept as linear float (#828); no PIZ, B44, DWA, tiled, multi-part or deep | sequences (half float, linear RGB / premultiplied RGBA; uncompressed, RLE, ZIPS or ZIP; #806, #874) | 70% |
 | **DPX** | read + write | yes: luma / RGB / RGBA, 8–16-bit, filled 10/12-bit, either byte order (#821); packed 10/12-bit, Y'CbCr 4:2:2 / 4:4:4 with or without alpha (#841); no RLE | sequences (10-bit RGB, BT.709; #779) | 90% |
 | Targa | read + write | yes: every image type, RLE, colour maps, 15–32-bit (#821) | sequences (24-bit, 32-bit with alpha; #779) | 95% |

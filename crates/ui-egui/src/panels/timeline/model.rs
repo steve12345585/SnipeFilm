@@ -67,8 +67,8 @@ struct AudioSlot {
 /// Exactly one active sequence. The weak owner detects a new immutable project
 /// snapshot, including undo and reopening a document with reused clip ids.
 pub(super) struct ClipIndex {
-    project: Weak<filmcraft_project::Project>,
-    sequence: Option<filmcraft_project::ItemId>,
+    project: Weak<snipefilm_project::Project>,
+    sequence: Option<snipefilm_project::ItemId>,
     language: u64,
     show_names: (bool, bool),
     lanes: BTreeMap<u64, String>,
@@ -106,7 +106,7 @@ fn candidates<'a>(items: &'a [TrackItem], ends: Option<&[Tick]>, visible: TimeRa
 }
 
 impl ClipIndex {
-    fn load(app: &FilmcraftApp, seq: &Sequence) -> Arc<Self> {
+    fn load(app: &SnipeFilmApp, seq: &Sequence) -> Arc<Self> {
         let project = Arc::downgrade(&app.session.project);
         let sequence = app.session.state.active_sequence;
         let view = &app.ui.timeline;
@@ -706,7 +706,7 @@ mod tests {
     fn a_dense_timeline_samples_only_requested_lines_and_reuses_them_until_an_edit() {
         use ct::TimelineModel as _;
         use serde_json::json;
-        let mut s = filmcraft_engine::Session::default();
+        let mut s = snipefilm_engine::Session::default();
         s.execute("file.newSequence", json!({"name": "Dense", "video": 1, "audio": 1})).unwrap();
         let id = s.state.active_sequence.unwrap();
         let track = &mut Arc::make_mut(&mut s.project).sequence_mut(id).unwrap().audio_tracks[0];
@@ -715,10 +715,10 @@ mod tests {
             let mut it = clip(1.0, false);
             it.id = ClipId(10_000 + n);
             it.start = Tick(n as i64 * 4000);
-            it.effects = filmcraft_project::effect::intrinsic_audio();
+            it.effects = snipefilm_project::effect::intrinsic_audio();
             track.items.push(it);
         }
-        let mut app = FilmcraftApp::new(s, &egui::Context::default());
+        let mut app = SnipeFilmApp::new(s, &egui::Context::default());
         let seq = app.session.active_sequence().unwrap();
         let storage = Storage::new(&app, seq);
         let sampled = || storage.index.audio.values().filter(|slot| slot.line.get().is_some()).count();

@@ -66,7 +66,7 @@ fn shuttle_speeds_keep_audio_enabled() {
 fn reverse_shuttle_playback_starts_audio() {
     let mut session = Session::default();
     session.execute("file.newSequence", json!({"width":16,"height":16})).unwrap();
-    let mut app = FilmcraftApp::new(session, &egui::Context::default());
+    let mut app = SnipeFilmApp::new(session, &egui::Context::default());
     let starts = Arc::new(AtomicUsize::new(0));
     app.audio = Some(Box::new(Device { ready: true, starts: starts.clone(), reading: Some(0) }));
     app.play(-1.0);
@@ -82,7 +82,7 @@ fn reverse_shuttle_playback_starts_audio() {
 fn stopping_reverse_and_resuming_forward_restarts_audio() {
     let mut session = Session::default();
     session.execute("file.newSequence", json!({"width":16,"height":16})).unwrap();
-    let mut app = FilmcraftApp::new(session, &egui::Context::default());
+    let mut app = SnipeFilmApp::new(session, &egui::Context::default());
     let starts = Arc::new(AtomicUsize::new(0));
     app.audio = Some(Box::new(Device { ready: true, starts: starts.clone(), reading: Some(0) }));
     app.play(-1.0);
@@ -241,14 +241,14 @@ fn playhead_set_during_playback_continues_from_the_new_position() {
     let mut session = Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
     let ctx = egui::Context::default();
-    let mut app = FilmcraftApp::new(session, &ctx);
+    let mut app = SnipeFilmApp::new(session, &ctx);
     let starts = Arc::new(AtomicUsize::new(0));
     // a device that never consumes: the audio clock holds the playhead at its anchor
     app.audio = Some(Box::new(Device { ready: true, starts: starts.clone(), reading: Some(0) }));
     app.play(1.0);
     app.end_preroll(0.0);
     assert!(app.playback.audio_clock);
-    let run = |time: f64, app: &mut FilmcraftApp| {
+    let run = |time: f64, app: &mut SnipeFilmApp| {
         let mut out = ctx.run_ui(egui::RawInput { time: Some(time), ..Default::default() }, |ui| app.advance_playback(ui.ctx()));
         out.textures_delta.clear();
     };
@@ -276,7 +276,7 @@ fn playhead_set_backward_during_playback_moves_the_shown_playhead() {
     let mut session = Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
     let ctx = egui::Context::default();
-    let mut app = FilmcraftApp::new(session, &ctx);
+    let mut app = SnipeFilmApp::new(session, &ctx);
     let starts = Arc::new(AtomicUsize::new(0));
     // a device that never consumes: the audio clock holds the playhead at its anchor
     app.audio = Some(Box::new(Device { ready: true, starts: starts.clone(), reading: Some(0) }));
@@ -285,7 +285,7 @@ fn playhead_set_backward_during_playback_moves_the_shown_playhead() {
     app.play(1.0);
     app.end_preroll(0.0);
     assert!(app.playback.audio_clock);
-    let run = |time: f64, app: &mut FilmcraftApp| {
+    let run = |time: f64, app: &mut SnipeFilmApp| {
         let mut out = ctx.run_ui(egui::RawInput { time: Some(time), ..Default::default() }, |ui| app.advance_playback(ui.ctx()));
         out.textures_delta.clear();
     };
@@ -318,7 +318,7 @@ fn playhead_set_on_a_hidden_tick_reanchors_on_the_playback_clock() {
     let mut session = Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
     let ctx = egui::Context::default();
-    let mut app = FilmcraftApp::new(session, &ctx);
+    let mut app = SnipeFilmApp::new(session, &ctx);
     app.play(1.0);
     app.end_preroll(0.0);
     assert!(!app.playback.audio_clock, "no audio output: the wall clock drives playback");
@@ -344,7 +344,7 @@ fn reanchoring_audio_clock_resets_stall_watchdog() {
     let mut session = Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
     let ctx = egui::Context::default();
-    let mut app = FilmcraftApp::new(session, &ctx);
+    let mut app = SnipeFilmApp::new(session, &ctx);
     app.audio = Some(Box::new(Device { ready: true, starts: Arc::new(AtomicUsize::new(0)), reading: Some(0) }));
     app.play(1.0);
     app.end_preroll(0.0);

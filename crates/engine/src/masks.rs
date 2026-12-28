@@ -156,7 +156,7 @@ fn effect_index(effects: &[EffectInstance], v: Option<&Value>, sel: Option<MaskS
     }
 }
 
-/// Clip pixel size of a track item's source ([`filmcraft_project::Project::source_size`], a subclip
+/// Clip pixel size of a track item's source ([`snipefilm_project::Project::source_size`], a subclip
 /// its media's through any chain of subclips); the sequence's frame when it shows no picture.
 fn source_size(s: &Session, clip: ClipId) -> (f64, f64) {
     let seq = s.active_sequence();
@@ -435,7 +435,7 @@ fn split_segment(value: &mut ParamValue, after: usize, t: f64, animated: bool) -
     // Keep unanimated polygon edges handle-free. Animated edges may be curved at
     // another key, so their controls must interpolate with the same subdivision.
     let vertex = if !animated && a.t_out == Vec2::ZERO && b.t_in == Vec2::ZERO {
-        MaskVertex::corner(filmcraft_project::mask::cubic(a.p, p, q, b.p, t))
+        MaskVertex::corner(snipefilm_project::mask::cubic(a.p, p, q, b.p, t))
     } else {
         let (ab, bc, cd) = (a.p.lerp(p, t), p.lerp(q, t), q.lerp(b.p, t));
         let (left, right) = (ab.lerp(bc, t), bc.lerp(cd, t));

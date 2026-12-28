@@ -187,7 +187,7 @@ impl VideoEncoder for NvencEncoder {
             Some(packets) => Some(
                 packets
                     .map(|packets| {
-                        filmcraft_export::note_hw_encode_frame();
+                        snipefilm_export::note_hw_encode_frame();
                         self.packets(packets)
                     })
                     .map_err(|error| ExportError::Encode(format!("NVENC GPU input: {error}"))),
@@ -284,7 +284,7 @@ fn config(format: Format, w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -
 pub fn factory(format: Format, w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -> Option<Result<Box<dyn VideoEncoder>>> {
     if format == Format::Hevc {
         // Choosing the format is the opt-in: H.265 has no software encoder, and NVENC is
-        // FilmCraft's HEVC encoder on every platform it runs on.
+        // SnipeFilm's HEVC encoder on every platform it runs on.
         return hevc_factory(w, h, rate, s);
     }
     if format == Format::Av1 {

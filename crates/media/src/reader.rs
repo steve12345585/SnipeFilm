@@ -485,7 +485,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_reopened_reader_refuses_another_file_of_its_paths_length() {
-        let dir = std::env::temp_dir().join(format!("filmcraft-file-reopen-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipefilm-file-reopen-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("a.bin");
         std::fs::write(&path, b"0123456789").unwrap();

@@ -78,7 +78,7 @@ impl HybridDecoder {
     /// first key frame disagreeing with the entry is a change the session cannot handle, and
     /// the hybrid falls back to software for it. A no-op for other codecs.
     pub fn defer_vp9_baseline(mut self) -> Self {
-        self.vp9_baseline_pending = matches!(&self.info, StreamInfo::Frame(i) if i.codec == filmcraft_codecs::hw::FrameCodec::Vp9);
+        self.vp9_baseline_pending = matches!(&self.info, StreamInfo::Frame(i) if i.codec == snipefilm_codecs::hw::FrameCodec::Vp9);
         self.vp9_baseline_deferred = self.vp9_baseline_pending;
         self
     }
@@ -288,7 +288,7 @@ impl VideoDecoder for HybridDecoder {
         // frame: `info` still holds the previous run's parameters, and comparing the new
         // run against them would fall back to software for the rest of the run.
         self.vp9_baseline_pending =
-            self.vp9_baseline_deferred && matches!(&self.info, StreamInfo::Frame(i) if i.codec == filmcraft_codecs::hw::FrameCodec::Vp9);
+            self.vp9_baseline_deferred && matches!(&self.info, StreamInfo::Frame(i) if i.codec == snipefilm_codecs::hw::FrameCodec::Vp9);
     }
 
     fn name(&self) -> &str {
@@ -382,8 +382,8 @@ mod tests {
     }
 
     fn failing_hybrid(pending: bool) -> HybridDecoder {
-        use filmcraft_codecs::hw::{FrameCodec, FrameStreamInfo, StreamInfo};
-        use filmcraft_isobmff::{CodecConfig, FourCc, SampleEntry, VpcConfig};
+        use snipefilm_codecs::hw::{FrameCodec, FrameStreamInfo, StreamInfo};
+        use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry, VpcConfig};
         let entry = SampleEntry::video(FourCc(*b"vp09"), CodecConfig::Vp9(VpcConfig { profile: 0, bit_depth: 8, ..Default::default() }), 320, 184);
         let info = FrameStreamInfo::for_tests(FrameCodec::Vp9, 0, 8, (1, 1), (320, 184));
         HybridDecoder::new(Box::new(Failing { pending }), entry, StreamInfo::Frame(info))
@@ -397,18 +397,18 @@ mod tests {
         // Counters are process-wide: snapshot around each case, holding the lock the other
         // tests that drive a HybridDecoder take.
         let _counters = counters();
-        let before = filmcraft_codecs::hw::hw_stats();
+        let before = snipefilm_codecs::hw::hw_stats();
         let mut pending = failing_hybrid(true);
         let _ = pending.decode(&KEYFRAME, 0);
-        let after = filmcraft_codecs::hw::hw_stats();
+        let after = snipefilm_codecs::hw::hw_stats();
         assert!(!pending.is_hardware(), "a pending failure switches to software");
         assert!(after.declined > before.declined, "declined at the start: {before:?} -> {after:?}");
         assert_eq!(after.fallbacks, before.fallbacks, "not a mid-stream fallback");
 
-        let before = filmcraft_codecs::hw::hw_stats();
+        let before = snipefilm_codecs::hw::hw_stats();
         let mut started = failing_hybrid(false);
         let _ = started.decode(&KEYFRAME, 0);
-        let after = filmcraft_codecs::hw::hw_stats();
+        let after = snipefilm_codecs::hw::hw_stats();
         assert!(!started.is_hardware(), "a started failure switches to software");
         assert!(after.fallbacks > before.fallbacks, "started failure is a fallback: {before:?} -> {after:?}");
         assert_eq!(after.declined, before.declined, "not a decline");
@@ -435,13 +435,13 @@ mod tests {
     #[test]
     fn deferred_vp9_baseline_accepts_first_keyframe_and_catches_later_change() {
         let _counters = counters();
-        let entry = filmcraft_isobmff::SampleEntry::video(
-            filmcraft_isobmff::FourCc(*b"vp09"),
-            filmcraft_isobmff::CodecConfig::Vp9(filmcraft_isobmff::VpcConfig::default()),
+        let entry = snipefilm_isobmff::SampleEntry::video(
+            snipefilm_isobmff::FourCc(*b"vp09"),
+            snipefilm_isobmff::CodecConfig::Vp9(snipefilm_isobmff::VpcConfig::default()),
             32,
             32,
         );
-        let info = filmcraft_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
+        let info = snipefilm_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
         let mut hybrid = HybridDecoder::new(Box::new(StubHwDecoder), entry, info).defer_vp9_baseline();
 
         let kf64 = vp9_keyframe_header(64, 64);
@@ -456,13 +456,13 @@ mod tests {
     #[test]
     fn deferred_vp9_baseline_is_reestablished_after_reset() {
         let _counters = counters();
-        let entry = filmcraft_isobmff::SampleEntry::video(
-            filmcraft_isobmff::FourCc(*b"vp09"),
-            filmcraft_isobmff::CodecConfig::Vp9(filmcraft_isobmff::VpcConfig::default()),
+        let entry = snipefilm_isobmff::SampleEntry::video(
+            snipefilm_isobmff::FourCc(*b"vp09"),
+            snipefilm_isobmff::CodecConfig::Vp9(snipefilm_isobmff::VpcConfig::default()),
             32,
             32,
         );
-        let info = filmcraft_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
+        let info = snipefilm_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
         let mut hybrid = HybridDecoder::new(Box::new(StubHwDecoder), entry, info).defer_vp9_baseline();
 
         hybrid.decode(&vp9_keyframe_header(64, 64), 0).unwrap();
@@ -477,13 +477,13 @@ mod tests {
         let _counters = counters();
         // Without deferral (Media Foundation: its session was made from the entry) a first key
         // frame disagreeing with the entry in size is a change it cannot handle: software.
-        let entry = filmcraft_isobmff::SampleEntry::video(
-            filmcraft_isobmff::FourCc(*b"vp09"),
-            filmcraft_isobmff::CodecConfig::Vp9(filmcraft_isobmff::VpcConfig::default()),
+        let entry = snipefilm_isobmff::SampleEntry::video(
+            snipefilm_isobmff::FourCc(*b"vp09"),
+            snipefilm_isobmff::CodecConfig::Vp9(snipefilm_isobmff::VpcConfig::default()),
             32,
             32,
         );
-        let info = filmcraft_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
+        let info = snipefilm_codecs::hw::FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
         let mut hybrid = HybridDecoder::new(Box::new(StubHwDecoder), entry, info);
 
         hybrid.decode(&vp9_keyframe_header(64, 64), 0).unwrap();

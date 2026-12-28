@@ -310,7 +310,7 @@ fn layout_frame(info: &FrameStreamInfo) -> std::result::Result<Layout, String> {
     if !ten && info.bit_depth != 8 {
         return Err(format!("{} bits", info.bit_depth));
     }
-    let full = info.color.as_ref().is_some_and(|c| c.range == filmcraft_color::Range::Full);
+    let full = info.color.as_ref().is_some_and(|c| c.range == snipefilm_color::Range::Full);
     let pixel_format = match (ten, full) {
         (false, false) => NV12_VIDEO,
         (false, true) => NV12_FULL,
@@ -318,7 +318,7 @@ fn layout_frame(info: &FrameStreamInfo) -> std::result::Result<Layout, String> {
         (true, true) => P010_FULL,
     };
     let color =
-        info.color.unwrap_or_else(|| filmcraft_color::ColorInfo { matrix: filmcraft_frame::default_matrix(w, h), ..filmcraft_color::ColorInfo::REC709 });
+        info.color.unwrap_or_else(|| snipefilm_color::ColorInfo { matrix: snipefilm_frame::default_matrix(w, h), ..snipefilm_color::ColorInfo::REC709 });
     Ok(Layout { pixel_format, coded: (w, h), crop: (0, 0, w, h), chroma: Chroma::C420, bits: info.bit_depth, color, par: (1, 1) })
 }
 
@@ -785,17 +785,17 @@ mod tests {
             bit_depth_chroma: 8,
             interlaced: false,
             profile_idc: 100,
-            color: filmcraft_color::ColorInfo { range: filmcraft_color::Range::Limited, ..filmcraft_color::ColorInfo::REC709 },
-            color_assumed: filmcraft_color::ColorAssumed::default(),
+            color: snipefilm_color::ColorInfo { range: snipefilm_color::Range::Limited, ..snipefilm_color::ColorInfo::REC709 },
+            color_assumed: snipefilm_color::ColorAssumed::default(),
             hint_color: Some((
-                filmcraft_color::ColorInfo { range: filmcraft_color::Range::Full, ..filmcraft_color::ColorInfo::REC709 },
-                filmcraft_color::ColorAssumed::default(),
+                snipefilm_color::ColorInfo { range: snipefilm_color::Range::Full, ..snipefilm_color::ColorInfo::REC709 },
+                snipefilm_color::ColorAssumed::default(),
             )),
             par: (1, 1),
             reorder: 0,
         };
         let layout = layout(&StreamInfo::Nal(info)).expect("a layout");
         assert_eq!(layout.pixel_format, NV12_VIDEO, "the VUI says video range");
-        assert_eq!(layout.color.range, filmcraft_color::Range::Limited);
+        assert_eq!(layout.color.range, snipefilm_color::Range::Limited);
     }
 }

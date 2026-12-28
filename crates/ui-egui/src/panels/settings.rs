@@ -673,13 +673,13 @@ impl<'a> SettingsModel<'a> {
     /// The chosen speech model on this computer, with a way to remove it (G19).
     fn speech_model_info(&mut self, ui: &mut Ui) -> bool {
         let id = choice_text(get(&self.draft.values, "mediaAnalysis.whisperModel"));
-        let busy = filmcraft_engine::transcript::downloading(&id);
-        let generation = filmcraft_engine::transcript::models_generation();
+        let busy = snipefilm_engine::transcript::downloading(&id);
+        let generation = snipefilm_engine::transcript::models_generation();
         let info = &mut self.draft.speech_model_info;
         // look again when the choice changes, a download of it starts, or the models on disk changed (a download ended or
         // a model was removed, here or by automation)
         if info["model"].as_str() != Some(id.as_str()) || info["busy"].as_bool() != Some(busy) || info["generation"].as_u64() != Some(generation) {
-            *info = match (filmcraft_engine::transcript::model_status(&id), filmcraft_engine::transcript::model_leftovers(&id)) {
+            *info = match (snipefilm_engine::transcript::model_status(&id), snipefilm_engine::transcript::model_leftovers(&id)) {
                 (Some((m, _, complete)), Some((bytes, any))) => {
                     json!({"model": id, "name": m.name, "bytes": bytes, "any": any, "complete": complete, "busy": busy, "generation": generation})
                 }

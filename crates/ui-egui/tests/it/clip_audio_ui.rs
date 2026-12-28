@@ -229,7 +229,7 @@ fn volume_keyframes_on_the_timeline() {
 
 /// Seconds as the engine's ticks.
 fn ticks(seconds: f64) -> i64 {
-    filmcraft_time::Tick::from_seconds_f64(seconds).0
+    snipefilm_time::Tick::from_seconds_f64(seconds).0
 }
 
 impl Driver {

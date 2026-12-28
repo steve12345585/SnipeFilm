@@ -60,7 +60,7 @@ pub trait VideoDecoder: Send {
     /// Its pictures may differ from our own decoder's by the rounding its format leaves to
     /// decoders: it was registered with [`crate::register_video_decoder_with_tolerance`]
     /// (#6446). Requests for exact pictures
-    /// ([`filmcraft_media::cancel::with_exact`]) are never served by it. A decoder does not
+    /// ([`snipefilm_media::cancel::with_exact`]) are never served by it. A decoder does not
     /// implement this itself: the registration answers for it.
     fn tolerance(&self) -> bool {
         false
@@ -73,7 +73,7 @@ pub trait VideoDecoder: Send {
 const BACKGROUND_H264_THREADS: usize = 2;
 
 /// The NAL units of a length-prefixed (avcC / hvcC) sample one at a time, empty ones too, up to the
-/// first that is cut short. For looking something up: [`filmcraft_bitstream::length_prefixed_nals`],
+/// first that is cut short. For looking something up: [`snipefilm_bitstream::length_prefixed_nals`],
 /// which the decoders need, lists all of them first, and the list of a damaged sample's empty units
 /// is many times the sample's size.
 pub(crate) fn nals(sample: &[u8], length_size: usize) -> impl Iterator<Item = &[u8]> {

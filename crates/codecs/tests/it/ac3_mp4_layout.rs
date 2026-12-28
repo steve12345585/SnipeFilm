@@ -118,14 +118,14 @@ fn a_first_packet_sized_past_the_file_is_probed_from_one_syncframe() {
         }
     }
     let mut file = mux.finish().unwrap().into_inner();
-    let first = filmcraft_isobmff::open(file.as_slice()).unwrap().tracks[0].samples[0].offset;
+    let first = snipefilm_isobmff::open(file.as_slice()).unwrap().tracks[0].samples[0].offset;
     assert!(file.len() as u64 - first > MAX_SYNCFRAME as u64, "the file must go on past one syncframe after the first packet");
     // the first track's `stsz`: version and flags, sample size 0 (a table follows), sample count,
     // then the first packet's size
     let at = file.windows(4).position(|x| x == b"stsz").unwrap() + 16;
     file[at..at + 4].copy_from_slice(&u32::MAX.to_be_bytes());
     let reader = Arc::new(RecordingReader::new(file.into()));
-    let src = filmcraft_codecs::Mp4Source::open_reader("damaged-stsz.mp4", reader.clone()).unwrap();
+    let src = snipefilm_codecs::Mp4Source::open_reader("damaged-stsz.mp4", reader.clone()).unwrap();
     let audio = &src.info().audio_streams[0];
     assert_eq!((audio.sample_rate, audio.channels), (header.sample_rate, header.channels() as u32), "the layout the first syncframe states");
     let probe = reader.reads().into_iter().filter(|&(offset, _)| offset == first).map(|(_, n)| n).max();

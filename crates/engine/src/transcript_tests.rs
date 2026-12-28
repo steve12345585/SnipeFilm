@@ -244,7 +244,7 @@ fn the_selected_speech_model_and_download_refusals() {
 #[test]
 fn a_damaged_model_is_offered_for_download_again() {
     let m = crate::transcript::find_model("whisper-tiny").unwrap();
-    let root = std::env::temp_dir().join(format!("filmcraft-damaged-model-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("snipefilm-damaged-model-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let not_installed = || craft_asr::transcribe::SpeechError::NotInstalled(m.id.into());
     std::fs::create_dir_all(&root).unwrap();
@@ -294,7 +294,7 @@ fn a_damaged_model_is_offered_for_download_again() {
 fn linked_model_files_are_ready_without_a_download() {
     // not whisper-tiny: another test marks that one damaged meanwhile, and the mark is global
     let m = crate::transcript::find_model("whisper-base").unwrap();
-    let root = std::env::temp_dir().join(format!("filmcraft-linked-model-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("snipefilm-linked-model-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let elsewhere = root.join("elsewhere");
     let dir = craft_asr::transcribe::models::model_dir(&root, m);
@@ -435,11 +435,11 @@ fn gated_session() -> (Session, ItemId, Arc<std::sync::atomic::AtomicBool>) {
 }
 
 /// Wait (bounded) until the job behind `prog` has finished; fails the test if it doesn't.
-fn wait_finished(prog: &filmcraft_export::Progress) {
+fn wait_finished(prog: &snipefilm_export::Progress) {
     wait_finished_with_limit(prog, 1000);
 }
 
-fn wait_finished_with_limit(prog: &filmcraft_export::Progress, polls: usize) {
+fn wait_finished_with_limit(prog: &snipefilm_export::Progress, polls: usize) {
     for _ in 0..polls {
         if prog.finished.load(std::sync::atomic::Ordering::Acquire) {
             return;
@@ -449,7 +449,7 @@ fn wait_finished_with_limit(prog: &filmcraft_export::Progress, polls: usize) {
     panic!("the background job did not finish");
 }
 
-fn progress_of(s: &Session, id: u64) -> Arc<filmcraft_export::Progress> {
+fn progress_of(s: &Session, id: u64) -> Arc<snipefilm_export::Progress> {
     s.jobs.iter().find(|j| j.id == id).expect("the job").progress.clone()
 }
 

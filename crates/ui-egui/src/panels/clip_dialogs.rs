@@ -582,7 +582,7 @@ fn finish(command: &str, fields: &Value, info: &Value) -> Value {
             // Confirm against the media rate displayed when the dialog opened. Untouched fields
             // keep their exact opening ticks, including ranges shorter than one media frame.
             if let Some(fields) = p.as_object_mut() {
-                let rate = filmcraft_time::FrameRate { num: info["rateNum"].as_i64().unwrap_or(24), den: info["rateDen"].as_i64().unwrap_or(1) };
+                let rate = snipefilm_time::FrameRate { num: info["rateNum"].as_i64().unwrap_or(24), den: info["rateDen"].as_i64().unwrap_or(1) };
                 for (key, ticks) in [("startFrame", "start"), ("endFrame", "end")] {
                     if let Some(value) = fields.remove(key) {
                         if value == info[key] {
@@ -641,14 +641,14 @@ pub(crate) mod tests {
     #[test]
     fn timeline_subclip_confirms_exact_opening_ticks_and_interprets_edits_at_the_displayed_rate() {
         let fields = json!({"clip": 1, "startFrame": 0, "endFrame": 0});
-        let info = json!({"startFrame": 0, "endFrame": 0, "start": 0, "end": filmcraft_time::FrameRate::FPS_60.tick_of(1).0,
+        let info = json!({"startFrame": 0, "endFrame": 0, "start": 0, "end": snipefilm_time::FrameRate::FPS_60.tick_of(1).0,
             "rateNum": 24, "rateDen": 1});
         let untouched = finish("clip.makeSubclip", &fields, &info);
         assert_eq!(untouched["end"], info["end"]);
         let mut edited = fields;
         edited["endFrame"] = json!(48);
         let confirmed = finish("clip.makeSubclip", &edited, &info);
-        assert_eq!(confirmed["end"], filmcraft_time::FrameRate::FPS_24.tick_of(48).0);
+        assert_eq!(confirmed["end"], snipefilm_time::FrameRate::FPS_24.tick_of(48).0);
         assert!(!confirmed.as_object().unwrap().contains_key("endFrame"));
     }
 

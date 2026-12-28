@@ -328,7 +328,7 @@ mod tests {
         }
         crate::i18n::set_lang(&egui::Context::default(), crate::i18n::code_lang("fr").unwrap());
         let ctx = egui::Context::default();
-        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+        let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
         let mut dialog = UpdateCheckDialog::new("1.2.3").words(update_words());
         dialog.set_status(Status::UpToDate);
         app.updates_rt.dialogs.open(dialog);

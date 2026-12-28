@@ -268,7 +268,7 @@ pub fn apply(img: &mut Image, e: &EffectInstance, cx: &FxCtx) {
             });
         }
         "vr_color_gradients" => {
-            let pts: Vec<(V3, [f32; 3])> = filmcraft_project::effect::VR_GRADIENT_POINTS
+            let pts: Vec<(V3, [f32; 3])> = snipefilm_project::effect::VR_GRADIENT_POINTS
                 .into_iter()
                 .take(e.vr_gradient_point_count())
                 .map(|[color, longitude, latitude]| {
@@ -415,7 +415,7 @@ pub fn apply(img: &mut Image, e: &EffectInstance, cx: &FxCtx) {
             // A positive Pan turns VR Projection the other way than VR Rotate Sphere, as in the
             // reference (#6340); instances saved before that keep the old direction.
             let pan = fv(e, "pan", cx) as f64;
-            let pan = if e.effect == "vr_projection" && bv(e, filmcraft_project::effect::REFERENCE_SIGN) { -pan } else { pan };
+            let pan = if e.effect == "vr_projection" && bv(e, snipefilm_project::effect::REFERENCE_SIGN) { -pan } else { pan };
             let r = rotation(fv(e, "tilt", cx) as f64, pan, fv(e, "roll", cx) as f64);
             let fov = if e.effect == "vr_projection" { fv(e, "fov", cx) as f64 } else { 360.0 };
             let stretch = e.effect == "vr_projection" && bv(e, "stretch");

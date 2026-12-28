@@ -1024,7 +1024,7 @@ fn export_shared(
 }
 
 /// FCP7 XML and FCPXML hold the reference's directions (`film::effect::REFERENCE_SIGN`), as files
-/// from the reference do. An instance saved before FilmCraft took them (no flag) is written with
+/// from the reference do. An instance saved before SnipeFilm took them (no flag) is written with
 /// its affected values negated, keyframes included, so the file turns the same way (for Lens
 /// Distortion the strength and decentering also differ, which the export warns about). Such a Lens
 /// Distortion is written with Fill Alpha off, as it renders. The flag
@@ -1081,7 +1081,7 @@ fn read_reference_signs(project: &mut film::Project) {
     }
 }
 
-/// A Convolution Reverb saved before FilmCraft kept the channels apart (no `reference_stereo` flag)
+/// A Convolution Reverb saved before SnipeFilm kept the channels apart (no `reference_stereo` flag)
 /// sums its input to mono. These formats have no place for the flag, and their readers keep the
 /// channels apart, so the reverb comes back different. One note covers all of them.
 fn warn_mono_convolution_reverb(project: &film::Project, seq: film::ItemId, report: &mut crate::Report) {
@@ -1091,7 +1091,7 @@ fn warn_mono_convolution_reverb(project: &film::Project, seq: film::ItemId, repo
         })
     });
     if mono {
-        report.warn("A Convolution Reverb in this project sums its input to mono. This format cannot keep that: the file's reader keeps the channels apart. Use a FilmCraft project or OTIO to retain the mono sum.");
+        report.warn("A Convolution Reverb in this project sums its input to mono. This format cannot keep that: the file's reader keeps the channels apart. Use a SnipeFilm project or OTIO to retain the mono sum.");
     }
 }
 
@@ -1106,7 +1106,7 @@ fn warn_saved_convolution_room_size(project: &film::Project, seq: film::ItemId, 
         })
     });
     if legacy {
-        report.warn("A saved Convolution Reverb changes the timing of its reflections with Room Size. This format will use the setting for decay. Use a FilmCraft project or OTIO to keep the original timing.");
+        report.warn("A saved Convolution Reverb changes the timing of its reflections with Room Size. This format will use the setting for decay. Use a SnipeFilm project or OTIO to keep the original timing.");
     }
 }
 
@@ -1116,7 +1116,7 @@ fn warn_saved_light_leaks(project: &film::Project, seq: film::ItemId, report: &m
         .filter_map(|id| project.sequence(id))
         .any(|q| q.all_tracks().flat_map(|t| &t.items).flat_map(|it| &it.effects).any(|e| e.effect == "light_leaks" && !e.uses_light_leak_washes()));
     if legacy {
-        report.warn("A saved Light Leaks effect will look different when this file is opened. Use a FilmCraft project or OTIO to keep its original look.");
+        report.warn("A saved Light Leaks effect will look different when this file is opened. Use a SnipeFilm project or OTIO to keep its original look.");
     }
 }
 
@@ -1130,7 +1130,7 @@ fn warn_saved_fft_curves(project: &film::Project, seq: film::ItemId, report: &mu
         })
     });
     if legacy {
-        report.warn("A saved FFT Filter curve may change when this file is opened. Use a FilmCraft project or OTIO to keep its original sound.");
+        report.warn("A saved FFT Filter curve may change when this file is opened. Use a SnipeFilm project or OTIO to keep its original sound.");
     }
 }
 
@@ -1548,7 +1548,7 @@ fn warn_lens_export_loss(project: &film::Project, seq: film::ItemId, fcpxml: boo
     if picture > 0 {
         report.push_n(
             crate::Level::Warning,
-            "A Lens Distortion saved before FilmCraft matched the reference keeps its values in this file, but a file read back bends and decentres by the reference model: the picture differs.",
+            "A Lens Distortion saved before SnipeFilm matched the reference keeps its values in this file, but a file read back bends and decentres by the reference model: the picture differs.",
             picture,
         );
     }
@@ -1944,7 +1944,7 @@ mod tests {
         let doc = r#"{"OTIO_SCHEMA":"Timeline.1","name":"T","tracks":{"OTIO_SCHEMA":"Stack.1","children":[{"OTIO_SCHEMA":"Track.1","kind":"Video","children":[{"OTIO_SCHEMA":"Clip.2","name":"A","source_range":{"OTIO_SCHEMA":"TimeRange.1","start_time":{"OTIO_SCHEMA":"RationalTime.1","rate":24,"value":12},"duration":{"OTIO_SCHEMA":"RationalTime.1","rate":24,"value":48}},"media_references":{"DEFAULT_MEDIA":{"OTIO_SCHEMA":"ExternalReference.1","target_url":"file:///tmp/a.mov"}},"active_media_reference_key":"DEFAULT_MEDIA"}]}]}}"#;
         let imported = import_otio(doc, &crate::ImportOptions::default(), &mut crate::Report::default()).unwrap();
         let clip = &imported.project.sequence(imported.sequences[0]).unwrap().video_tracks[0].items[0];
-        let rate = filmcraft_time::FrameRate::FPS_24;
+        let rate = snipefilm_time::FrameRate::FPS_24;
         assert_eq!(clip.start, Tick::ZERO);
         assert_eq!(clip.duration, rate.tick_of(48));
         assert_eq!(clip.source_in, rate.tick_of(12));
@@ -1964,7 +1964,7 @@ mod tests {
         let doc = r#"<xmeml version="4"><sequence id="s"><name>S</name><rate><timebase>24</timebase></rate><media><video><track><clipitem id="c"><name>A</name><start>0</start><end>48</end><in>12</in><out>60</out><file id="f"><name>a.mov</name><pathurl>file:///tmp/a.mov</pathurl><media><video/></media></file></clipitem></track></video></media></sequence></xmeml>"#;
         let imported = import_fcp7(doc, &crate::ImportOptions::default(), &mut crate::Report::default()).unwrap();
         let clip = &imported.project.sequence(imported.sequences[0]).unwrap().video_tracks[0].items[0];
-        let rate = filmcraft_time::FrameRate::FPS_24;
+        let rate = snipefilm_time::FrameRate::FPS_24;
         assert_eq!(clip.start, Tick::ZERO);
         assert_eq!(clip.duration, rate.tick_of(48));
         assert_eq!(clip.source_in, rate.tick_of(12));

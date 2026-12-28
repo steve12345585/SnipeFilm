@@ -127,7 +127,7 @@ pub trait VideoSamples: Sync {
         None
     }
     fn make_decoder(&self) -> crate::Result<Box<dyn VideoDecoder>>;
-    /// The decoder for a request for exact pictures ([`filmcraft_media::cancel::with_exact`]):
+    /// The decoder for a request for exact pictures ([`snipefilm_media::cancel::with_exact`]):
     /// never one registered with a tolerance ([`VideoDecoder::tolerance`]). A reader that makes
     /// its decoder with [`crate::make_video_decoder`] makes this one with
     /// [`crate::exact_video_decoder`]; one that always makes our own decoders keeps this default.
@@ -817,7 +817,7 @@ impl GopCache {
     /// `t`'s frame with [`Self::finish`] applied, which must run without the cache's lock. The
     /// finished frame replaces the raw one in the cache unless that was evicted or replaced meanwhile.
     fn finished(&self, t: Taken, s: &dyn VideoSamples, target: i64) -> crate::Result<Arc<VideoFrame>> {
-        let frame = if matches!(t.frame.data, filmcraft_frame::PixelData::Nv12(_)) {
+        let frame = if matches!(t.frame.data, snipefilm_frame::PixelData::Nv12(_)) {
             match t.frame.cpu_pixels() {
                 Ok(frame) => Arc::new(frame),
                 Err(err) => return self.recover_cpu(&t, s, target, &err),
@@ -965,14 +965,14 @@ impl GopCache {
     /// every frame of playback is too slow (#3467).
     pub fn frame_late_unturned(&self, s: &dyn VideoSamples, target: i64, late_before: Option<i64>) -> crate::Result<(Arc<VideoFrame>, u8)> {
         let r = self.frame_late_locked(s, target, late_before).and_then(|t| {
-            let wants_gpu = filmcraft_frame::wants_resident_nv12();
+            let wants_gpu = snipefilm_frame::wants_resident_nv12();
             if self.crop.is_none() && wants_gpu {
                 return Ok((t.frame, if t.raw { self.rotation } else { 0 }));
             }
             if !t.raw || self.crop.is_some() {
                 return self.finished(t, s, target).map(|frame| (frame, 0));
             }
-            let frame = if matches!(t.frame.data, filmcraft_frame::PixelData::Nv12(_)) {
+            let frame = if matches!(t.frame.data, snipefilm_frame::PixelData::Nv12(_)) {
                 match t.frame.cpu_pixels() {
                     Ok(frame) => Arc::new(frame),
                     Err(err) => return self.recover_cpu(&t, s, target, &err).map(|frame| (frame, 0)),
@@ -1142,16 +1142,16 @@ impl GopCache {
 
     /// [`Self::private_frame`], and whether its decoder had a tolerance.
     fn private_decode(&self, s: &dyn VideoSamples, i: usize, want_pts: i64, n: usize) -> crate::Result<(Taken, bool)> {
-        let mut d = decoder_for(s, filmcraft_media::cancel::exact())?;
+        let mut d = decoder_for(s, snipefilm_media::cancel::exact())?;
         let mut next = usize::MAX;
         let out = Self::decode_to(s, d.as_mut(), &mut next, i, want_pts, n)?;
         let picture = out.into_iter().filter(|p| p.pts <= want_pts).max_by_key(|p| p.pts).ok_or_else(|| CodecError::Decode("frame not produced".into()))?;
         let pixels = match picture.frame.cpu_pixels() {
             Ok(pixels) => pixels,
             // A lost device fails the download: decode this request again with CPU-backed output.
-            Err(cause) if filmcraft_frame::wants_resident_nv12() => {
+            Err(cause) if snipefilm_frame::wants_resident_nv12() => {
                 log::warn!("Downloading the NVDEC picture failed, decoding again: {cause}");
-                return filmcraft_frame::with_resident_nv12(false, || self.private_decode(s, i, want_pts, n));
+                return snipefilm_frame::with_resident_nv12(false, || self.private_decode(s, i, want_pts, n));
             }
             Err(cause) => return Err(CodecError::Decode(cause)),
         };

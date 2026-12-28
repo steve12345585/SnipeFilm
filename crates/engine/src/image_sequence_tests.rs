@@ -181,7 +181,7 @@ fn invalid_image_sequence_rate_fails_before_replace() {
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn large_avif_geometry_does_not_need_the_whole_media_payload() {
-    use filmcraft_media::{ByteReader, reader::MemReader, still};
+    use snipefilm_media::{ByteReader, reader::MemReader, still};
     struct HeaderOnly(MemReader);
     impl ByteReader for HeaderOnly {
         fn len(&self) -> u64 {
@@ -229,7 +229,7 @@ fn numbered_avif_stills_and_sequences_keep_colour_and_alpha_after_reopen() {
         }
         for frame in 0..=i64::from(sequence) {
             let image = src.video_frame(FrameRequest::full(src.info().frame_rate().tick_of(frame))).unwrap();
-            let filmcraft_frame::PixelData::Rgba8(pixels) = &image.data else { panic!("expected RGBA frames") };
+            let snipefilm_frame::PixelData::Rgba8(pixels) = &image.data else { panic!("expected RGBA frames") };
             let (dominant, alpha) = if frame == 0 { (0, 64) } else { (2, 192) };
             assert_eq!(pixels.len(), 16 * 16 * 4);
             assert!(
@@ -503,7 +503,7 @@ fn a_frame_replaced_as_the_sequence_opens_matches_the_recorded_identity() {
     assert_eq!(record.identity, Some(read));
     let frame = src.video_frame(FrameRequest::full(src.info().frame_rate().tick_of(0))).unwrap();
     match &frame.data {
-        filmcraft_frame::PixelData::Rgba8(p) => {
+        snipefilm_frame::PixelData::Rgba8(p) => {
             assert_ne!(read_red, renamed_red, "the two frames differ");
             assert_eq!(p[0], read_red, "the frame that was read, not the one renamed over it");
         }

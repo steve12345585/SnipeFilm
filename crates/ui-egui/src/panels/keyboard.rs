@@ -26,7 +26,7 @@
 //! | `help.snipefilmHelp` | Help (Premiere Help…) | F1 |
 //! | `app.quit` | Quit | Cmd+Q |
 
-use filmcraft_project::marked_end;
+use snipefilm_project::marked_end;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -260,7 +260,7 @@ fn fullscreen_pending_key(panel: PanelKind) -> egui::Id {
 /// Monitor, then float the panel into its own window and full screen it there. A command with
 /// `display` set (the chooser, or automation) skips the question; `enabled: false` leaves full
 /// screen.
-fn toggle_monitor_fullscreen(app: &mut FilmcraftApp, ctx: &egui::Context, params: &Value) -> Result<Value, String> {
+fn toggle_monitor_fullscreen(app: &mut SnipeFilmApp, ctx: &egui::Context, params: &Value) -> Result<Value, String> {
     let which = crate::panels::monitor_view::which_of(app, params);
     if params.get("enabled").and_then(Value::as_bool) == Some(false) {
         return leave_monitor_fullscreen(app, ctx, which);
@@ -337,7 +337,7 @@ fn system_displays() -> Result<Vec<crate::state::MonitorChoice>, String> {
 }
 
 /// Float the monitor and full screen its window on `display`'s index.
-fn show_monitor_fullscreen(app: &mut FilmcraftApp, ctx: &egui::Context, which: crate::panels::monitor::Which, display: usize) -> Result<Value, String> {
+fn show_monitor_fullscreen(app: &mut SnipeFilmApp, ctx: &egui::Context, which: crate::panels::monitor::Which, display: usize) -> Result<Value, String> {
     use crate::dock::LayoutExt as _;
     use craft_behavior::DockSide;
     use craft_behavior::dock::{Action, DockPlacement};
@@ -367,7 +367,7 @@ fn show_monitor_fullscreen(app: &mut FilmcraftApp, ctx: &egui::Context, which: c
     }
     // A monitor floating in a window with other panels would put the whole window full screen: take
     // it out into a window of its own first.
-    let alone = |app: &FilmcraftApp| app.ui.dock.floating.iter().any(|window| window.contains(&panel) && window.panels().count() == 1);
+    let alone = |app: &SnipeFilmApp| app.ui.dock.floating.iter().any(|window| window.contains(&panel) && window.panels().count() == 1);
     if !alone(app)
         && let Some(rect) = app.ui.dock.floating.iter().find(|window| window.contains(&panel)).map(|window| window.rect)
     {
@@ -395,7 +395,7 @@ pub(crate) enum ChooseError {
 /// out of date (a display unplugged or rearranged while the chooser was open), so the pick is found
 /// again by what it is (name, place and size) and the full screen goes to its current index.
 pub(crate) fn choose_monitor_fullscreen(
-    app: &mut FilmcraftApp,
+    app: &mut SnipeFilmApp,
     ctx: &egui::Context,
     source: bool,
     choice: &crate::state::MonitorChoice,
@@ -410,7 +410,7 @@ pub(crate) fn choose_monitor_fullscreen(
 }
 
 /// Take a monitor out of full screen, leaving its window where it is.
-fn leave_monitor_fullscreen(app: &mut FilmcraftApp, ctx: &egui::Context, which: crate::panels::monitor::Which) -> Result<Value, String> {
+fn leave_monitor_fullscreen(app: &mut SnipeFilmApp, ctx: &egui::Context, which: crate::panels::monitor::Which) -> Result<Value, String> {
     let panel = if which == crate::panels::monitor::Which::Program { PanelKind::Program } else { PanelKind::Source };
     if !app.ui.dock.floating.iter().any(|window| window.contains(&panel)) {
         return Ok(json!({"monitor": crate::panels::monitor_view::prefix(which), "fullScreen": false, "floating": false}));
@@ -423,12 +423,12 @@ fn leave_monitor_fullscreen(app: &mut FilmcraftApp, ctx: &egui::Context, which: 
     Ok(json!({"monitor": crate::panels::monitor_view::prefix(which), "fullScreen": false, "floating": true}))
 }
 
-/// View ▸ Restore Program Monitor: dock the Program Monitor where FilmCraft shows it at startup.
+/// View ▸ Restore Program Monitor: dock the Program Monitor where SnipeFilm shows it at startup.
 /// Like Premiere's command it works from any state: a closed or floating preview comes back, and
 /// one docked elsewhere moves to its startup frame, with the workspace's own split size (in some
 /// workspaces the preview is not merely right of the Source but sits left of the Lumetri Color
 /// column, or shares a nested split with it).
-pub(crate) fn restore_program_monitor(app: &mut FilmcraftApp, ctx: &egui::Context) -> Result<Value, String> {
+pub(crate) fn restore_program_monitor(app: &mut SnipeFilmApp, ctx: &egui::Context) -> Result<Value, String> {
     use craft_behavior::DockSide;
     use craft_behavior::dock::{Action, DockPlacement, SplitSize};
     let panel = PanelKind::Program;
@@ -490,7 +490,7 @@ pub(crate) fn restore_program_monitor(app: &mut FilmcraftApp, ctx: &egui::Contex
             app.show_panel(anchor);
         }
     }
-    let place = |app: &mut FilmcraftApp, anchor: PanelKind| -> Result<(), String> {
+    let place = |app: &mut SnipeFilmApp, anchor: PanelKind| -> Result<(), String> {
         if app.ui.dock.contains(&panel) {
             match app.apply_dock(Action::move_beside(panel, anchor, placement.clone())) {
                 Ok(()) => Ok(()),
@@ -636,19 +636,19 @@ struct PendingFullscreen {
 }
 
 /// The native window the dock area showed `panel`'s floating window in last pass.
-fn panel_viewport(app: &FilmcraftApp, panel: PanelKind) -> Option<egui::ViewportId> {
+fn panel_viewport(app: &SnipeFilmApp, panel: PanelKind) -> Option<egui::ViewportId> {
     app.dock_windows.iter().find(|(p, _)| *p == panel).map(|(_, viewport)| *viewport)
 }
 
 /// Re-send a pending monitor fullscreen request for a few frames until its native window exists
 /// and reports the requested state (or the platform refuses it).
-pub fn apply_pending_monitor_fullscreen(app: &FilmcraftApp, ctx: &egui::Context) {
+pub fn apply_pending_monitor_fullscreen(app: &SnipeFilmApp, ctx: &egui::Context) {
     for panel in [PanelKind::Program, PanelKind::Source] {
         apply_pending_monitor_fullscreen_for(app, ctx, panel);
     }
 }
 
-fn apply_pending_monitor_fullscreen_for(app: &FilmcraftApp, ctx: &egui::Context, panel: PanelKind) {
+fn apply_pending_monitor_fullscreen_for(app: &SnipeFilmApp, ctx: &egui::Context, panel: PanelKind) {
     let key = fullscreen_pending_key(panel);
     let Some(mut pending) = ctx.data(|d| d.get_temp::<PendingFullscreen>(key)) else { return };
     let floating = app.ui.dock.floating.iter().any(|window| window.contains(&pending.panel));

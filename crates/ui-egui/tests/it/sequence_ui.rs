@@ -194,7 +194,7 @@ fn marker_editor_start_and_duration_follow_the_sequence_display_format() {
             d.click("markerProperties.apply");
             assert!(d.app().ui.marker_properties.is_none(), "turning Range off saves a point marker");
             let marker = &d.app().session.active_sequence().unwrap().markers[0];
-            assert_eq!((marker.start, marker.duration), (rate.tick_of(52), filmcraft_time::Tick::ZERO));
+            assert_eq!((marker.start, marker.duration), (rate.tick_of(52), snipefilm_time::Tick::ZERO));
             assert_eq!(d.app().session.history.undo.len(), history + 2);
             d.exec("edit.undo", json!({}));
             assert_eq!(d.app().session.project, saved);

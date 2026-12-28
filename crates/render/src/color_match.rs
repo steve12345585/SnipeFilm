@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn matching_uses_the_curve_keyframed_at_the_frame_time() {
         let lumetri = find_effect("lumetri").unwrap();
-        let later = Tick(4 * filmcraft_time::TICKS_PER_SECOND);
+        let later = Tick(4 * snipefilm_time::TICKS_PER_SECOND);
         let (first, second) = (vec![[0.0, 0.0], [0.5, 0.85], [1.0, 1.0]], vec![[0.0, 0.0], [0.5, 0.15], [1.0, 1.0]]);
         let with_curve = |curve: &[[f32; 2]]| {
             let mut e = lumetri.instance();

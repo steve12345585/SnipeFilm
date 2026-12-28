@@ -63,7 +63,7 @@ fn clip_to_doc(app: &SnipeFilmApp, item: &TrackItem, time: Tick) -> Option<craft
 fn with_new_mask(item: &TrackItem, effect: usize) -> TrackItem {
     let mut item = item.clone();
     if let Some(e) = item.effects.get_mut(effect) {
-        e.masks.push(filmcraft_project::Mask::new("", MaskPath::rect(0.0, 0.0, 1.0, 1.0)));
+        e.masks.push(snipefilm_project::Mask::new("", MaskPath::rect(0.0, 0.0, 1.0, 1.0)));
     }
     item
 }
@@ -618,9 +618,9 @@ pub fn path_value(app: &mut SnipeFilmApp, ui: &mut egui::Ui, clip: ClipId, effec
 #[cfg(test)]
 mod tests {
     use super::with_new_mask;
-    use filmcraft_geom::Vec2;
-    use filmcraft_project::{ItemKind, Label, Mask, MaskPath, Project, SequenceSettings, TrackKind, find_effect};
-    use filmcraft_time::{FrameRate, Tick, TimeRange};
+    use snipefilm_geom::Vec2;
+    use snipefilm_project::{ItemKind, Label, Mask, MaskPath, Project, SequenceSettings, TrackKind, find_effect};
+    use snipefilm_time::{FrameRate, Tick, TimeRange};
 
     #[test]
     fn the_pen_draws_a_first_mask_on_auto_reframe_where_it_shows() {
@@ -637,7 +637,7 @@ mod tests {
         let reframe = item.effects.len();
         item.effects.push(find_effect("auto_reframe").expect("auto_reframe").instance());
         let s = p.sequence(seq).expect("sequence");
-        let to_doc = |it| filmcraft_render::layer_matrix(&p, s, it, (64, 36), None, Tick::ZERO);
+        let to_doc = |it| snipefilm_render::layer_matrix(&p, s, it, (64, 36), None, Tick::ZERO);
         let drawn = Vec2::new(26.0, 24.0);
         let pen = with_new_mask(&item, reframe);
         let Some(to_clip) = to_doc(&pen).inverse() else { panic!("no inverse") };

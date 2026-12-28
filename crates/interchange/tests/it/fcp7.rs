@@ -402,7 +402,7 @@ fn grading_keeps_its_interchange_name() {
 }
 
 /// #6340: FCP7 XML and FCPXML hold the reference's Pan direction. A VR Projection saved before
-/// FilmCraft took it (no `reference_sign` flag, Pan keyframed) and a new one both come back turned
+/// SnipeFilm took it (no `reference_sign` flag, Pan keyframed) and a new one both come back turned
 /// the way they were. FCPXML carries static values only.
 #[test]
 fn vr_projection_pan_direction_survives_xml_round_trips() {
@@ -410,17 +410,17 @@ fn vr_projection_pan_direction_survives_xml_round_trips() {
     let (mut p, s) = rich_project();
     let first = p.sequence(s).unwrap().video_tracks[0].items[0].id;
     let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(first).unwrap();
-    let mut old = filmcraft_project::find_effect("vr_projection").unwrap().instance();
+    let mut old = snipefilm_project::find_effect("vr_projection").unwrap().instance();
     old.params.remove("reference_sign");
     let mut pan = Param::new(ParamValue::Float(30.0));
     pan.keyframes = vec![Keyframe::new(r.tick_of(10), ParamValue::Float(0.0)), Keyframe::new(r.tick_of(40), ParamValue::Float(90.0))];
     old.params.insert("pan".into(), pan);
-    let mut new = filmcraft_project::find_effect("vr_projection").unwrap().instance();
+    let mut new = snipefilm_project::find_effect("vr_projection").unwrap().instance();
     new.params.insert("pan".into(), Param::new(ParamValue::Float(60.0)));
     it.effects.extend([old, new]);
     let before: Vec<_> = it.effects.iter().filter(|e| e.effect == "vr_projection").cloned().collect();
     // the Pan an instance shows at media time `t`, in the reference's direction
-    let shown = |e: &filmcraft_project::EffectInstance, t: Tick, keyed: bool| {
+    let shown = |e: &snipefilm_project::EffectInstance, t: Tick, keyed: bool| {
         let pan = if keyed { e.f64_at("pan", t) } else { e.param("pan").unwrap().value.as_f64().unwrap() };
         if e.param("reference_sign").and_then(|p| p.value.as_bool()) == Some(true) { pan } else { -pan }
     };
@@ -439,7 +439,7 @@ fn vr_projection_pan_direction_survives_xml_round_trips() {
 }
 
 /// #6510: FCP7 XML and FCPXML hold the reference's Curvature direction. A Lens Distortion saved before
-/// FilmCraft took it (no `reference_sign` flag, Curvature keyframed) and a new one both come back turned
+/// SnipeFilm took it (no `reference_sign` flag, Curvature keyframed) and a new one both come back turned
 /// the way they were. FCPXML carries static values only.
 #[test]
 fn lens_distortion_curvature_direction_survives_xml_round_trips() {
@@ -447,17 +447,17 @@ fn lens_distortion_curvature_direction_survives_xml_round_trips() {
     let (mut p, s) = rich_project();
     let first = p.sequence(s).unwrap().video_tracks[0].items[0].id;
     let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(first).unwrap();
-    let mut old = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+    let mut old = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
     old.params.remove("reference_sign");
     let mut curv = Param::new(ParamValue::Float(30.0));
     curv.keyframes = vec![Keyframe::new(r.tick_of(10), ParamValue::Float(0.0)), Keyframe::new(r.tick_of(40), ParamValue::Float(90.0))];
     old.params.insert("curvature".into(), curv);
-    let mut new = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+    let mut new = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
     new.params.insert("curvature".into(), Param::new(ParamValue::Float(60.0)));
     it.effects.extend([old, new]);
     let before: Vec<_> = it.effects.iter().filter(|e| e.effect == "lens_distortion").cloned().collect();
     // the Curvature an instance shows at media time `t`, in the reference's direction
-    let shown = |e: &filmcraft_project::EffectInstance, t: Tick, keyed: bool| {
+    let shown = |e: &snipefilm_project::EffectInstance, t: Tick, keyed: bool| {
         let v = if keyed { e.f64_at("curvature", t) } else { e.param("curvature").unwrap().value.as_f64().unwrap() };
         if e.param("reference_sign").and_then(|p| p.value.as_bool()) == Some(true) { v } else { -v }
     };
@@ -467,7 +467,7 @@ fn lens_distortion_curvature_direction_survives_xml_round_trips() {
         let after: Vec<_> = q.video_tracks[0].items[0].effects.iter().filter(|e| e.effect == "lens_distortion").collect();
         assert_eq!(after.len(), 2, "{format:?}: {text}");
         // every instance read from the file carries the flag (the saved one with its values turned)
-        let flagged = |e: &filmcraft_project::EffectInstance| e.param("reference_sign").and_then(|p| p.value.as_bool()) == Some(true);
+        let flagged = |e: &snipefilm_project::EffectInstance| e.param("reference_sign").and_then(|p| p.value.as_bool()) == Some(true);
         assert!(after.iter().all(|e| flagged(e)), "{format:?}: {text}");
         for (a, b) in before.iter().zip(after) {
             for f in [10, 25, 40] {
@@ -486,16 +486,16 @@ fn lens_distortion_fill_survives_fcp7_and_fcpxml_says_it_cannot() {
     let (mut p, s) = rich_project();
     let first = p.sequence(s).unwrap().video_tracks[0].items[0].id;
     let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(first).unwrap();
-    let mut off = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+    let mut off = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
     off.params.insert("fill_alpha".into(), Param::new(ParamValue::Bool(false)));
     off.params.insert("fill_color".into(), Param::new(ParamValue::Color([0.25, 0.5, 0.75, 1.0])));
-    let on = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+    let on = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
     it.effects.extend([off, on.clone()]);
     let (imp, text, _) = roundtrip(&p, s, Format::Fcp7Xml, &ExportOptions::default());
     let q = imp.project.sequence(only_seq(&imp)).unwrap();
     let after: Vec<_> = q.video_tracks[0].items[0].effects.iter().filter(|e| e.effect == "lens_distortion").collect();
     assert_eq!(after.len(), 2, "{text}");
-    let alpha = |e: &filmcraft_project::EffectInstance| e.param("fill_alpha").and_then(|p| p.value.as_bool());
+    let alpha = |e: &snipefilm_project::EffectInstance| e.param("fill_alpha").and_then(|p| p.value.as_bool());
     assert_eq!((alpha(after[0]), alpha(after[1])), (Some(false), Some(true)), "{text}");
     let c = after[0].param("fill_color").and_then(|p| p.value.as_color()).unwrap_or_default();
     assert!(c.iter().zip([0.25, 0.5, 0.75, 1.0]).all(|(a, b)| (a - b).abs() < 0.01), "{c:?} in {text}");
@@ -516,7 +516,7 @@ fn lens_distortion_fill_survives_fcp7_and_fcpxml_says_it_cannot() {
 fn animated_lens_distortion_fill_color_is_warned_about_in_both_formats() {
     let r = FrameRate::FPS_29_97;
     let lens = |keys: Option<[f32; 4]>, base: [f32; 4]| {
-        let mut e = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+        let mut e = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
         let mut c = Param::new(ParamValue::Color(base));
         if let Some(k) = keys {
             c.keyframes = vec![Keyframe::new(r.tick_of(0), ParamValue::Color(k))];
@@ -524,8 +524,8 @@ fn animated_lens_distortion_fill_color_is_warned_about_in_both_formats() {
         e.params.insert("fill_color".into(), c);
         e
     };
-    let count = |report: &filmcraft_interchange::Report| report.warnings().filter(|w| w.message.contains("Fill Color")).map(|w| w.count).sum::<u32>();
-    let run = |e: filmcraft_project::EffectInstance, format| {
+    let count = |report: &snipefilm_interchange::Report| report.warnings().filter(|w| w.message.contains("Fill Color")).map(|w| w.count).sum::<u32>();
+    let run = |e: snipefilm_project::EffectInstance, format| {
         let (mut p, s) = rich_project();
         let first = p.sequence(s).unwrap().video_tracks[0].items[0].id;
         p.sequence_mut(s).unwrap().find_item_mut(first).unwrap().1.effects.push(e);
@@ -547,7 +547,7 @@ fn animated_lens_distortion_fill_color_is_warned_about_in_both_formats() {
 #[test]
 fn saved_lens_distortion_exports_say_what_they_lose() {
     let saved = || {
-        let mut e = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+        let mut e = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
         for k in ["reference_sign", "fill_alpha", "fill_color"] {
             e.params.remove(k);
         }
@@ -564,7 +564,7 @@ fn saved_lens_distortion_exports_say_what_they_lose() {
         let q = p.sequence_mut(seq).unwrap();
         q.video_tracks[0].items[0].effects.push(saved());
     }
-    let count = |report: &filmcraft_interchange::Report, text: &str| report.warnings().filter(|w| w.message.contains(text)).map(|w| w.count).sum::<u32>();
+    let count = |report: &snipefilm_interchange::Report, text: &str| report.warnings().filter(|w| w.message.contains(text)).map(|w| w.count).sum::<u32>();
     let (_, fcp7) = export(&p, s, Format::Fcp7Xml, &ExportOptions::default()).expect("export");
     assert_eq!((count(&fcp7, "picture differs"), count(&fcp7, "Fill Alpha")), (2, 0));
     let (_, fcpxml) = export(&p, s, Format::Fcpxml, &ExportOptions::default()).expect("export");
@@ -587,7 +587,7 @@ fn saved_lens_distortion_deep_in_a_nested_chain_warns() {
             let a = media(&mut p, "/m/a.mov", true, true, r);
             let mut below = sequence(&mut p, "Leaf", r, true);
             let c = clip(&mut p, below, TrackKind::Video, 0, a, 0..30, 0);
-            let mut e = filmcraft_project::find_effect("lens_distortion").unwrap().instance();
+            let mut e = snipefilm_project::find_effect("lens_distortion").unwrap().instance();
             for k in ["reference_sign", "fill_alpha", "fill_color"] {
                 e.params.remove(k);
             }
@@ -606,7 +606,7 @@ fn saved_lens_distortion_deep_in_a_nested_chain_warns() {
 }
 
 /// #6331: FCP7 XML and FCPXML hold the reference's X and Y tilt. A 3D Rotate saved before
-/// FilmCraft took it (no `reference_sign` flag, X Rotation keyframed) and a new one both come back
+/// SnipeFilm took it (no `reference_sign` flag, X Rotation keyframed) and a new one both come back
 /// tilted the way they were. FCPXML carries static values only.
 #[test]
 fn rotate_3d_tilt_survives_xml_round_trips() {
@@ -614,19 +614,19 @@ fn rotate_3d_tilt_survives_xml_round_trips() {
     let (mut p, s) = rich_project();
     let first = p.sequence(s).unwrap().video_tracks[0].items[0].id;
     let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(first).unwrap();
-    let mut old = filmcraft_project::find_effect("rotate_3d").unwrap().instance();
+    let mut old = snipefilm_project::find_effect("rotate_3d").unwrap().instance();
     old.params.remove("reference_sign");
     let mut x = Param::new(ParamValue::Float(30.0));
     x.keyframes = vec![Keyframe::new(r.tick_of(10), ParamValue::Float(0.0)), Keyframe::new(r.tick_of(40), ParamValue::Float(45.0))];
     old.params.insert("rot_x".into(), x);
     old.params.insert("rot_y".into(), Param::new(ParamValue::Float(-20.0)));
-    let mut new = filmcraft_project::find_effect("rotate_3d").unwrap().instance();
+    let mut new = snipefilm_project::find_effect("rotate_3d").unwrap().instance();
     new.params.insert("rot_x".into(), Param::new(ParamValue::Float(15.0)));
     new.params.insert("rot_y".into(), Param::new(ParamValue::Float(25.0)));
     it.effects.extend([old, new]);
     let before: Vec<_> = it.effects.iter().filter(|e| e.effect == "rotate_3d").cloned().collect();
     // the rotation an instance shows about `axis` at media time `t`, in the reference's direction
-    let shown = |e: &filmcraft_project::EffectInstance, axis: &str, t: Tick, keyed: bool| {
+    let shown = |e: &snipefilm_project::EffectInstance, axis: &str, t: Tick, keyed: bool| {
         let v = if keyed { e.f64_at(axis, t) } else { e.param(axis).unwrap().value.as_f64().unwrap() };
         if e.param("reference_sign").and_then(|p| p.value.as_bool()) == Some(true) { v } else { -v }
     };
@@ -1089,7 +1089,7 @@ fn convolution_reverb_read_from_xml_is_true_stereo() {
         let (mut p, s) = rich_project();
         let first = p.sequence(s).unwrap().audio_tracks[0].items[0].id;
         let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(first).unwrap();
-        let mut fx = filmcraft_project::find_effect("convolution_reverb").unwrap().instance();
+        let mut fx = snipefilm_project::find_effect("convolution_reverb").unwrap().instance();
         if !flagged {
             fx.params.remove("reference_stereo");
         }
@@ -1112,7 +1112,7 @@ fn convolution_reverb_read_from_xml_is_true_stereo() {
 fn convolution_reverb_in_a_nested_sequence_warns_once() {
     let note = "sums its input to mono";
     let reverb = |flagged: bool| {
-        let mut fx = filmcraft_project::find_effect("convolution_reverb").unwrap().instance();
+        let mut fx = snipefilm_project::find_effect("convolution_reverb").unwrap().instance();
         if !flagged {
             fx.params.remove("reference_stereo");
         }
@@ -1124,7 +1124,7 @@ fn convolution_reverb_in_a_nested_sequence_warns_once() {
     {
         for format in [Format::Fcp7Xml, Format::Fcpxml] {
             let r = FrameRate::FPS_24;
-            let mut p = filmcraft_project::Project::new("P");
+            let mut p = snipefilm_project::Project::new("P");
             let a = media(&mut p, "/m/a.mov", false, true, r);
             let child = sequence(&mut p, "Child", r, false);
             let target = if unused_only { sequence(&mut p, "Unused", r, false) } else { child };
@@ -1152,11 +1152,11 @@ fn convolution_reverb_deep_in_a_nested_chain_warns() {
     for links in [16usize, 17, 20] {
         for format in [Format::Fcp7Xml, Format::Fcpxml] {
             let r = FrameRate::FPS_24;
-            let mut p = filmcraft_project::Project::new("P");
+            let mut p = snipefilm_project::Project::new("P");
             let a = media(&mut p, "/m/a.mov", false, true, r);
             let mut below = sequence(&mut p, "Leaf", r, false);
             let c = clip(&mut p, below, TrackKind::Audio, 0, a, 0..48, 0);
-            let mut fx = filmcraft_project::find_effect("convolution_reverb").unwrap().instance();
+            let mut fx = snipefilm_project::find_effect("convolution_reverb").unwrap().instance();
             fx.params.remove("reference_stereo");
             p.sequence_mut(below).unwrap().find_item_mut(c).unwrap().1.effects.push(fx);
             for level in (0..links).rev() {

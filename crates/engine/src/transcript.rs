@@ -948,7 +948,7 @@ fn generate(s: &mut Session, p: &Value) -> Result<Value> {
     // panic reaches the caller as it always did
     if bool_p(p, "wait").unwrap_or(true) {
         let t = t.load().map_err(EngineError::Other)?;
-        let (fresh, failed) = run_transcription(&work, t.as_ref(), &opts, &filmcraft_export::Progress::default(), |_, _| {})?;
+        let (fresh, failed) = run_transcription(&work, t.as_ref(), &opts, &snipefilm_export::Progress::default(), |_, _| {})?;
         for (item, e) in failed {
             skipped.push(item);
             unreadable.push(e);
@@ -972,7 +972,7 @@ fn generate(s: &mut Session, p: &Value) -> Result<Value> {
     let reused = !done.is_empty();
     let stage = Arc::new(std::sync::Mutex::new(None));
     s.transcribe_jobs.push(PendingTranscribe { stage: stage.clone(), job: id, epoch: s.document_epoch, results, bases: done_bases, cached: done, cache, keys });
-    crate::narration::spawn(s, job, false, "filmcraft-transcribe", move || {
+    crate::narration::spawn(s, job, false, "snipefilm-transcribe", move || {
         let t0 = web_time::Instant::now();
         // the model loads here, in the job: a failure ends the job with its reason
         *lock(&prog.status) = "Loading the speech model".into();
@@ -1050,7 +1050,7 @@ struct TranscribeWork {
 /// is: Replace Footage, or a transcript set meanwhile (imported, edited), keeps it out.
 #[derive(Clone)]
 struct Basis {
-    media: Option<filmcraft_project::MediaRef>,
+    media: Option<snipefilm_project::MediaRef>,
     /// The file reread at the same path ([`Session::media_revisions`]): new audio, same reference.
     revision: u64,
     transcript: Option<Arc<Transcript>>,
@@ -1137,7 +1137,7 @@ fn run_transcription(
     work: &[TranscribeWork],
     t: &dyn Transcriber,
     opts: &Options,
-    prog: &filmcraft_export::Progress,
+    prog: &snipefilm_export::Progress,
     mut stage: impl FnMut(&str, &str),
 ) -> Result<(Vec<Recognised>, Vec<(u64, String)>)> {
     use std::sync::atomic::Ordering;
@@ -1460,7 +1460,7 @@ fn rename_speaker(s: &mut Session, p: &Value) -> Result<Value> {
         if item.is_some_and(|x| x != *i) {
             continue;
         }
-        let renames = |k: usize, sp: &filmcraft_project::Speaker| old_name.as_ref().is_some_and(|o| *o == sp.name) || index == Some(k);
+        let renames = |k: usize, sp: &snipefilm_project::Speaker| old_name.as_ref().is_some_and(|o| *o == sp.name) || index == Some(k);
         // a transcript without this speaker keeps its `Arc`, so a background transcription
         // started on it still sees it unchanged
         if !t.speakers.iter().enumerate().any(|(k, sp)| renames(k, sp)) {
@@ -1716,7 +1716,7 @@ fn download_model(s: &mut Session, p: &Value) -> Result<Value> {
     let job = crate::narration::new_job(s, format!("Downloading {}", m.name));
     let (prog, res) = (job.progress.clone(), job.result.clone());
     let target = asr::models::model_dir(&dir, m).to_string_lossy().to_string();
-    let job_id = crate::narration::spawn(s, job, wait, "filmcraft-speech-download", move || {
+    let job_id = crate::narration::spawn(s, job, wait, "snipefilm-speech-download", move || {
         let _in_flight = in_flight;
         let t0 = web_time::Instant::now();
         let r = fetch_model(&dir, m, &prog);
@@ -1755,12 +1755,12 @@ fn remove_model(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 #[cfg(feature = "speech-download")]
-fn fetch_model(dir: &std::path::Path, m: &'static asr::models::ModelInfo, prog: &filmcraft_export::Progress) -> std::result::Result<(), String> {
+fn fetch_model(dir: &std::path::Path, m: &'static asr::models::ModelInfo, prog: &snipefilm_export::Progress) -> std::result::Result<(), String> {
     crate::speech_models::fetch(dir, m, prog)
 }
 
 #[cfg(not(feature = "speech-download"))]
-fn fetch_model(_: &std::path::Path, _: &'static asr::models::ModelInfo, _: &filmcraft_export::Progress) -> std::result::Result<(), String> {
+fn fetch_model(_: &std::path::Path, _: &'static asr::models::ModelInfo, _: &snipefilm_export::Progress) -> std::result::Result<(), String> {
     Err("model downloads are not available in this build (built without the `speech-download` feature)".into())
 }
 
@@ -1940,24 +1940,24 @@ mod tests {
 
     /// Counts its reads, and presses Cancel during the first.
     struct CancelledWhileReading {
-        info: filmcraft_media::MediaInfo,
-        progress: std::sync::Arc<filmcraft_export::Progress>,
+        info: snipefilm_media::MediaInfo,
+        progress: std::sync::Arc<snipefilm_export::Progress>,
         reads: AtomicUsize,
     }
 
-    impl filmcraft_media::MediaSource for CancelledWhileReading {
-        fn info(&self) -> &filmcraft_media::MediaInfo {
+    impl snipefilm_media::MediaSource for CancelledWhileReading {
+        fn info(&self) -> &snipefilm_media::MediaInfo {
             &self.info
         }
 
-        fn video_frame(&self, _req: filmcraft_media::FrameRequest) -> filmcraft_media::Result<std::sync::Arc<filmcraft_frame::VideoFrame>> {
-            Err(filmcraft_media::MediaError::NoStream("video"))
+        fn video_frame(&self, _req: snipefilm_media::FrameRequest) -> snipefilm_media::Result<std::sync::Arc<snipefilm_frame::VideoFrame>> {
+            Err(snipefilm_media::MediaError::NoStream("video"))
         }
 
-        fn audio(&self, _start: i64, frames: usize, sample_rate: u32) -> filmcraft_media::Result<filmcraft_frame::AudioBuffer> {
+        fn audio(&self, _start: i64, frames: usize, sample_rate: u32) -> snipefilm_media::Result<snipefilm_frame::AudioBuffer> {
             self.reads.fetch_add(1, Ordering::SeqCst);
             self.progress.cancel.store(true, Ordering::SeqCst);
-            Ok(filmcraft_frame::AudioBuffer::silence(sample_rate, 1, frames))
+            Ok(snipefilm_frame::AudioBuffer::silence(sample_rate, 1, frames))
         }
     }
 
@@ -1985,14 +1985,14 @@ mod tests {
     fn cancel_while_the_audio_is_read_stops_reading() {
         for mode in [Mode::Whole, Mode::Segmented] {
             for seconds in [1, 3] {
-                let progress = std::sync::Arc::new(filmcraft_export::Progress::default());
+                let progress = std::sync::Arc::new(snipefilm_export::Progress::default());
                 let src = std::sync::Arc::new(CancelledWhileReading { info: audio_info(48_000, 1), progress: progress.clone(), reads: AtomicUsize::new(0) });
                 let recogniser = CountsCalls(AtomicUsize::new(0));
                 let work = TranscribeWork {
-                    item: filmcraft_project::ItemId(1),
+                    item: snipefilm_project::ItemId(1),
                     source: AudioSource { name: "long".into(), src: src.clone(), chunk: 16_000, identity: "long".into() },
                     ranges: vec![RangeWork {
-                        range: filmcraft_time::TimeRange::from_bounds(filmcraft_time::Tick::ZERO, filmcraft_time::Tick::from_seconds_f64(f64::from(seconds))),
+                        range: snipefilm_time::TimeRange::from_bounds(snipefilm_time::Tick::ZERO, snipefilm_time::Tick::from_seconds_f64(f64::from(seconds))),
                         mode,
                         part_seconds: 600,
                         store: None,

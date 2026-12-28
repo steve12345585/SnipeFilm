@@ -89,11 +89,11 @@ pub(crate) fn clip_line(app: &SnipeFilmApp, clip: ClipId) -> Option<LineData> {
 
 /// The timeline already has the source item. Searching the sequence again for
 /// every audio item makes a pass quadratic. A live trim still takes priority.
-pub(super) fn item_line(app: &FilmcraftApp, item: &filmcraft_project::TrackItem) -> Option<LineData> {
+pub(super) fn item_line(app: &SnipeFilmApp, item: &snipefilm_project::TrackItem) -> Option<LineData> {
     volume_line(app, item.id, app.tl.preview.item(item.id).unwrap_or(item))
 }
 
-fn volume_line(app: &FilmcraftApp, clip: ClipId, it: &filmcraft_project::TrackItem) -> Option<LineData> {
+fn volume_line(app: &SnipeFilmApp, clip: ClipId, it: &snipefilm_project::TrackItem) -> Option<LineData> {
     let mut line = timeline_volume::clip_line(it)?;
     let preview = &app.tl.preview;
     if !preview.copying()

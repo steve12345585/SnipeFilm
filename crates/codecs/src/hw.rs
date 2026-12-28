@@ -513,7 +513,7 @@ mod tests {
 
     /// An H.264 sample entry of `w`×`h` (its parameter sets are never read here).
     fn entry(w: u16, h: u16) -> SampleEntry {
-        SampleEntry::video(filmcraft_isobmff::FourCc(*b"avc1"), CodecConfig::Avc(Default::default()), w, h)
+        SampleEntry::video(snipefilm_isobmff::FourCc(*b"avc1"), CodecConfig::Avc(Default::default()), w, h)
     }
 
     #[test]

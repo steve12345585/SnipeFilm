@@ -457,13 +457,13 @@ fn effect_switches_round_trip() {
     let s = sequence(&mut p, "S", rate, false);
     let id = clip(&mut p, s, TrackKind::Audio, 0, wav, 0..100, 0);
     for on in [true, false] {
-        let mut fx = filmcraft_project::find_effect("dynamics_rack").unwrap().instance();
+        let mut fx = snipefilm_project::find_effect("dynamics_rack").unwrap().instance();
         fx.param_mut("comp_on").unwrap().value = ParamValue::Bool(on);
         let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(id).unwrap();
         it.effects.retain(|e| e.effect != "dynamics_rack");
         it.effects.push(fx);
         let (imp, text, _) = roundtrip(&p, s, Format::Fcpxml, &ExportOptions::default());
-        let read = |imp: &filmcraft_interchange::Imported| {
+        let read = |imp: &snipefilm_interchange::Imported| {
             let q = imp.project.sequence(only_seq(imp)).unwrap();
             q.audio_tracks[0].items[0].effect("dynamics_rack").unwrap().param("comp_on").unwrap().value.clone()
         };
@@ -484,7 +484,7 @@ fn notch_without_switches_imports_with_the_definition_defaults() {
     let wav = media(&mut p, "/y/vo.wav", false, true, rate);
     let s = sequence(&mut p, "S", rate, false);
     let id = clip(&mut p, s, TrackKind::Audio, 0, wav, 0..100, 0);
-    let fx = filmcraft_project::find_effect("notch").unwrap().instance();
+    let fx = snipefilm_project::find_effect("notch").unwrap().instance();
     let (_, it) = p.sequence_mut(s).unwrap().find_item_mut(id).unwrap();
     it.effects.push(fx);
     let (_, text, _) = roundtrip(&p, s, Format::Fcpxml, &ExportOptions::default());

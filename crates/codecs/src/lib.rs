@@ -115,7 +115,7 @@ pub fn register_video_decoder(f: VideoDecoderFactory) {
 /// Register a video decoder factory for a format that leaves rounding to its decoders, whose
 /// pictures may therefore differ from our own decoder's within a stated tolerance
 /// (#6446). Playback uses it like any registered decoder. A request for
-/// exact pictures ([`filmcraft_media::cancel::with_exact`]: an export, a proxy, a render preview)
+/// exact pictures ([`snipefilm_media::cancel::with_exact`]: an export, a proxy, a render preview)
 /// never does: [`exact_video_decoder`] skips it, and the frame cache keeps its pictures away from
 /// such a request. A factory registered both ways keeps its first registration.
 pub fn register_video_decoder_with_tolerance(f: VideoDecoderFactory) {
@@ -140,8 +140,8 @@ pub fn make_video_decoder(entry: &snipefilm_isobmff::SampleEntry) -> Result<Box<
 
 /// Create a decoder for a sample entry whose pictures are exact: [`make_video_decoder`] without
 /// the factories registered with a tolerance. What a reader makes for a request inside
-/// [`filmcraft_media::cancel::with_exact`].
-pub fn exact_video_decoder(entry: &filmcraft_isobmff::SampleEntry) -> Result<Box<dyn VideoDecoder>> {
+/// [`snipefilm_media::cancel::with_exact`].
+pub fn exact_video_decoder(entry: &snipefilm_isobmff::SampleEntry) -> Result<Box<dyn VideoDecoder>> {
     let g = factories().read().unwrap_or_else(|e| e.into_inner());
     for (f, _) in g.iter().filter(|(_, tolerance)| !tolerance) {
         if let Some(r) = f(entry) {

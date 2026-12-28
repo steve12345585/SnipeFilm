@@ -210,7 +210,7 @@ pub fn metadata_fields(p: &Project, id: ItemId, translate: impl Fn(&'static str)
     let col = |c: &str| snipefilm_project::find::column_text(p, it, c);
     add("Clip", "Frame Rate", col("Frame Rate"), false);
     // media start / end / duration in the item's own timecode
-    let start = media.map_or(Tick::ZERO, filmcraft_project::MediaClip::timecode_start);
+    let start = media.map_or(Tick::ZERO, snipefilm_project::MediaClip::timecode_start);
     let (offset, dur) = match &it.kind {
         ItemKind::Subclip { range, .. } => (range.start, range.duration),
         _ => (Tick::ZERO, it.duration()),

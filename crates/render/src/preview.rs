@@ -13,7 +13,7 @@
 //! visible layer (bottom to top, with its track index) the track item (source in, speed, reverse,
 //! frame hold, effects with every keyframe…, its timeline offset from the segment start) and its
 //! source (the media reference and stream info, interpretation, nested sequences recursively,
-//! adjustment layer settings; of media, what [`filmcraft_project::MediaClip::content`] holds).
+//! adjustment layer settings; of media, what [`snipefilm_project::MediaClip::content`] holds).
 //! Ids, names, labels, markers, link/group membership, source In/Out marks and proxies are
 //! excluded because they don't change pixels (previews are rendered from the original media).
 //! Because positions are relative, a ripple edit that moves a segment along the timeline keeps

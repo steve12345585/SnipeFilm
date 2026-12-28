@@ -99,7 +99,7 @@ SUBCOMMANDS
   probe <media> [--image-sequence]
                                 media info as JSON, with MXF / Ogg / BWF details; with
                                 --image-sequence <media> is the first numbered still of a sequence
-                                Top-level duration is integer FilmCraft ticks (254016000000 per second).
+                                Top-level duration is integer SnipeFilm ticks (254016000000 per second).
                                 Convert to seconds: duration / 254016000000.0.
   bench-decode <media> [--frames N]
   mcp [--headless] [--when-closed launch|headless|error]
@@ -181,7 +181,7 @@ fn fail(msg: impl std::fmt::Display) -> ! {
 /// Whether command `id` has a `wait` parameter: it can return while its job still runs in the
 /// background.
 fn takes_wait(id: &str) -> bool {
-    filmcraft_engine::find_command(id).is_some_and(|c| c.params.contains("\"wait\""))
+    snipefilm_engine::find_command(id).is_some_and(|c| c.params.contains("\"wait\""))
 }
 
 /// Where commands go: an in-process session, or the desktop app's control channel.
@@ -314,26 +314,26 @@ impl snipefilm_export::FrameRenderer for GpuFrameRenderer {
     #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
     fn render_gpu_rgba8(
         &mut self,
-        project: &filmcraft_project::Project,
-        seq: filmcraft_project::ItemId,
-        t: filmcraft_time::Tick,
-        opts: filmcraft_render::RenderOptions,
-        sources: &dyn filmcraft_render::SourceProvider,
-    ) -> Option<filmcraft_export::GpuRgba8Render> {
+        project: &snipefilm_project::Project,
+        seq: snipefilm_project::ItemId,
+        t: snipefilm_time::Tick,
+        opts: snipefilm_render::RenderOptions,
+        sources: &dyn snipefilm_render::SourceProvider,
+    ) -> Option<snipefilm_export::GpuRgba8Render> {
         Some(match self.0.render_gpu_rgba8(project, seq, t, opts, sources)? {
-            filmcraft_gpu::ExportPicture::Resident { device, queue, texture } => {
-                filmcraft_export::GpuRgba8Render::Resident(Box::new(NvencFrame(filmcraft_platform::nvenc::gpu::Frame { device, queue, texture })))
+            snipefilm_gpu::ExportPicture::Resident { device, queue, texture } => {
+                snipefilm_export::GpuRgba8Render::Resident(Box::new(NvencFrame(snipefilm_platform::nvenc::gpu::Frame { device, queue, texture })))
             }
-            filmcraft_gpu::ExportPicture::Host(w, h, rgba) => filmcraft_export::GpuRgba8Render::Host(w, h, rgba),
+            snipefilm_gpu::ExportPicture::Host(w, h, rgba) => snipefilm_export::GpuRgba8Render::Host(w, h, rgba),
         })
     }
 }
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-struct NvencFrame(filmcraft_platform::nvenc::gpu::Frame);
+struct NvencFrame(snipefilm_platform::nvenc::gpu::Frame);
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-impl filmcraft_export::GpuRgba8Frame for NvencFrame {
+impl snipefilm_export::GpuRgba8Frame for NvencFrame {
     fn dimensions(&self) -> (u32, u32) {
         (self.0.texture.width(), self.0.texture.height())
     }
@@ -343,7 +343,7 @@ impl filmcraft_export::GpuRgba8Frame for NvencFrame {
     }
 
     fn read_rgba8(&self) -> Option<Vec<u8>> {
-        filmcraft_gpu::ExportRenderer::read_rgba8_texture(&self.0.device, &self.0.queue, &self.0.texture)
+        snipefilm_gpu::ExportRenderer::read_rgba8_texture(&self.0.device, &self.0.queue, &self.0.texture)
     }
 }
 
@@ -519,7 +519,7 @@ async fn cli_run(a: &Args) {
                 if !a.flag("--keep-going") {
                     if let Some(target) = save_target(a) {
                         diag(format_args!(
-                            "filmcraft-cli: line {line} failed, so the run stopped before saving to {target}. Run with --keep-going to save the lines that pass."
+                            "snipefilm-cli: line {line} failed, so the run stopped before saving to {target}. Run with --keep-going to save the lines that pass."
                         ));
                     }
                     std::process::exit(1);

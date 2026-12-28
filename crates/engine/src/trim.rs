@@ -347,7 +347,7 @@ pub fn to_playhead(s: &mut Session, p: &Value) -> Result<Value> {
     let range = if next { TimeRange::from_bounds(ph, edge) } else { TimeRange::from_bounds(edge, ph) };
     if in_gap {
         let overlaps = |start: Tick, end: Tick| start < range.end() && range.start < end;
-        let moving = |t: &&filmcraft_project::Track| !t.locked && (tracks.contains(&t.id) || t.sync_lock);
+        let moving = |t: &&snipefilm_project::Track| !t.locked && (tracks.contains(&t.id) || t.sync_lock);
         let clip_inside = seq.all_tracks().filter(moving).any(|t| t.items.iter().any(|i| overlaps(i.start, i.end())));
         let caption_inside = seq.caption_tracks.iter().filter(|c| !c.locked && c.sync_lock).any(|c| c.captions.iter().any(|i| overlaps(i.start, i.end())));
         if clip_inside || caption_inside {

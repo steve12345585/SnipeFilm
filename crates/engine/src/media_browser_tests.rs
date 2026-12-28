@@ -337,13 +337,13 @@ impl Services for Deferring {
     fn write_file(&self, _path: &str, _data: &[u8]) -> std::io::Result<()> {
         Ok(())
     }
-    fn reader(&self, _path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, _path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         use std::sync::atomic::Ordering;
         self.reads.fetch_add(1, Ordering::Relaxed);
         if self.deferrals.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_ok() {
-            return Some(Err(filmcraft_media::pending::would_block()));
+            return Some(Err(snipefilm_media::pending::would_block()));
         }
-        Some(Ok(Arc::new(filmcraft_media::reader::MemReader(self.bytes.clone()))))
+        Some(Ok(Arc::new(snipefilm_media::reader::MemReader(self.bytes.clone()))))
     }
 }
 
@@ -353,7 +353,7 @@ impl Services for Deferring {
 #[test]
 fn a_deferred_probe_recovers_instead_of_caching_a_miss() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     let host = Arc::new(Deferring::new(wav, 1));
     let mut s = Session::new(host.clone());
     let path = "/files/voice.wav";
@@ -371,7 +371,7 @@ fn a_deferred_probe_recovers_instead_of_caching_a_miss() {
     assert_eq!(info.audio().map(|a| a.channels), Some(2));
     assert!(s.browser.pending_probes.is_empty(), "the recovered probe is no longer pending");
     assert!(s.browser.probes.get(path).is_some_and(Option::is_some), "the result is cached");
-    assert!(!filmcraft_media::pending::is_set(), "the deferred probe's flag is consumed, not left set");
+    assert!(!snipefilm_media::pending::is_set(), "the deferred probe's flag is consumed, not left set");
     let reads = host.reads();
     assert!(media_browser::probe_at(&mut s, path, t1).is_some());
     assert_eq!(host.reads(), reads, "the cached result is not probed again");
@@ -383,7 +383,7 @@ fn a_deferred_probe_recovers_instead_of_caching_a_miss() {
 #[test]
 fn repeated_deferral_backs_off_instead_of_retrying_every_repaint() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     let host = Arc::new(Deferring::new(wav, usize::MAX));
     let mut s = Session::new(host.clone());
     let path = "/files/still-loading.wav";
@@ -426,7 +426,7 @@ struct LoadingReader {
     step: usize,
 }
 
-impl filmcraft_media::ByteReader for LoadingReader {
+impl snipefilm_media::ByteReader for LoadingReader {
     fn len(&self) -> u64 {
         self.bytes.len() as u64
     }
@@ -441,7 +441,7 @@ impl filmcraft_media::ByteReader for LoadingReader {
             // The requested range is still being fetched; `step` more bytes just arrived.
             let next = available.saturating_add(self.step).min(self.bytes.len());
             self.available.store(next, Ordering::Relaxed);
-            return Err(filmcraft_media::pending::would_block_with(u64::try_from(next).unwrap_or(u64::MAX)));
+            return Err(snipefilm_media::pending::would_block_with(u64::try_from(next).unwrap_or(u64::MAX)));
         }
         buf.copy_from_slice(&self.bytes[start..end]);
         Ok(())
@@ -455,7 +455,7 @@ impl Services for Loading {
     fn write_file(&self, _path: &str, _data: &[u8]) -> std::io::Result<()> {
         Ok(())
     }
-    fn reader(&self, _path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, _path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         Some(Ok(Arc::new(LoadingReader { bytes: self.bytes.clone(), available: self.available.clone(), step: self.step })))
     }
 }
@@ -466,7 +466,7 @@ impl Services for Loading {
 #[test]
 fn a_slowly_loading_probe_recovers_instead_of_exhausting() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     let host = Arc::new(Loading::new(wav, 256));
     let mut s = Session::new(host);
     let path = "/files/slow.wav";
@@ -516,7 +516,7 @@ struct ScriptedReader {
     next: Arc<std::sync::atomic::AtomicUsize>,
 }
 
-impl filmcraft_media::ByteReader for ScriptedReader {
+impl snipefilm_media::ByteReader for ScriptedReader {
     fn len(&self) -> u64 {
         self.bytes.len() as u64
     }
@@ -529,7 +529,7 @@ impl filmcraft_media::ByteReader for ScriptedReader {
         let i = self.next.fetch_add(1, Ordering::Relaxed);
         if let Some(requests) = &self.requests {
             return match requests.get(i) {
-                Some(&(available, chunk)) => Err(filmcraft_media::pending::would_block_with_request(available, chunk)),
+                Some(&(available, chunk)) => Err(snipefilm_media::pending::would_block_with_request(available, chunk)),
                 None => {
                     buf.copy_from_slice(&self.bytes[start..end]);
                     Ok(())
@@ -537,7 +537,7 @@ impl filmcraft_media::ByteReader for ScriptedReader {
             };
         }
         match self.counts.get(i) {
-            Some(count) => Err(filmcraft_media::pending::would_block_with(*count)),
+            Some(count) => Err(snipefilm_media::pending::would_block_with(*count)),
             None => {
                 buf.copy_from_slice(&self.bytes[start..end]);
                 Ok(())
@@ -553,7 +553,7 @@ impl Services for Scripted {
     fn write_file(&self, _path: &str, _data: &[u8]) -> std::io::Result<()> {
         Ok(())
     }
-    fn reader(&self, _path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, _path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         Some(Ok(Arc::new(ScriptedReader { bytes: self.bytes.clone(), counts: self.counts.clone(), requests: self.requests.clone(), next: self.next.clone() })))
     }
 }
@@ -564,7 +564,7 @@ impl Services for Scripted {
 #[test]
 fn a_probe_of_a_churning_reader_still_exhausts() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     // The cache fills to 4096 bytes, is evicted to 1024, and refills the same ranges: the count
     // never exceeds its first maximum.
     let counts = (0..200).map(|i| if i % 2 == 0 { 4096 } else { 1024 }).collect();
@@ -590,7 +590,7 @@ fn a_probe_of_a_churning_reader_still_exhausts() {
 #[test]
 fn a_probe_of_a_reader_that_reaches_new_ranges_recovers_after_evictions() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     // Every peak reaches past the last (512, 768, 1024, ...), with an eviction (a lower count)
     // between each pair: a fix that stopped trusting the count after a drop would give up.
     let counts = (0..60).flat_map(|k| [128 + k * 256, 512 + k * 256]).collect();
@@ -621,7 +621,7 @@ fn a_probe_of_a_reader_that_reaches_new_ranges_recovers_after_evictions() {
 #[test]
 fn a_probe_requesting_new_chunks_below_its_peak_byte_count_recovers() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     // The first deferral reports the peak (4096 bytes available, chunk 512 missing); every
     // later one stays below that peak (1024 available) but asks for a distinct chunk under it.
     let mut requests: Vec<(u64, u64)> = vec![(4096, 512)];
@@ -657,7 +657,7 @@ fn a_probe_requesting_new_chunks_below_its_peak_byte_count_recovers() {
 #[test]
 fn a_probe_repeating_one_chunk_exhausts_even_as_its_byte_count_rises() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     // Chunk 512 is reported missing again and again while the available count rises past it.
     let requests: Vec<(u64, u64)> = (0..60).map(|i| (1024 + i * 1024, 512)).collect();
     let host = Arc::new(Scripted::with_requests(wav, requests));
@@ -681,18 +681,18 @@ fn a_probe_repeating_one_chunk_exhausts_even_as_its_byte_count_rises() {
 #[test]
 fn an_unrelated_pending_flag_survives_a_probe() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     let host = Arc::new(Deferring::new(wav, 1));
     let mut s = Session::new(host);
     let path = "/files/voice.wav";
     let t0 = Instant::now();
-    filmcraft_media::pending::mark();
+    snipefilm_media::pending::mark();
     assert!(media_browser::probe_at(&mut s, path, t0).is_none(), "the first read defers");
-    assert!(filmcraft_media::pending::is_set(), "a deferring probe puts the other operation's flag back");
+    assert!(snipefilm_media::pending::is_set(), "a deferring probe puts the other operation's flag back");
     // The deferral consumed its own flag, so the one still set belongs to another operation.
     assert!(media_browser::probe_at(&mut s, path, t0 + Duration::from_secs(5)).is_some());
-    assert!(filmcraft_media::pending::is_set(), "a retry of the pending path puts it back too");
-    assert!(filmcraft_media::pending::take(), "clean up");
+    assert!(snipefilm_media::pending::is_set(), "a retry of the pending path puts it back too");
+    assert!(snipefilm_media::pending::take(), "clean up");
 }
 
 /// A probe that never becomes readable is retried up to the cap, then kept as exhausted: later
@@ -701,7 +701,7 @@ fn an_unrelated_pending_flag_survives_a_probe() {
 #[test]
 fn an_exhausted_probe_is_not_retried_until_refresh() {
     use std::time::{Duration, Instant};
-    let wav = filmcraft_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
+    let wav = snipefilm_media::wav::write_wav16(&[0.1; 4800], 2, 48_000);
     let host = Arc::new(Deferring::new(wav, usize::MAX));
     let mut s = Session::new(host.clone());
     let path = "/files/still-loading.wav";
@@ -831,10 +831,10 @@ fn every_interchange_document_the_importer_reads_is_listed() {
 /// Name, the field the EDL and ALE exports write as the reel. A MOV without one keeps it empty.
 #[test]
 fn import_takes_the_tape_name_from_the_timecode_track() {
-    let Some(ff) = filmcraft_testkit::oracle::ffmpeg_or_skip("reel import") else { return };
+    let Some(ff) = snipefilm_testkit::oracle::ffmpeg_or_skip("reel import") else { return };
     let dir = crate::media_test_util::tmp_dir("reel-import");
-    if !filmcraft_testkit::oracle::ffmpeg_has_encoder(&ff, "prores_ks") {
-        filmcraft_testkit::oracle::skip("reel import", "ffmpeg has no prores_ks");
+    if !snipefilm_testkit::oracle::ffmpeg_has_encoder(&ff, "prores_ks") {
+        snipefilm_testkit::oracle::skip("reel import", "ffmpeg has no prores_ks");
         return;
     }
     let make = |name: &str, reel: &[&str]| {
@@ -852,13 +852,13 @@ fn import_takes_the_tape_name_from_the_timecode_track() {
     let mut s = Session::default();
     let r = s.execute("file.import", json!({"paths": [a.to_string_lossy(), b.to_string_lossy()]})).unwrap();
     let tape = |s: &Session, k: usize| {
-        let item = filmcraft_project::ItemId(r["items"][k].as_u64().unwrap());
+        let item = snipefilm_project::ItemId(r["items"][k].as_u64().unwrap());
         s.project.item(item).unwrap().metadata.get("Tape Name").cloned()
     };
     assert_eq!(tape(&s, 0).as_deref(), Some("A001"), "{r}");
     assert_eq!(tape(&s, 1), None);
     // the import is one undo step, the Tape Name with it
-    let a = filmcraft_project::ItemId(r["items"][0].as_u64().unwrap());
+    let a = snipefilm_project::ItemId(r["items"][0].as_u64().unwrap());
     s.execute("edit.undo", json!({})).unwrap();
     assert!(s.project.item(a).is_none(), "undone");
     s.execute("edit.redo", json!({})).unwrap();
@@ -1053,7 +1053,7 @@ fn an_import_that_replaces_the_project_undoes_to_the_new_empty_one() {
 fn a_drop_frame_files_media_duration_counts_drop_frame() {
     let mut s = Session::default();
     let r = s.execute("file.newOfflineFile", json!({"fps": 29.97, "timecode": "00:00:00;00", "seconds": 70, "video": true, "audio": false})).unwrap();
-    let item = filmcraft_project::ItemId(r["item"].as_u64().unwrap());
+    let item = snipefilm_project::ItemId(r["item"].as_u64().unwrap());
     let info = s.project.item(item).unwrap().as_media().unwrap().info.clone();
     assert!(info.drop_frame_timecode, "the premise: the file counts drop-frame");
     let e = media_browser::Entry { name: "df.mov".into(), path: "/df.mov".into(), is_dir: false, kind: "video", size: None, modified: None, numbered: false };

@@ -7,8 +7,8 @@ use craft::nightly::AppProfileSpec;
 
 pub const APP_ID: &str = "snipefilm";
 pub const DISPLAY_NAME: &str = "SnipeFilm";
-pub const STABLE_DIR_NAMES: &[&str] = &["snipefilm", "SnipeFilm", "filmcraft", "FilmCraft"];
-pub const FORBIDDEN_ENV_VARS: &[&str] = &["SNIPEFILM_DATA_DIR", "FILMCRAFT_DATA_DIR"];
+pub const STABLE_DIR_NAMES: &[&str] = &["snipefilm", "SnipeFilm", "snipefilm", "SnipeFilm"];
+pub const FORBIDDEN_ENV_VARS: &[&str] = &["SNIPEFILM_DATA_DIR", "SNIPEMOTION_DATA_DIR"];
 /// The portable marker `snipefilm_engine::autosave` looks for beside the executable.
 pub const PORTABLE_MARKERS: &[&str] = &["portable.txt"];
 /// Folders that must remain directories inside the profile root.
@@ -53,13 +53,13 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             non_empty_abs_env(env, "LOCALAPPDATA").or_else(|| non_empty_abs_env(env, "USERPROFILE").map(|profile| profile.join("AppData").join("Local")));
         if let Some(local) = local {
             roots.push(local.join("Programs").join("Snipe").join("SnipeFilm"));
-            roots.push(local.join("Programs").join("Snipe").join("FilmCraft"));
+            roots.push(local.join("Programs").join("Snipe").join("SnipeFilm"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs_env(env, key) {
                 roots.push(base.join("Snipe").join("SnipeFilm"));
-                // FilmCraft-era installs.
-                roots.push(base.join("Snipe").join("FilmCraft"));
+                // SnipeFilm-era installs.
+                roots.push(base.join("Snipe").join("SnipeFilm"));
             }
         }
         roots
@@ -71,10 +71,10 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             PathBuf::from("/usr/bin/snipefilm"),
             PathBuf::from("/usr/local/bin/snipefilm"),
             PathBuf::from("/opt/snipefilm"),
-            // FilmCraft-era installs.
-            PathBuf::from("/usr/bin/filmcraft"),
-            PathBuf::from("/usr/local/bin/filmcraft"),
-            PathBuf::from("/opt/filmcraft"),
+            // SnipeFilm-era installs.
+            PathBuf::from("/usr/bin/snipefilm"),
+            PathBuf::from("/usr/local/bin/snipefilm"),
+            PathBuf::from("/opt/snipefilm"),
         ];
         let home = non_empty_abs_env(env, "HOME");
         let data = non_empty_abs_env(env, "XDG_DATA_HOME").or_else(|| home.as_ref().map(|h| h.join(".local").join("share")));
@@ -82,27 +82,27 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             // Dev builds write a desktop entry and its hicolor icons into the XDG data dir
             // (apps/snipefilm/src/dev_icon.rs); a Nightly profile is never inside them.
             roots.push(data.join("applications").join("com.snipebrowser.snipefilm.desktop"));
-            roots.push(data.join("applications").join("ai.storyteller.filmcraft.desktop"));
+            roots.push(data.join("applications").join("com.snipebrowser.snipefilm.desktop"));
             roots.push(data.join("icons").join("hicolor"));
         }
         if let Some(home) = home {
             roots.push(home.join(".var/app/com.snipebrowser.snipefilm"));
-            roots.push(home.join(".var/app/ai.storyteller.filmcraft"));
+            roots.push(home.join(".var/app/com.snipebrowser.snipefilm"));
         }
         roots
     }
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/SnipeFilm.app"), PathBuf::from("/Applications/FilmCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/SnipeFilm.app"), PathBuf::from("/Applications/SnipeFilm.app")];
         if let Some(home) = non_empty_abs_env(env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/com.snipebrowser.snipefilm.plist"));
-            roots.push(library.join("Preferences/ai.storyteller.filmcraft.plist"));
+            roots.push(library.join("Preferences/com.snipebrowser.snipefilm.plist"));
             roots.push(library.join("Saved Application State/com.snipebrowser.snipefilm.savedState"));
-            roots.push(library.join("Saved Application State/ai.storyteller.filmcraft.savedState"));
+            roots.push(library.join("Saved Application State/com.snipebrowser.snipefilm.savedState"));
             roots.push(home.join("Applications/SnipeFilm.app"));
-            roots.push(home.join("Applications/FilmCraft.app"));
+            roots.push(home.join("Applications/SnipeFilm.app"));
         }
         roots
     }

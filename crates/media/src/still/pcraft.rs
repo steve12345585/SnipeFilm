@@ -35,8 +35,8 @@ mod tests {
     use std::{path::Path, sync::Arc};
 
     use craft_zip::{Compression, Writer};
-    use filmcraft_frame::PixelData;
-    use filmcraft_time::Tick;
+    use snipefilm_frame::PixelData;
+    use snipefilm_time::Tick;
     use image::{ExtendedColorType, ImageEncoder, codecs::png::PngEncoder};
 
     use crate::reader::{MemReader, open_reader};
@@ -55,7 +55,7 @@ mod tests {
     fn bundle(full: Option<&[u8]>) -> Arc<[u8]> {
         let mut writer = Writer::new();
         let declared = if full.is_some() { r#", "full_composite":"composite/full.png""# } else { "" };
-        let manifest = format!(r#"{{"format_version":1,"generator":"FilmCraft test","document":{{}},"composite":"composite/preview.png"{declared}}}"#);
+        let manifest = format!(r#"{{"format_version":1,"generator":"SnipeFilm test","document":{{}},"composite":"composite/preview.png"{declared}}}"#);
         writer.add("manifest.json", manifest.as_bytes(), Compression::Stored).unwrap();
         writer.add("composite/preview.png", &png(&[1, 2, 3, 255], 1, None), Compression::Stored).unwrap();
         if let Some(full) = full {

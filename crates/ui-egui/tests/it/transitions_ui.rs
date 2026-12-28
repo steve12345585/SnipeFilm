@@ -29,7 +29,7 @@ impl Driver {
         Self::with_session(demo_session())
     }
 
-    fn with_session(session: filmcraft_engine::Session) -> Self {
+    fn with_session(session: snipefilm_engine::Session) -> Self {
         let (tx, rx) = channel();
         let app = SnipeFilmApp::new(session, &egui::Context::default()).with_control(rx);
         let snapshots = std::env::var_os("SNIPEFILM_UI_SNAPSHOT_DIR").map(std::path::PathBuf::from);
@@ -351,7 +351,7 @@ fn set_transition_duration_and_alignment_menu() {
 
 #[test]
 fn flicker_resets_hold_and_blend_separately_in_both_editors() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
@@ -384,7 +384,7 @@ fn flicker_resets_hold_and_blend_separately_in_both_editors() {
 
 #[test]
 fn liquid_dissolve_resets_without_changing_the_warp() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
@@ -416,7 +416,7 @@ fn liquid_dissolve_resets_without_changing_the_warp() {
 /// Fractional seeds in old projects must still identify the same pattern until deliberately edited.
 #[test]
 fn both_transition_editors_show_the_rendered_seed_and_commit_whole_numbers() {
-    use filmcraft_engine::project::{EffectKind, ParamValue, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, ParamValue, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
@@ -452,7 +452,7 @@ fn both_transition_editors_show_the_rendered_seed_and_commit_whole_numbers() {
 
 #[test]
 fn roll_style_keeps_cube_edits_and_whole_passes() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
@@ -487,13 +487,13 @@ fn roll_style_keeps_cube_edits_and_whole_passes() {
 
 #[test]
 fn plateau_style_preserves_step_settings_and_resets_only_one_lift() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
     let id = tr.id.0;
     tr.effect = find_transition("plateau_wipe", EffectKind::VideoTransition).unwrap().instance();
-    tr.effect.params.retain(|k, _| filmcraft_engine::project::vtransition::plateau_step_field(k));
+    tr.effect.params.retain(|k, _| snipefilm_engine::project::vtransition::plateau_step_field(k));
     let mut d = Driver::with_session(session);
     d.click(&format!("timeline.transition.{id}"));
     let style = "effectControls.transition.param.style";
@@ -524,7 +524,7 @@ fn plateau_style_preserves_step_settings_and_resets_only_one_lift() {
 
 #[test]
 fn stretch_wipe_custom_angle_survives_direction_changes() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let tr = seq.video_tracks.iter_mut().flat_map(|t| &mut t.transitions).find(|t| t.from.is_some() && t.to.is_some()).unwrap();
@@ -588,7 +588,7 @@ fn transition_settings_in_effect_controls() {
 
 #[test]
 fn kaleidoscope_edits_one_center_axis_at_a_time_in_both_editors() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let mid_y = f64::from(seq.settings.height) / 2.0;
@@ -831,7 +831,7 @@ fn set_as_default_transition_from_the_effects_panel_feeds_cmd_d() {
 
 #[test]
 fn radial_style_preserves_corner_and_resets_center_and_roundness_independently() {
-    use filmcraft_engine::project::{EffectKind, vtransition::find_transition};
+    use snipefilm_engine::project::{EffectKind, vtransition::find_transition};
     let mut session = demo_session();
     let seq = std::sync::Arc::make_mut(&mut session.project).sequence_mut(session.state.active_sequence.unwrap()).unwrap();
     let mid = json!({"Vec2":{"x":f64::from(seq.settings.width)/2.0,"y":f64::from(seq.settings.height)/2.0}});

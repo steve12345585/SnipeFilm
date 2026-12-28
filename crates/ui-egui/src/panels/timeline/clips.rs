@@ -322,7 +322,7 @@ pub(super) fn paint(app: &SnipeFilmApp, cx: &ContentPainterCx<'_>, face: &ClipFa
     let id = ClipId(info.id.0);
     // The lane already supplies the track and start. A live trim or move
     // can change either, so verify identity and fall back for such gestures.
-    let located = seq.track(filmcraft_project::TrackId(info.track.0)).and_then(|tr| {
+    let located = seq.track(snipefilm_project::TrackId(info.track.0)).and_then(|tr| {
         let i = tr.items.partition_point(|it| it.start < info.range.start);
         tr.items.get(i).filter(|it| it.id == id).map(|it| (tr, it))
     });
@@ -402,14 +402,14 @@ pub(super) fn paint(app: &SnipeFilmApp, cx: &ContentPainterCx<'_>, face: &ClipFa
 mod tests {
     #[test]
     fn trim_head_reversed_in_only() {
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let seq = session.active_sequence().unwrap();
         let frame = seq.settings.frame_rate.frame_duration();
         let mut stored = seq.video_tracks[0].items[0].clone();
         stored.reverse = true;
         let mut preview = stored.clone();
-        filmcraft_edit::move_edge(&mut preview, filmcraft_edit::Edge::In, frame, true);
+        snipefilm_edit::move_edge(&mut preview, snipefilm_edit::Edge::In, frame, true);
         assert_eq!(preview.source_in, stored.source_in);
         assert_ne!(preview.source_time_at(preview.start), stored.source_time_at(stored.start));
         assert!(leading_trim_tile(&preview, &stored, Tick::ZERO));
@@ -419,7 +419,7 @@ mod tests {
         moved.start += frame;
         assert!(!leading_trim_tile(&moved, &stored, Tick::ZERO));
         let mut out = stored.clone();
-        filmcraft_edit::move_edge(&mut out, filmcraft_edit::Edge::Out, -frame, true);
+        snipefilm_edit::move_edge(&mut out, snipefilm_edit::Edge::Out, -frame, true);
         assert!(!leading_trim_tile(&out, &stored, Tick::ZERO));
     }
 

@@ -248,7 +248,7 @@ fn a_transcript_made_from_proxy_audio_is_not_cached() {
 /// the file's identity and reused.
 #[test]
 fn a_transcript_made_while_a_proxy_is_stale_is_cached() {
-    use filmcraft_media::DemoScene;
+    use snipefilm_media::DemoScene;
     let dir = tmp_dir("transcript-cache-stale-proxy");
     let cache = dir.join("cache");
     let original = dir.join("a.mov");
@@ -280,7 +280,7 @@ fn a_transcript_made_while_a_proxy_is_stale_is_cached() {
 /// ([`a_changed_file_is_cached_only_once_the_project_reopens_it`] on the watcher's other path).
 #[test]
 fn a_file_replaced_by_one_that_wont_open_is_not_cached_from_the_old_decoder() {
-    use filmcraft_media::DemoScene;
+    use snipefilm_media::DemoScene;
     let dir = tmp_dir("transcript-cache-unreadable-replacement");
     let cache = dir.join("cache");
     let original = dir.join("a.mov");

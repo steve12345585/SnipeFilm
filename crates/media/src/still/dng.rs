@@ -193,7 +193,7 @@ pub fn sequence_timing(info: &snipefilm_dng::Info, default: FrameRate) -> (Frame
 }
 
 /// Whether the embedded time code counts drop-frame at `rate` (only the rates that have it do).
-pub(crate) fn sequence_drop_frame(info: &filmcraft_dng::Info, rate: FrameRate) -> bool {
+pub(crate) fn sequence_drop_frame(info: &snipefilm_dng::Info, rate: FrameRate) -> bool {
     info.timecode.is_some_and(|t| t.drop_frame) && rate.supports_drop_frame()
 }
 

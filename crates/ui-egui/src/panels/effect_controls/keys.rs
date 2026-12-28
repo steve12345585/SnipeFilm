@@ -113,7 +113,7 @@ impl KeyMoves {
         self.steps.retain(|m| m.before.strong_count() > 0 && m.after.strong_count() > 0);
     }
 
-    fn restore(&mut self, session: &filmcraft_engine::Session, selected: &mut Vec<KeyframeRef>) {
+    fn restore(&mut self, session: &snipefilm_engine::Session, selected: &mut Vec<KeyframeRef>) {
         let current = Arc::as_ptr(&session.project);
         if self.steps.is_empty() || self.current.as_ptr() == current {
             return;
@@ -277,7 +277,7 @@ pub(crate) fn key_menu(app: &mut SnipeFilmApp, ui: &mut egui::Ui, opener: &egui:
 /// Keep value editing, key selection and keyframe gestures in sync for inactive parameters.
 pub(crate) fn param_disabled(it: &TrackItem, e: &EffectInstance, param: &str, mt: Tick) -> bool {
     if e.effect == "vr_color_gradients" {
-        return filmcraft_project::effect::VR_GRADIENT_POINTS[e.vr_gradient_point_count()..].iter().any(|ids| ids.contains(&param));
+        return snipefilm_project::effect::VR_GRADIENT_POINTS[e.vr_gradient_point_count()..].iter().any(|ids| ids.contains(&param));
     }
     if e.effect == "turbulent_displace" && param == "cycle_revs" {
         return !e.param("cycle").and_then(|p| p.value.as_bool()).unwrap_or(false);
@@ -307,7 +307,7 @@ pub(crate) fn uniform_scale_ignores(it: &TrackItem, e: &EffectInstance, param: &
 
 #[test]
 fn consecutive_nudges_release_selections_evicted_from_history() {
-    let mut session = filmcraft_engine::Session::default();
+    let mut session = snipefilm_engine::Session::default();
     session.execute("file.openDemoProject", json!({})).unwrap();
     let clip = session.active_sequence().unwrap().video_tracks[0].items[0].id;
     session.execute("timeline.select", json!({"clips": [clip.0]})).unwrap();
@@ -318,7 +318,7 @@ fn consecutive_nudges_release_selections_evicted_from_history() {
     let effect = it.effects.iter().position(|e| e.effect == "motion").unwrap();
     session.history.undo.clear();
     session.history.limit = 2;
-    let mut app = FilmcraftApp::new(session, &egui::Context::default());
+    let mut app = SnipeFilmApp::new(session, &egui::Context::default());
     app.ui.keyframe_selection.push(KeyframeRef { clip: clip.0, effect, param: "scale".into(), mask: None, time });
     let mut events = KeyEvents::default();
     for delta in [frame, -frame, frame, -frame] {

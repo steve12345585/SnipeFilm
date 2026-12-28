@@ -14,7 +14,7 @@ use snipefilm_platform::HybridDecoder;
 
 /// The stream info the decoder factories would make for `entry`: NAL codecs first, then the
 /// frame codecs (`vp09` / `av01`).
-fn stream_info(entry: &filmcraft_isobmff::SampleEntry) -> StreamInfo {
+fn stream_info(entry: &snipefilm_isobmff::SampleEntry) -> StreamInfo {
     if let Some(info) = NalStreamInfo::from_entry(entry).transpose().expect("a NAL sample entry parses") {
         return StreamInfo::Nal(info);
     }
@@ -63,11 +63,11 @@ fn hybrid(s: &Stream, fail_after: usize) -> HybridDecoder {
 /// is counted as omitted.
 #[test]
 fn a_mid_stream_failure_is_reported_with_its_reason() {
-    let ff = filmcraft_testkit::require_ffmpeg!();
+    let ff = snipefilm_testkit::require_ffmpeg!();
     let Some(path) = named(&ff, FIXTURES[0].0) else { return };
     let s = read_stream(&path);
     let reported = || {
-        let d = filmcraft_codecs::hw::hw_declines();
+        let d = snipefilm_codecs::hw::hw_declines();
         let mine = d
             .causes
             .iter()
@@ -75,11 +75,11 @@ fn a_mid_stream_failure_is_reported_with_its_reason() {
         (mine.map(|c| c.count).sum::<u64>(), d.omitted)
     };
     let (listed, omitted) = reported();
-    let fallbacks = filmcraft_codecs::hw::hw_stats().fallbacks;
+    let fallbacks = snipefilm_codecs::hw::hw_stats().fallbacks;
     let mut d = hybrid(&s, 3);
     decode_all(&mut d, &s.samples);
     assert!(!d.is_hardware(), "fell back");
-    assert!(filmcraft_codecs::hw::hw_stats().fallbacks > fallbacks, "counted as before");
+    assert!(snipefilm_codecs::hw::hw_stats().fallbacks > fallbacks, "counted as before");
     let (listed_after, omitted_after) = reported();
     assert!(listed_after > listed || omitted_after > omitted, "the failure is reported with its reason, or as omitted");
 }

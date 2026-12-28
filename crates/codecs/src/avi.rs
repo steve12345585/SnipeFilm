@@ -816,15 +816,15 @@ mod aspect_tests {
         fetched: AtomicBool,
     }
 
-    impl filmcraft_media::reader::ByteReader for Fetching {
+    impl snipefilm_media::reader::ByteReader for Fetching {
         fn len(&self) -> u64 {
             self.bytes.len() as u64
         }
         fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
             if (offset..offset + buf.len() as u64).contains(&self.at) && !self.fetched.swap(true, Ordering::Relaxed) {
-                return Err(filmcraft_media::pending::would_block());
+                return Err(snipefilm_media::pending::would_block());
             }
-            filmcraft_media::reader::MemReader(self.bytes.clone()).read_at(offset, buf)
+            snipefilm_media::reader::MemReader(self.bytes.clone()).read_at(offset, buf)
         }
     }
 
@@ -834,9 +834,9 @@ mod aspect_tests {
     fn pixel_aspect_waits_for_a_header_being_fetched() {
         let (avi, at) = avi_4x3(0, 0);
         let reader = Arc::new(Fetching { bytes: avi.into(), at, fetched: AtomicBool::new(false) });
-        let _ = filmcraft_media::pending::take();
+        let _ = snipefilm_media::pending::take();
         assert!(AviSource::open_reader("aspect.avi", reader.clone()).is_err(), "opened while its video properties were being fetched");
-        assert!(filmcraft_media::pending::take(), "the deferred read is left for the caller to retry");
+        assert!(snipefilm_media::pending::take(), "the deferred read is left for the caller to retry");
         let src = AviSource::open_reader("aspect.avi", reader).unwrap();
         assert_eq!(par(&src), (8, 9));
     }

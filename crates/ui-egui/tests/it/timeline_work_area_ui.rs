@@ -104,7 +104,7 @@ fn the_in_out_shade_ends_after_the_out_frame() {
     d.exec("markers.markIn", json!({"frame": mark_in, "target": "program"}));
     d.exec("markers.markOut", json!({"frame": mark_out, "target": "program"}));
     let time = &mut d.harness.state_mut().ui.timeline.time;
-    (time.points_per_second, time.start) = (240.0, filmcraft_time::Tick::ZERO);
+    (time.points_per_second, time.start) = (240.0, snipefilm_time::Tick::ZERO);
     d.frames(4);
     let bar = d.bar().expect("the work area bar is drawn");
     let (left, right, bottom) = (bar[0], bar[0] + bar[2], bar[1] + bar[3]);

@@ -107,7 +107,7 @@ pub(crate) fn from_track(
 
 /// What a sample entry signals in its `colr` box, and in the stream's own description.
 fn entry_codes(entry: &SampleEntry) -> (Option<ColorCodes>, Option<ColorCodes>) {
-    use filmcraft_isobmff::ColorInfo as Colr;
+    use snipefilm_isobmff::ColorInfo as Colr;
     let colr = match entry.video.as_ref().and_then(|v| v.color.as_ref()) {
         Some(Colr::Nclx { primaries, transfer, matrix, full_range }) => {
             Some(ColorCodes::from_wide((*primaries).into(), (*transfer).into(), (*matrix).into(), Some(*full_range)))
@@ -218,7 +218,7 @@ fn holds_parameter_set(codec: &CodecConfig) -> bool {
     }
 }
 
-/// The colour of the base layer that a Dolby Vision record names, which is the picture FilmCraft
+/// The colour of the base layer that a Dolby Vision record names, which is the picture SnipeFilm
 /// shows: BT.2020 with HLG or PQ. `None` for an SDR base layer, which the defaults describe, and
 /// for one the record doesn't name.
 pub fn base_layer_color(record: DolbyVisionSummary) -> Option<ColorCodes> {
@@ -235,7 +235,7 @@ fn added_by_record(record: Option<DolbyVisionSummary>, sources: &[ColorCodes]) -
     record.and_then(base_layer_color).filter(|_| leave_unsaid(sources))
 }
 
-/// Whether `sources` leave the matrix, the transfer or the primaries unsaid. A matrix FilmCraft
+/// Whether `sources` leave the matrix, the transfer or the primaries unsaid. A matrix SnipeFilm
 /// approximates counts as assumed, but the sources do state it.
 fn leave_unsaid(sources: &[ColorCodes]) -> bool {
     let assumed = assumed(sources);

@@ -182,13 +182,13 @@ pub fn register() -> Availability {
         // thread that opens a hardware session, and the CLI is short-lived: a fast export finishes
         // and the process exits while the probe is still inside the driver, whose exit handler then
         // waits on a join that the probe cannot reach because it is on a driver mutex. Measured by
-        // @tydude001 on Linux with an NVIDIA GPU, `filmcraft-cli --test cli` hung in 21 of 45 runs
+        // @tydude001 on Linux with an NVIDIA GPU, `snipefilm-cli --test cli` hung in 21 of 45 runs
         // with the thread started and in 0 of 45 without it. Whoever answers that properly should
         // join the probe before shutdown rather than not starting it.
         #[cfg(target_pointer_width = "64")]
         {
-            filmcraft_export::register_format_probe(filmcraft_export::Format::Hevc, nvenc::hevc_available);
-            filmcraft_export::register_hdr_probe(filmcraft_export::Format::Hevc, nvenc::hevc_hdr_available);
+            snipefilm_export::register_format_probe(snipefilm_export::Format::Hevc, nvenc::hevc_available);
+            snipefilm_export::register_hdr_probe(snipefilm_export::Format::Hevc, nvenc::hevc_hdr_available);
         }
         available
     }

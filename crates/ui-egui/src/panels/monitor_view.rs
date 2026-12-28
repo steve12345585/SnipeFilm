@@ -89,7 +89,7 @@ pub fn view_mut(app: &mut SnipeFilmApp, w: Which) -> &mut MonitorView {
 }
 
 /// Whether this view sends its picture to the GPU compositor, even if the plan later renders on the CPU.
-pub(crate) fn uses_gpu_compositor(app: &FilmcraftApp, which: Which, view: &MonitorView) -> bool {
+pub(crate) fn uses_gpu_compositor(app: &SnipeFilmApp, which: Which, view: &MonitorView) -> bool {
     which == Which::Program
         && app.gpu.is_some()
         && !view.display_mode().is_some_and(DisplayMode::is_channel)
@@ -613,7 +613,7 @@ impl Displays {
 }
 
 /// Opens the form that asks which of `displays` Full Screen on Monitor uses for the Source (else the Program) Monitor.
-pub(crate) fn choose_display(app: &mut FilmcraftApp, ctx: &egui::Context, source: bool, displays: Vec<MonitorChoice>) -> Result<Value, String> {
+pub(crate) fn choose_display(app: &mut SnipeFilmApp, ctx: &egui::Context, source: bool, displays: Vec<MonitorChoice>) -> Result<Value, String> {
     let primary = displays.iter().position(|display| display.primary).unwrap_or(0);
     let mut fields = DialogFields::new();
     fields.set("display", primary.to_string());
@@ -639,7 +639,7 @@ struct ChooseDisplay {
 }
 
 impl FormOwner for ChooseDisplay {
-    fn accept(&mut self, app: &mut FilmcraftApp, ctx: &egui::Context, result: &ParamResult) -> Accepted {
+    fn accept(&mut self, app: &mut SnipeFilmApp, ctx: &egui::Context, result: &ParamResult) -> Accepted {
         use crate::panels::keyboard::{ChooseError, choose_monitor_fullscreen};
         let mut displays = self.displays.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(display) = result.fields.text("display").and_then(|option| displays.chosen(option)).cloned() else {

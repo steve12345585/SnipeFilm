@@ -332,10 +332,10 @@ fn tracking_runs_in_the_background_and_can_be_cancelled() {
 #[test]
 fn a_non_stream_report_has_no_encoder() {
     let (mut s, _) = tracking_session();
-    let rate = filmcraft_time::FrameRate::FPS_24;
+    let rate = snipefilm_time::FrameRate::FPS_24;
     s.set_playhead(rate.tick_of(10));
     // a circle of radius 45 inside the disc at frame 10
-    let c = truth(10.0).apply(filmcraft_geom::Vec2::ZERO);
+    let c = truth(10.0).apply(snipefilm_geom::Vec2::ZERO);
     s.execute("masks.add", json!({"effect": "opacity", "shape": "ellipse", "center": [c.x, c.y], "size": [90, 90]})).unwrap();
     let r = s.execute("masks.track", json!({"direction": "forward", "frames": 2, "wait": true})).unwrap();
     let result = &r["status"]["result"];
@@ -563,7 +563,7 @@ fn a_subclip_of_a_subclip_draws_a_new_mask_in_its_media_picture() {
     s.execute("file.newSequence", json!({"fps": 25, "width": 640, "height": 360})).unwrap();
     assert_ne!(s.project.source_size(media), Some((640, 360)));
     let rate = s.project.item_rate(media);
-    let mask = |s: &mut Session, item: filmcraft_project::ItemId, track: &str| {
+    let mask = |s: &mut Session, item: snipefilm_project::ItemId, track: &str| {
         let p = json!({"item": item.0, "track": track, "audio": false, "time": 0, "sourceIn": rate.tick_of(30).0, "duration": rate.tick_of(20).0});
         let clip = ClipId(s.execute("timeline.place", p).unwrap()["clips"][0].as_u64().unwrap());
         let r = s.execute("masks.add", json!({"clip": clip.0})).unwrap();
@@ -603,7 +603,7 @@ fn splitting_an_animated_closing_curve_preserves_the_path_between_keys_and_undo(
         let (a, b) = (old.segments(), new.segments());
         assert_eq!(b.len(), 5);
         assert_eq!(a[..3], b[..3]);
-        let eval = |[p, q, r, s]: [filmcraft_geom::Vec2; 4], t| filmcraft_project::mask::cubic(p, q, r, s, t);
+        let eval = |[p, q, r, s]: [snipefilm_geom::Vec2; 4], t| snipefilm_project::mask::cubic(p, q, r, s, t);
         for i in 0..=100 {
             let t = f64::from(i) / 100.0;
             let actual = if t <= 0.25 { eval(b[3], t / 0.25) } else { eval(b[4], (t - 0.25) / 0.75) };

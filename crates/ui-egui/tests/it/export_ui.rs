@@ -394,7 +394,7 @@ fn export_panels_follow_the_preference_until_each_folder_is_chosen() {
     let first = d.path("first renders");
     // The General page measures every language's own name, which only craft-fonts' CJK faces draw here; without them
     // let those glyphs draw as boxes instead of panicking on them.
-    if !filmcraft_text::fonts::CRAFT_FONTS.iter().any(|font| font.scripts.contains(&"Jpan")) {
+    if !snipefilm_text::fonts::CRAFT_FONTS.iter().any(|font| font.scripts.contains(&"Jpan")) {
         d.harness.ctx.set_missing_glyph_policy(egui::MissingGlyphPolicy::Tofu);
     }
     d.menu("app.settings.general");
@@ -718,8 +718,8 @@ fn export_button_locks_and_cancels_during_active_export() {
 /// ranges can be queued; Export waits for the queue. An Export still locks them all (#2670).
 #[test]
 fn more_can_be_queued_while_the_queue_encodes() {
-    use filmcraft_engine::export_tools::QueueStatus;
-    use filmcraft_engine::{Job, JobKind};
+    use snipefilm_engine::export_tools::QueueStatus;
+    use snipefilm_engine::{Job, JobKind};
     let mut d = Driver::new("queue-busy");
     d.ok("ui.set", json!({"mode": "export"}));
     let loc = d.dir.to_string_lossy().to_string();

@@ -263,7 +263,7 @@ fn locating_a_one_frame_clip_returns_points_that_hit_its_edges() {
     let session = &mut d.harness.state_mut().session;
     let active = session.state.active_sequence.unwrap();
     let sequence = std::sync::Arc::make_mut(&mut session.project).sequence_mut(active).unwrap();
-    sequence.find_item_mut(ClipId(clip)).unwrap().1.duration = filmcraft_time::Tick(frame);
+    sequence.find_item_mut(ClipId(clip)).unwrap().1.duration = snipefilm_time::Tick(frame);
     d.frames(3);
     let (_, _, y) = d.edges(clip);
     for edge in ["In", "Out"] {

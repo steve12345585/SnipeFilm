@@ -519,7 +519,7 @@ pub struct FindState {
 }
 
 /// The marker search of a Find in the Markers scope.
-fn marker_query(f: &FindState) -> Result<filmcraft_project::find::markers::MarkerQuery> {
+fn marker_query(f: &FindState) -> Result<snipefilm_project::find::markers::MarkerQuery> {
     let text = f.query.rows.iter().find(|r| !r.text.is_empty()).map(|r| r.text.as_str()).unwrap_or_default();
     let p = json!({"text": text, "in": f.within, "caseSensitive": f.query.case_sensitive, "color": f.color, "kind": f.kind});
     crate::marker_find::query_p(&p, "edit.find")

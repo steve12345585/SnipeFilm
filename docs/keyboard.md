@@ -24,7 +24,7 @@ tables, no conflicts in SnipeFilm Default or the Premiere preset, keys pressed i
 Choose **Edit ▸ Keyboard Shortcuts… ▸ Edit (A B T, F9 F10)** for a layout based on
 [DaVinci Resolve's Edit page](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Editors-Guide.pdf).
 Switching shortcut sets leaves the workspace and theme alone. Save any changes to a custom set
-before switching. Choose **FilmCraft Default** to restore the usual shortcuts.
+before switching. Choose **SnipeFilm Default** to restore the usual shortcuts.
 
 | Action | Windows and Linux | macOS |
 |---|---|---|
@@ -38,10 +38,10 @@ before switching. Choose **FilmCraft Default** to restore the usual shortcuts.
 | Clear selected Timeline clips and leave a gap | Backspace | Delete (⌫) |
 | Ripple delete selected Timeline clips and close the gap | Delete | Forward Delete (⌦) or Fn+Delete |
 
-T selects FilmCraft's Ripple Edit tool. Roll, Slip and Slide remain separate tools.
+T selects SnipeFilm's Ripple Edit tool. Roll, Slip and Slide remain separate tools.
 The two deletion shortcuts above apply when the Timeline has focus. See the
-[agreed key mapping](https://github.com/storytold/filmcraft/issues/6090#issuecomment-7685393612)
-and the [Edit page decision in #6107](https://github.com/storytold/filmcraft/issues/6107#resolve-edit-page-decision),
+[agreed key mapping](https://github.com/steve12345585/SnipeFilm/issues/6090#issuecomment-7685393612)
+and the [Edit page decision in #6107](https://github.com/steve12345585/SnipeFilm/issues/6107#resolve-edit-page-decision),
 which follows the [DaVinci Resolve 21.1 Reference Manual, chapter 43, pp. 909–910](https://documents.blackmagicdesign.com/UserManuals/DaVinciResolveReferenceManual.pdf#page=909).
 Other panels keep their own shortcuts. Undo restores the clips and their positions.
 On keyboards that use the function row for system controls, you may need Fn for F9 and F10.

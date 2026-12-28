@@ -813,7 +813,7 @@ fn resolve_new_points(effects: &mut [EffectInstance], frame: (u32, u32), source:
             e.params.entry(p.id.to_string()).or_insert_with(|| Param::new(p.default.clone()));
         }
         let intrinsic = def.intrinsic;
-        filmcraft_project::resolve_frame_auto_points(e, if intrinsic { frame } else { source });
+        snipefilm_project::resolve_frame_auto_points(e, if intrinsic { frame } else { source });
     }
 }
 
@@ -1049,7 +1049,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
     // exactly as `presets.apply` does, so they are neither stored nor counted as extras.
     let mut effects: Vec<_> = instantiate(&preset, &target, size)
         .into_iter()
-        .filter(|e| e.def().is_some_and(|d| (d.kind == filmcraft_project::EffectKind::Audio) == is_audio_track))
+        .filter(|e| e.def().is_some_and(|d| (d.kind == snipefilm_project::EffectKind::Audio) == is_audio_track))
         .collect();
     resolve_new_points(&mut effects, frame, size);
     let Some(pos) = effects.iter().position(|e| e.effect == effect) else {
@@ -1075,7 +1075,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
         if layer.uid != 0 {
             used.insert(layer.uid);
         }
-        if let Some(filmcraft_project::graphic_design::PinTarget::Layer(uid)) = layer.pin.as_ref().map(|pin| &pin.to)
+        if let Some(snipefilm_project::graphic_design::PinTarget::Layer(uid)) = layer.pin.as_ref().map(|pin| &pin.to)
             && *uid != 0
         {
             used.insert(*uid);
@@ -1088,7 +1088,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
     let mut extras = effects;
     let label = format!("Apply Preset {}", preset.name);
     s.edit_sequence(&label, |q, _, _| {
-        let (_, it) = q.find_item_mut(clip).ok_or(filmcraft_edit::EditError::NoItem(clip))?;
+        let (_, it) = q.find_item_mut(clip).ok_or(snipefilm_edit::EditError::NoItem(clip))?;
         let Some(slot) = it.effects.get_mut(index) else { return Err(bad("presets.applyEffect", "the effect is gone")) };
         if slot.effect != effect {
             return Err(bad("presets.applyEffect", "the effect changed while applying the preset"));
@@ -1104,7 +1104,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
         // no analysis: the flag is only meaningful together with a stored analysis.
         for e in &mut batch {
             if let Some(param) = e.params.get_mut("stabilize") {
-                param.value = filmcraft_project::ParamValue::Bool(false);
+                param.value = snipefilm_project::ParamValue::Bool(false);
                 param.keyframes.clear();
             }
         }
@@ -1114,7 +1114,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
         let preset_uids: std::collections::BTreeSet<u64> =
             batch.iter().filter_map(|e| e.layer.as_ref().map(|layer| layer.uid)).filter(|uid| *uid != 0).collect();
         for e in &batch {
-            if let Some(filmcraft_project::graphic_design::PinTarget::Layer(uid)) = e.layer.as_ref().and_then(|layer| layer.pin.as_ref()).map(|pin| &pin.to)
+            if let Some(snipefilm_project::graphic_design::PinTarget::Layer(uid)) = e.layer.as_ref().and_then(|layer| layer.pin.as_ref()).map(|pin| &pin.to)
                 && *uid != 0
                 && !preset_uids.contains(uid)
             {
@@ -1137,7 +1137,7 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
             // metadata is created for it, so pins and template controls keep their target.
             if let Some(keep) = keep_uid.filter(|keep| *keep != 0) {
                 if replacement.layer.is_none() {
-                    replacement.layer = Some(Box::new(filmcraft_project::graphic_design::LayerExtra::default()));
+                    replacement.layer = Some(Box::new(snipefilm_project::graphic_design::LayerExtra::default()));
                 }
                 if let Some(layer) = replacement.layer.as_mut() {
                     let old = layer.uid;
@@ -1173,10 +1173,10 @@ fn apply_effect(s: &mut Session, p: &Value) -> Result<Value> {
         }
         for e in &mut batch {
             if let Some(pin) = e.layer.as_mut().and_then(|layer| layer.pin.as_mut())
-                && let filmcraft_project::graphic_design::PinTarget::Layer(uid) = pin.to
+                && let snipefilm_project::graphic_design::PinTarget::Layer(uid) = pin.to
                 && let Some(&new) = remap.get(&uid)
             {
-                pin.to = filmcraft_project::graphic_design::PinTarget::Layer(new);
+                pin.to = snipefilm_project::graphic_design::PinTarget::Layer(new);
             }
         }
         let mut batch = batch.into_iter();

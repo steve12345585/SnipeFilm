@@ -246,12 +246,12 @@ pub fn cue_times(capture_start: Tick, record_start: Tick) -> Vec<Tick> {
 }
 
 /// Mono 32-bit float WAV, through the shared PCM writer (`craft-audio`'s `pcm_export`, via
-/// `filmcraft-export`): the canonical float header (with `fact` chunk, RF64 past 4 GiB) and
+/// `snipefilm-export`): the canonical float header (with `fact` chunk, RF64 past 4 GiB) and
 /// non-finite samples sanitised the way exports sanitise them. Empty when the writer refuses
 /// (a zero rate, or a size even RF64 cannot hold): callers import or file the bytes, and an
 /// empty file fails there instead of a silently malformed one.
 pub fn write_wav_f32(samples: &[f32], rate: u32) -> Vec<u8> {
-    filmcraft_export::write_wav(samples, 1, rate, filmcraft_export::SampleFormat::Float32).unwrap_or_default()
+    snipefilm_export::write_wav(samples, 1, rate, snipefilm_export::SampleFormat::Float32).unwrap_or_default()
 }
 
 // ------------------------------------------------------------------------------------- commands

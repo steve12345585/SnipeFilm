@@ -1,5 +1,5 @@
 use super::{BTreeSet, FrameRate, ItemId, ItemKind, MediaClip, Project, Session, Tick, TimeRange, TrackItem, Value, item_p, json};
-use filmcraft_project::marked_end;
+use snipefilm_project::marked_end;
 
 // ---------------------------------------------------------------------------------------------
 // helpers
@@ -194,7 +194,7 @@ pub(super) fn retime_effect(e: &mut snipefilm_project::EffectInstance, from: &Tr
 }
 
 /// Keyframe times of an effect instance shifted / scaled from clip `from` to clip `to` (media time).
-pub(super) fn retime_effect(e: &mut filmcraft_project::EffectInstance, from: &TrackItem, to: &TrackItem, scale: bool) {
+pub(super) fn retime_effect(e: &mut snipefilm_project::EffectInstance, from: &TrackItem, to: &TrackItem, scale: bool) {
     let map = retimed(from, to, scale);
     for p in e.params.values_mut() {
         for k in &mut p.keyframes {

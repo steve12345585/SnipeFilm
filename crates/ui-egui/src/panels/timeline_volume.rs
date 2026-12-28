@@ -106,7 +106,7 @@ pub(crate) struct VolumesDrag {
 impl VolumesDrag {
     /// The drag that starts on the line of `clip` at `from` dB; `None` when no other selected clip has a Volume to move
     /// with it, so the drag is that line's alone.
-    pub(crate) fn begin(session: &filmcraft_engine::Session, id: GestureId, clip: ClipId, from: f64) -> Option<Self> {
+    pub(crate) fn begin(session: &snipefilm_engine::Session, id: GestureId, clip: ClipId, from: f64) -> Option<Self> {
         let selection = &session.state.selection;
         let seq = session.active_sequence().filter(|_| selection.contains(&clip))?;
         let items = || seq.audio_tracks.iter().filter(|t| !t.locked).flat_map(|t| &t.items).filter(|it| selection.contains(&it.id) && level(it).is_some());
@@ -204,8 +204,8 @@ mod tests {
         let line = clip_line(&it).unwrap();
         assert_eq!(line.points, vec![(it.start, position(0.0)), (it.end(), position(0.0))]);
         let param = it.effect_mut("volume").unwrap().param_mut("level").unwrap();
-        param.put_keyframe(Tick(0), filmcraft_project::ParamValue::Float(-12.0));
-        param.put_keyframe(Tick(5000), filmcraft_project::ParamValue::Float(0.0));
+        param.put_keyframe(Tick(0), snipefilm_project::ParamValue::Float(-12.0));
+        param.put_keyframe(Tick(5000), snipefilm_project::ParamValue::Float(0.0));
         let curve = clip_line(&it).unwrap();
         assert!(curve.keys.is_empty());
         assert!(curve.points.len() > 2);
@@ -249,8 +249,8 @@ mod tests {
         for reverse in [false, true] {
             let mut it = clip(1.0, reverse);
             let level = it.effect_mut("volume").unwrap().param_mut("level").unwrap();
-            level.put_keyframe(Tick(500), filmcraft_project::ParamValue::Float(-18.0));
-            level.put_keyframe(Tick(3500), filmcraft_project::ParamValue::Float(0.0));
+            level.put_keyframe(Tick(500), snipefilm_project::ParamValue::Float(-18.0));
+            level.put_keyframe(Tick(3500), snipefilm_project::ParamValue::Float(0.0));
             let sample = waveform_gain(&it);
             assert_ne!(sample(Tick(1000)), sample(Tick(4999)));
             for time in [1000, 1500, 3000, 4999] {

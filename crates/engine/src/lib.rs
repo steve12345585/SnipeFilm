@@ -248,11 +248,11 @@ pub trait Services: Send + Sync {
     /// when it is missing). `None` where the host keeps no modification times: in the browser a
     /// file only says it is there, so a look at it can never show it unchanged. The default looks
     /// at the file system's own record of the file natively.
-    fn file_stamp(&self, path: &str) -> std::io::Result<Option<filmcraft_project::FileStamp>> {
+    fn file_stamp(&self, path: &str) -> std::io::Result<Option<snipefilm_project::FileStamp>> {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let meta = std::fs::metadata(path)?;
-            Ok(meta.modified().ok().map(|t| filmcraft_project::FileStamp::new(meta.len(), t)))
+            Ok(meta.modified().ok().map(|t| snipefilm_project::FileStamp::new(meta.len(), t)))
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -325,7 +325,7 @@ impl Services for FsServices {
     }
     fn write_file_with(&self, path: &str, fill: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>) -> std::io::Result<()> {
         // Streamed into the same atomic temp file, so a failure leaves the old file in place.
-        filmcraft_format::atomic_write_with(std::path::Path::new(path), |file| {
+        snipefilm_format::atomic_write_with(std::path::Path::new(path), |file| {
             let mut out = std::io::BufWriter::new(file);
             fill(&mut out)?;
             std::io::Write::flush(&mut out)
@@ -396,7 +396,7 @@ impl Services for FsServices {
 fn publish_new(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
     match std::fs::symlink_metadata(path) {
         Ok(_) => Err(std::io::ErrorKind::AlreadyExists.into()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => filmcraft_format::atomic_write_new(path, data),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => snipefilm_format::atomic_write_new(path, data),
         Err(e) => Err(e),
     }
 }
@@ -1101,7 +1101,7 @@ impl Session {
         self.demo_epoch == Some(self.document_epoch) && self.path.is_none()
     }
 
-    /// Import the files a launch was asked to open (`filmcraft clip.mp4`). Opening a file just to look at
+    /// Import the files a launch was asked to open (`snipefilm clip.mp4`). Opening a file just to look at
     /// it is not an edit: a fresh project (the demo or an empty one, with no file of its own) that was
     /// clean stays clean, so closing the window right away does not ask to save. A project opened from a
     /// file, or one with unsaved changes, stays modified: the import is not on disk.
@@ -1781,7 +1781,7 @@ impl Session {
     }
 
     /// [`Self::source`], with the identity of the file supplying its audio, from that one lookup.
-    pub fn source_and_audio_path(&self, item: ItemId) -> Option<(filmcraft_media::SharedSource, String)> {
+    pub fn source_and_audio_path(&self, item: ItemId) -> Option<(snipefilm_media::SharedSource, String)> {
         self.media.source_and_audio_path(&self.project, item, &*self.services)
     }
 

@@ -19,8 +19,8 @@ fn linked_cut() -> (Session, [(ClipId, ClipId); 2]) {
 
 #[test]
 fn shortened_fades_leave_the_neighbour_or_gap_visible_and_undo_together() {
-    use filmcraft_project::{Transition, TransitionId};
-    use filmcraft_render::{RenderOptions, plan};
+    use snipefilm_project::{Transition, TransitionId};
+    use snipefilm_render::{RenderOptions, plan};
 
     for ripple in [true, false] {
         let mut s = Session::default();
@@ -33,12 +33,12 @@ fn shortened_fades_leave_the_neighbour_or_gap_visible_and_undo_together() {
         let track = &s.active_sequence().unwrap().video_tracks[0];
         let (track, red, green) = (track.id, track.items[0].id, track.items[1].id);
         s.edit_sequence("Add fade", |seq, ctx, _| {
-            filmcraft_edit::add_transition(
+            snipefilm_edit::add_transition(
                 seq,
                 track,
                 Transition {
                     id: TransitionId(0),
-                    effect: filmcraft_project::find_effect("cross_dissolve").unwrap().instance(),
+                    effect: snipefilm_project::find_effect("cross_dissolve").unwrap().instance(),
                     start: Tick::ZERO,
                     duration: rate.tick_of(6),
                     from: None,

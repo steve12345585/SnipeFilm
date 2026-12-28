@@ -504,7 +504,7 @@ fn the_open_project_s_recent_row_closes_it_and_stays_listed() {
     assert!(!d.row_cells("a.fcproj").iter().any(|c| c == "Open"));
     // "Open" stands in the date's place, not over it, and the date is in its tip. The files' details are read off the UI
     // thread, so they land a few passes after the names.
-    let size = filmcraft_engine::media_browser::format_size(std::fs::metadata(&a).unwrap().len());
+    let size = snipefilm_engine::media_browser::format_size(std::fs::metadata(&a).unwrap().len());
     d.wait_until("the files' details", |d| d.row_cells("a.fcproj").contains(&size));
     assert_eq!(d.row_cells("b.fcproj").len(), d.row_cells("a.fcproj").len(), "one text to a column: {:?}", d.row_cells("b.fcproj"));
     let dated = |tip: String| tip.strip_prefix("This project is open. Saved: ").is_some_and(|date| !date.is_empty());

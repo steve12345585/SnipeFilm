@@ -97,7 +97,7 @@ fn the_source_monitor_follows_its_paused_resolution_too() {
 #[test]
 fn cpu_performance_auto_refines_on_pause_and_keeps_manual_resolution() {
     use craft_preview_policy::Mode;
-    use filmcraft_ui_egui::state::PlaybackRes;
+    use snipefilm_ui_egui::state::PlaybackRes;
     let mut d = Driver::demo();
     let w = d.harness.state().session.active_sequence().unwrap().settings.width as usize;
     let monitor = &mut d.harness.state_mut().ui.program;

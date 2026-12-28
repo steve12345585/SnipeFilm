@@ -354,7 +354,7 @@ pub fn usage(p: &Project, id: ItemId) -> (usize, usize) {
 }
 
 /// The Proxy column's words for a media item with no proxy, with one, and with a stale one
-/// ([`filmcraft_project::MediaClip::proxy_is_stale`]), in English: the Project panel translates
+/// ([`snipefilm_project::MediaClip::proxy_is_stale`]), in English: the Project panel translates
 /// them, and its proxy badge shows the stale words too, so the column and the badge agree.
 pub const PROXY_WORDS: [&str; 3] = ["None", "Attached", "Out of date"];
 
@@ -374,7 +374,7 @@ pub fn cell(p: &Project, it: &ProjectItem, column: &str) -> (String, SortKey) {
         Some(t) => (tc(t), SortKey::Num(t.0 as f64)),
         None => (String::new(), SortKey::Num(f64::MIN)),
     };
-    let start = media.map_or(Tick::ZERO, filmcraft_project::MediaClip::timecode_start);
+    let start = media.map_or(Tick::ZERO, snipefilm_project::MediaClip::timecode_start);
     let (offset, dur) = match &it.kind {
         ItemKind::Subclip { range, .. } => (range.start, range.duration),
         _ => (Tick::ZERO, it.duration()),

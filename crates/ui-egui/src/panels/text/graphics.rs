@@ -80,7 +80,7 @@ fn follow_ids() -> (egui::Id, egui::Id, egui::Id) {
 /// Keeps the Graphics list's record of the selection current while another Text tab is shown, so
 /// returning to the Graphics tab neither follows a selection that did not change nor misses a
 /// clip that was deselected and selected again meanwhile (that one is left to follow).
-pub(super) fn track_selection(app: &FilmcraftApp, ui: &egui::Ui) {
+pub(super) fn track_selection(app: &SnipeFilmApp, ui: &egui::Ui) {
     let (previous_id, follow_id, _) = follow_ids();
     let sel_clips = &app.session.state.selection;
     let previous: Option<Arc<Vec<ClipId>>> = ui.data(|d| d.get_temp(previous_id));
@@ -117,9 +117,9 @@ pub(super) fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: egui::Rect) 
     let listed = |clip: &ClipId| listed_clips.contains(clip);
     // Selected layers belong to the first selected graphic clip, the one graphics commands act on
     // (it may hold only shape layers, in which case no text row is narrowed to a layer).
-    let primary_clip = sel_clips.iter().copied().find(|&clip| filmcraft_engine::graphics::is_graphic(&app.session, seq, clip));
+    let primary_clip = sel_clips.iter().copied().find(|&clip| snipefilm_engine::graphics::is_graphic(&app.session, seq, clip));
     let layer_clip = primary_clip.filter(|&clip| {
-        let layers = seq.find_item(clip).map_or(0, |(_, it)| filmcraft_project::graphic::layer_indices(&it.effects).len());
+        let layers = seq.find_item(clip).map_or(0, |(_, it)| snipefilm_project::graphic::layer_indices(&it.effects).len());
         sel_layers.iter().any(|&layer| layer < layers)
     });
     // The other clips' rows are selected as a whole clip.
@@ -145,7 +145,7 @@ pub(super) fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: egui::Rect) 
     };
     // Follow a graphic clip that joined the selection (a click, or one added with Shift). A newer
     // one replaces a reveal that is still waiting for its row to show or a text field to let go.
-    let waiting: Option<(filmcraft_project::ItemId, ClipId)> = ui.data(|d| d.get_temp(follow_id));
+    let waiting: Option<(snipefilm_project::ItemId, ClipId)> = ui.data(|d| d.get_temp(follow_id));
     let mut follow =
         added.map(|clip| (sequence, clip)).or_else(|| waiting.filter(|&(seq, clip)| seq == sequence && sel_clips.contains(&clip) && listed(&clip)));
     let actions = Rc::new(RefCell::new(Vec::<(String, Value)>::new()));
@@ -277,7 +277,7 @@ pub(super) fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: egui::Rect) 
                 d.insert_temp(follow_id, target);
             }
             None => {
-                d.remove::<(filmcraft_project::ItemId, ClipId)>(follow_id);
+                d.remove::<(snipefilm_project::ItemId, ClipId)>(follow_id);
             }
         }
     });

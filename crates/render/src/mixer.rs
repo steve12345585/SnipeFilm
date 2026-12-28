@@ -905,7 +905,7 @@ pub fn mix_graph(project: &Project, seq: &Sequence, start: i64, frames: usize, s
             // Share a bounded pair of workers across plays, including scrubbing.
             rayon::ThreadPoolBuilder::new()
                 .num_threads(2)
-                .thread_name(|i| format!("filmcraft-audio-track-{i}"))
+                .thread_name(|i| format!("snipefilm-audio-track-{i}"))
                 .build()
                 .inspect_err(|e| log::warn!("Live mixer using shared workers: {e}"))
                 .ok()

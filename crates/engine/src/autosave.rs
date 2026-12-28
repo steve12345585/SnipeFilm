@@ -607,25 +607,25 @@ pub fn default_data_dir() -> Option<PathBuf> {
         return Some(root.to_path_buf());
     }
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    if let Some(d) = env("SNIPEFILM_DATA_DIR").or_else(|| env("FILMCRAFT_DATA_DIR")) {
+    if let Some(d) = env("SNIPEFILM_DATA_DIR").or_else(|| env("SNIPEMOTION_DATA_DIR")) {
         return Some(d);
     }
     if let Some(d) = std::env::current_exe().ok().and_then(|exe| exe.parent().and_then(portable_data_dir)) {
         return Some(d);
     }
-    // Adopt a FilmCraft-era data directory when no SnipeFilm one exists yet.
+    // Adopt a SnipeFilm-era data directory when no SnipeFilm one exists yet.
     let adopt = |new: PathBuf, legacy: PathBuf| if new.exists() || !legacy.exists() { new } else { legacy };
     if cfg!(target_os = "macos") {
         return env("HOME").map(|h| {
-            adopt(h.join("Library/Application Support/SnipeFilm"), h.join("Library/Application Support/FilmCraft"))
+            adopt(h.join("Library/Application Support/SnipeFilm"), h.join("Library/Application Support/SnipeFilm"))
         });
     }
     if cfg!(windows) {
-        return env("APPDATA").map(|h| adopt(h.join("SnipeFilm"), h.join("FilmCraft")));
+        return env("APPDATA").map(|h| adopt(h.join("SnipeFilm"), h.join("SnipeFilm")));
     }
     env("XDG_DATA_HOME")
-        .map(|d| (d.join("snipefilm"), d.join("filmcraft")))
-        .or_else(|| env("HOME").map(|h| (h.join(".local/share/snipefilm"), h.join(".local/share/filmcraft"))))
+        .map(|d| (d.join("snipefilm"), d.join("snipefilm")))
+        .or_else(|| env("HOME").map(|h| (h.join(".local/share/snipefilm"), h.join(".local/share/snipefilm"))))
         .map(|(new, legacy)| adopt(new, legacy))
 }
 
@@ -745,11 +745,11 @@ pub fn scan_candidates(data_dir: &Path, skip: Option<&Path>) -> Vec<RecoveryCand
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-const CHECKPOINT: &[u8] = b"FilmCraft checkpoint 1\n";
+const CHECKPOINT: &[u8] = b"SnipeFilm checkpoint 1\n";
 
 #[cfg(not(target_arch = "wasm32"))]
 fn publish_pointer(path: &Path, pointer: &[u8], confirm: impl FnOnce() -> io::Result<()>) -> io::Result<()> {
-    filmcraft_format::atomic_write_no_follow(path, pointer)?;
+    snipefilm_format::atomic_write_no_follow(path, pointer)?;
     // A rename alone cannot authorize deleting the last recoverable generation.
     confirm()
 }
@@ -757,14 +757,14 @@ fn publish_pointer(path: &Path, pointer: &[u8], confirm: impl FnOnce() -> io::Re
 #[cfg(all(test, unix))]
 #[test]
 fn failed_pointer_sync_keeps_both_checkpoint_generations() {
-    use filmcraft_format::project_folder::{CheckpointStore, load_checkpoint};
+    use snipefilm_format::project_folder::{CheckpointStore, load_checkpoint};
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();
     let path = dir.join(SNAPSHOT);
     let write = |name: &str, confirm: fn() -> io::Result<()>| {
         // Starting a new store forces a new file, just like compaction.
         CheckpointStore::new(dir)
-            .write(&Arc::new(filmcraft_project::Project::new(name)), |checkpoint| publish_pointer(&path, &serde_json::to_vec(checkpoint)?, confirm))
+            .write(&Arc::new(snipefilm_project::Project::new(name)), |checkpoint| publish_pointer(&path, &serde_json::to_vec(checkpoint)?, confirm))
     };
     let read = || serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     write("Previous", || Ok(())).unwrap();
@@ -1154,7 +1154,7 @@ struct Worker {
     /// Revision currently in the journal (0 = none) / last auto-saved revision.
     journaled: u64,
     #[cfg(not(target_arch = "wasm32"))]
-    checkpoints: Option<filmcraft_format::project_folder::CheckpointStore>,
+    checkpoints: Option<snipefilm_format::project_folder::CheckpointStore>,
     space_retry: SpaceRetry,
     autosaved: u64,
     first_pending: Option<Instant>,

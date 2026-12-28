@@ -213,8 +213,8 @@ fn copied_look(s: &mut Session) -> (TrackItem, TrackItem) {
     let (seq, from) = (s.state.active_sequence.unwrap(), clip(s, a));
     let mut p = (*s.project).clone();
     let scale = p.sequence_mut(seq).unwrap().find_item_mut(ClipId(a)).unwrap().1.effect_mut("motion").unwrap().param_mut("scale").unwrap();
-    scale.put_keyframe(from.source_in, filmcraft_project::ParamValue::Float(100.0));
-    scale.put_keyframe(from.source_out(), filmcraft_project::ParamValue::Float(200.0));
+    scale.put_keyframe(from.source_in, snipefilm_project::ParamValue::Float(100.0));
+    scale.put_keyframe(from.source_out(), snipefilm_project::ParamValue::Float(200.0));
     s.project = std::sync::Arc::new(p);
     select(s, &[a]);
     s.execute("edit.copy", json!({})).unwrap();
@@ -289,8 +289,8 @@ fn paste_attributes_takes_the_label_and_markers_when_asked() {
     s.execute("edit.label.rose", json!({})).unwrap();
     let (seq, from) = (s.state.active_sequence.unwrap(), clip(&s, a));
     let mut p = (*s.project).clone();
-    let id = filmcraft_project::MarkerId(p.alloc_id());
-    p.sequence_mut(seq).unwrap().find_item_mut(ClipId(a)).unwrap().1.markers.push(filmcraft_project::Marker {
+    let id = snipefilm_project::MarkerId(p.alloc_id());
+    p.sequence_mut(seq).unwrap().find_item_mut(ClipId(a)).unwrap().1.markers.push(snipefilm_project::Marker {
         url: String::new(),
         author: String::new(),
         custom_color: None,
@@ -330,8 +330,8 @@ fn paste_attributes_keeps_markers_that_share_a_name_and_a_time() {
     let (seq, from) = (s.state.active_sequence.unwrap(), clip(&s, a));
     let mut p = (*s.project).clone();
     for comment in ["first take", "second take"] {
-        let id = filmcraft_project::MarkerId(p.alloc_id());
-        p.sequence_mut(seq).unwrap().find_item_mut(ClipId(a)).unwrap().1.markers.push(filmcraft_project::Marker {
+        let id = snipefilm_project::MarkerId(p.alloc_id());
+        p.sequence_mut(seq).unwrap().find_item_mut(ClipId(a)).unwrap().1.markers.push(snipefilm_project::Marker {
             url: String::new(),
             author: String::new(),
             custom_color: None,
@@ -576,7 +576,7 @@ fn duplicate_copies_an_items_metadata_and_split_marks_but_not_its_freeform_card(
     assert_eq!(dup.name, format!("{} Copy", before.name));
     // whatever else an item carries (label, colour, content, a field added later) goes with the copy too
     let unchanged =
-        filmcraft_project::ProjectItem { id: before.id, created: before.created, name: before.name.clone(), metadata: before.metadata.clone(), ..dup };
+        snipefilm_project::ProjectItem { id: before.id, created: before.created, name: before.name.clone(), metadata: before.metadata.clone(), ..dup };
     assert_eq!(unchanged, before, "the copy differs from its source only in its id, creation order, name and Freeform card");
 
     s.execute("edit.undo", json!({})).unwrap();
@@ -1598,7 +1598,7 @@ fn add_edit_never_leaves_a_piece_shorter_than_a_frame() {
     let frame = s.sequence_rate().tick_of(1).0;
     let at = |hundredths: i64| frame * hundredths / 100;
     let edge = Tick(at(8375));
-    s.edit_sequence("Cut", |q, ctx, _| Ok(filmcraft_edit::razor(q, &[], edge, ctx))).unwrap();
+    s.edit_sequence("Cut", |q, ctx, _| Ok(snipefilm_edit::razor(q, &[], edge, ctx))).unwrap();
     let (left, right) = (v1(&s)[0].id, v1(&s)[1].id);
     for (command, select) in [("sequence.addEdit", true), ("sequence.addEdit", false), ("sequence.addEditAllTracks", false)] {
         // 83.6 cuts on frame 84, 0.25 of a frame into the right piece; 83.4 on frame 83, 0.75 of a
@@ -1625,7 +1625,7 @@ fn add_edit_still_cuts_audio_next_to_an_edge_between_frames() {
     s.execute("timeline.place", json!({"item": item, "track": "A1", "frame": 0})).unwrap();
     let frame = s.sequence_rate().tick_of(1).0;
     let edge = Tick(frame * 8375 / 100);
-    s.edit_sequence("Cut", |q, ctx, _| Ok(filmcraft_edit::razor(q, &[], edge, ctx))).unwrap();
+    s.edit_sequence("Cut", |q, ctx, _| Ok(snipefilm_edit::razor(q, &[], edge, ctx))).unwrap();
     let a1 = |s: &Session| s.active_sequence().unwrap().audio_tracks[0].items.clone();
     let right = a1(&s)[1].id;
     for (command, select) in [("sequence.addEdit", true), ("sequence.addEdit", false), ("sequence.addEditAllTracks", false)] {

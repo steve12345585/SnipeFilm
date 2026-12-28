@@ -118,8 +118,8 @@ fn reset_and_set_param_leave_the_vr_projection_pan_sign_alone() {
             e.params.remove("reference_sign");
             let pan = e.params.get_mut("pan").unwrap();
             pan.keyframes = vec![
-                filmcraft_project::Keyframe::new(start, ParamValue::Float(0.0)),
-                filmcraft_project::Keyframe::new(start + filmcraft_time::Tick::from_seconds_f64(1.0), ParamValue::Float(90.0)),
+                snipefilm_project::Keyframe::new(start, ParamValue::Float(0.0)),
+                snipefilm_project::Keyframe::new(start + snipefilm_time::Tick::from_seconds_f64(1.0), ParamValue::Float(90.0)),
             ];
             Ok(pan.keyframes.iter().map(|k| k.time).collect::<Vec<_>>())
         })
@@ -152,8 +152,8 @@ fn reset_and_set_param_leave_the_rotate_3d_tilt_sign_alone() {
             e.params.remove("reference_sign");
             for axis in ["rot_x", "rot_y"] {
                 e.params.get_mut(axis).unwrap().keyframes = vec![
-                    filmcraft_project::Keyframe::new(start, ParamValue::Float(0.0)),
-                    filmcraft_project::Keyframe::new(start + filmcraft_time::Tick::from_seconds_f64(1.0), ParamValue::Float(30.0)),
+                    snipefilm_project::Keyframe::new(start, ParamValue::Float(0.0)),
+                    snipefilm_project::Keyframe::new(start + snipefilm_time::Tick::from_seconds_f64(1.0), ParamValue::Float(30.0)),
                 ];
             }
             Ok(e.params["rot_x"].keyframes.iter().map(|k| k.time).collect::<Vec<_>>())
@@ -343,10 +343,10 @@ fn warp_stabilizer_is_button_driven_and_parameter_changes_stop_it() {
     assert!(!saved.steps.is_empty());
     assert!(saved.width > 0 && saved.height > 0);
     let item = s.active_sequence().unwrap().find_item(ClipId(clip)).unwrap().1.clone();
-    assert_eq!(saved.clip, filmcraft_render::vfx::clip_key(&item));
+    assert_eq!(saved.clip, snipefilm_render::vfx::clip_key(&item));
     // it survives a project round trip (reopening on this or another computer)
-    let bytes = filmcraft_format::encode(&s.project, false);
-    let back = filmcraft_format::decode(&bytes).unwrap().project;
+    let bytes = snipefilm_format::encode(&s.project, false);
+    let back = snipefilm_format::decode(&bytes).unwrap().project;
     let reopened = back.sequence(s.state.active_sequence.unwrap()).unwrap().find_item(ClipId(clip)).unwrap().1.effects[idx].analysis.clone();
     assert_eq!(reopened, Some(saved), "the saved analysis is written to the project file");
     // touching any other parameter stops it, clears the flag and drops the analysis
@@ -418,7 +418,7 @@ fn lens_distortion_fill_alpha_refuses_new_keys_and_allows_removing_old_ones() {
     let plant = |s: &mut crate::Session| {
         s.edit_sequence("Old keys", |q, _, _| {
             let (_, it) = q.find_item_mut(ClipId(clip)).unwrap();
-            it.effects[idx].params.get_mut("fill_alpha").unwrap().put_keyframe(filmcraft_time::Tick(0), ParamValue::Bool(false));
+            it.effects[idx].params.get_mut("fill_alpha").unwrap().put_keyframe(snipefilm_time::Tick(0), ParamValue::Bool(false));
             Ok(())
         })
         .unwrap();

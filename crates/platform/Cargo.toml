@@ -71,7 +71,7 @@ libloading = "0.8"
 
 [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
 ash = "0.38"
-filmcraft-gpu = { workspace = true }
+snipefilm-gpu = { workspace = true }
 pollster = "1"
 wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "wgsl"] }
 

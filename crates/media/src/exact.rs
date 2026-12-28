@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use filmcraft_frame::{AudioBuffer, VideoFrame};
+use snipefilm_frame::{AudioBuffer, VideoFrame};
 
 use crate::{AudioStreamInfo, FrameRequest, MediaInfo, MediaSource, Result, SharedSource, cancel, raw};
 

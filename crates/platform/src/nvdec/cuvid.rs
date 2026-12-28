@@ -229,7 +229,7 @@ impl State {
         status(unsafe { (self.api.map)(self.decoder, info.picture_index, &mut address, &mut pitch, &mut proc) }, "cuvidMapVideoFrame64")?;
         self.mapped.set(Some(address));
         let mapped = Mapped { api: self.api, decoder: self.decoder, address, outstanding: &self.mapped, active: true };
-        let resident = if self.codec == cudaVideoCodec_H264 && filmcraft_frame::wants_resident_nv12() {
+        let resident = if self.codec == cudaVideoCodec_H264 && snipefilm_frame::wants_resident_nv12() {
             super::vulkan::receive(&mut self.vulkan, address, pitch, self.coded, self.geometry)
         } else {
             None

@@ -172,7 +172,7 @@ fn edit_preset_switches_tools_and_source_edits_and_preserves_other_panels() {
         }
         assert_eq!(deletes(&s), original);
         assert_eq!(runs(&s.shortcuts, "Shift+Delete", Some("Timeline"), platform).as_deref(), Some("edit.rippleDelete"));
-        s.execute("shortcuts.loadPreset", json!({"name":"FilmCraft Default"})).unwrap();
+        s.execute("shortcuts.loadPreset", json!({"name":"SnipeFilm Default"})).unwrap();
         assert_eq!(runs(&s.shortcuts, ",", Some("Timeline"), platform).as_deref(), Some("source.insert"));
         assert_eq!(runs(&s.shortcuts, "Delete", Some("Timeline"), platform).as_deref(), Some("edit.clear"));
     }
@@ -709,7 +709,7 @@ fn lost(set: &str, command: &str, keys: &str, runs: &str) -> DroppedKey {
     DroppedKey { set: set.into(), command: command.into(), keys: norm(keys), panel: None, runs: runs.into() }
 }
 
-/// #1737: the files of a FilmCraft from before the defaults left `⌃M` out off macOS have it and Export's `⌘M`, one key
+/// #1737: the files of a SnipeFilm from before the defaults left `⌃M` out off macOS have it and Export's `⌘M`, one key
 /// there. Export keeps it, as does any other Command key; the keys the user chose stay; and it is told once.
 #[test]
 fn old_files_leave_ctrl_m_to_export_off_macos() {
@@ -717,7 +717,7 @@ fn old_files_leave_ctrl_m_to_export_off_macos() {
         let dir = temp_dir(&format!("ctrl-m-{platform:?}"));
         let folder = dir.join("Keyboard Shortcuts");
         std::fs::create_dir_all(&folder).unwrap();
-        let active = json!({"format": "filmcraft-keyboard-shortcuts", "version": 1, "name": "FilmCraft Default", "modified": true, "bindings": [
+        let active = json!({"format": "snipefilm-keyboard-shortcuts", "version": 1, "name": "SnipeFilm Default", "modified": true, "bindings": [
             {"command": "markers.addRangeInOut", "keys": "Ctrl+M"}, {"command": "markers.addRangeInOut", "keys": "Cmd+Alt+F9"}, {"command": "mode.export", "keys": "Cmd+M"},
             {"command": "markers.addRange", "keys": "Ctrl+Shift+M"}, {"command": "markers.goPrev", "keys": "Cmd+Shift+M"},
             {"command": "edit.undo", "keys": "Cmd+Alt+Z"}]});
@@ -849,7 +849,7 @@ fn only_the_control_key_leaves_a_command_that_also_has_the_command_key() {
 #[test]
 fn an_imported_set_leaves_ctrl_m_to_export_and_says_so() {
     let dir = temp_dir("ctrl-m-import");
-    let old = json!({"format": "filmcraft-keyboard-shortcuts", "name": "Mine",
+    let old = json!({"format": "snipefilm-keyboard-shortcuts", "name": "Mine",
         "bindings": [{"command": "markers.addRangeInOut", "keys": "Ctrl+M"}, {"command": "mode.export", "keys": "Cmd+M"}]})
     .to_string();
     let new = set_json("Mine", &[("markers.addRangeInOut", &["Ctrl+M"])]);
@@ -904,7 +904,7 @@ fn premiere_marker_shortcuts_clear_one_or_all_and_undo() {
         let mut s = Session { shortcuts: Shortcuts::for_platform(platform), ..Session::default() };
         s.execute("file.newSequence", json!({"fps": 25, "width": 640, "height": 360})).unwrap();
         s.shortcuts.load_preset(crate::shortcuts::PREMIERE_PRESET).unwrap();
-        for time in [0, filmcraft_time::TICKS_PER_SECOND] {
+        for time in [0, snipefilm_time::TICKS_PER_SECOND] {
             s.execute("markers.add", json!({"time": time, "target": "program"})).unwrap();
         }
         let original = s.active_sequence().unwrap().markers.clone();

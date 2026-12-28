@@ -189,7 +189,7 @@ fn transcode_with_file(
     let bitrate_kbps =
         ((info.video.as_ref().map_or(1920 * 1080, |v| v.width * v.height) as f64 * (preset.scale * preset.scale) as f64) / 200.0).max(800.0) as u32;
     let mut p = Project::new("transcode");
-    let item = p.add_item(name, filmcraft_project::Label::Iris, ItemKind::Media(Box::new(c)), None);
+    let item = p.add_item(name, snipefilm_project::Label::Iris, ItemKind::Media(Box::new(c)), None);
     let seq = p.new_sequence("transcode", st, usize::from(has_v), usize::from(has_a), None);
     // the opened source's length, not the project's stored one: a project can claim any duration
     let range = range.unwrap_or(TimeRange { start: Tick::ZERO, duration: src.info().duration });
@@ -228,7 +228,7 @@ fn transcode_with_file(
     let tc_dropped = match (file_start, start_tc) {
         (None, _) => None,
         (Some(_), None) => Some("its start is out of a timecode track's range".to_string()),
-        (Some(_), Some(_)) if !filmcraft_export::timecode_track_supported(rate) => Some(format!("a timecode track can't count {} fps", rate.as_f64())),
+        (Some(_), Some(_)) if !snipefilm_export::timecode_track_supported(rate) => Some(format!("a timecode track can't count {} fps", rate.as_f64())),
         (Some(_), Some(_)) => None,
     };
     let settings = ExportSettings {
@@ -509,7 +509,7 @@ fn items_param(s: &Session, p: &Value) -> Vec<ItemId> {
 /// What a transcode of a file described by `info` writes under `preset`, and the extension its
 /// file takes: the preset's format with video, else WAV. One rule for both, so a file is named for
 /// what it holds.
-pub(crate) fn output_format(info: &filmcraft_media::MediaInfo, preset: &Preset) -> (Format, &'static str) {
+pub(crate) fn output_format(info: &snipefilm_media::MediaInfo, preset: &Preset) -> (Format, &'static str) {
     if info.video.is_some() { (preset.format, preset.extension) } else { (Format::Wav, "wav") }
 }
 
@@ -634,7 +634,7 @@ fn start_job(s: &mut Session, label: String, work: Vec<(ItemId, ReservedOutput, 
         *res.lock().unwrap_or_else(|x| x.into_inner()) = Some(r);
     };
     // guarded inside its turn, so a job that panics is marked finished before the next one starts
-    let run = crate::export_tools::guard_job(job.progress.clone(), job.result.clone(), move || filmcraft_export::on_own_threads(0, run));
+    let run = crate::export_tools::guard_job(job.progress.clone(), job.result.clone(), move || snipefilm_export::on_own_threads(0, run));
     // its turn first, on the job's thread, so a queued job holds no pool of threads while it waits
     // (a job cancelled while it waits raises the same flag the loop above checks); the ticket lets
     // the next job go when this one is done
@@ -738,7 +738,7 @@ pub fn poll(s: &mut Session) {
 /// started, and the records prove that the copy `out` was encoded from is the file the item records
 /// now ([`FileRecord::describes`]). It compares those states only, from the project: an item linked
 /// away and back to the same, unchanged file passes, and so does one whose original went missing
-/// while the job ran, as nothing read it since; a file written over that FilmCraft hasn't read
+/// while the job ran, as nothing read it since; a file written over that SnipeFilm hasn't read
 /// again since is not seen.
 pub(crate) fn unchanged_since_start(p: &Project, out: &JobOutput, started: &[(ItemId, String, Tick)]) -> bool {
     let Some((_, path, dur)) = started.iter().find(|(i, ..)| *i == out.item) else { return true };

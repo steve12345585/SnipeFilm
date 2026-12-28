@@ -747,7 +747,7 @@ struct RestorePending(bool);
 impl Drop for RestorePending {
     fn drop(&mut self) {
         if self.0 {
-            filmcraft_media::pending::mark();
+            snipefilm_media::pending::mark();
         }
     }
 }
@@ -756,9 +756,9 @@ impl Drop for RestorePending {
 /// deferred reads propagate `Err` to stop the request at once, while ordinary I/O errors return
 /// `Ok(None)` so the target packet can still be concealed without caching.
 pub(crate) fn read_preroll<T>(read: impl FnOnce() -> Result<T>) -> Result<Option<T>> {
-    let _restore = RestorePending(filmcraft_media::pending::take());
+    let _restore = RestorePending(snipefilm_media::pending::take());
     let result = read();
-    let deferred = filmcraft_media::pending::is_set();
+    let deferred = snipefilm_media::pending::is_set();
     match result {
         Ok(data) => Ok(Some(data)),
         Err(e) if deferred => Err(e),

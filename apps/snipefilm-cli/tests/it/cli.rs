@@ -299,7 +299,7 @@ fn a_link_sharing_a_lock_file_with_its_file_does_not_wait_on_itself() {
     json_out(&cli(&["--demo", "--save-as", real.to_str().unwrap(), "exec", "file.newBin", "name=start"]));
     let link = dir.join(format!("{prefix}-link.fcproj"));
     std::os::unix::fs::symlink(real.file_name().unwrap(), &link).unwrap();
-    let mut child = crate::filmcraft_command()
+    let mut child = crate::snipefilm_command()
         .args(["--project", link.to_str().unwrap(), "--save", "exec", "file.newBin", "name=long"])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -337,7 +337,7 @@ fn runs_through_two_crossed_links_do_not_wait_on_each_other() {
     let held = hold_lock(&dir, &b);
     let run = |link: &std::path::Path| {
         let args = ["--project", link.to_str().unwrap(), "--save", "exec", "file.newBin", "name=crossed"];
-        crate::filmcraft_command().args(args).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap()
+        crate::snipefilm_command().args(args).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap()
     };
     // with a lock of its own, the run through link b waits for that lock first and gets it first
     let through_b = run(&link_b);
@@ -377,7 +377,7 @@ fn two_writers_through_one_link_keep_every_saved_edit() {
     // The first writer takes the lock, reads the project and starts editing. Its results fill the
     // pipe this test doesn't read yet, so it stops there with the lock held and its edits unsaved.
     let names: Vec<String> = (0..2000).map(|i| format!("first-{i}")).collect();
-    let mut first = crate::filmcraft_command()
+    let mut first = crate::snipefilm_command()
         .args(["--project", link, "--save", "run", "-"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -395,7 +395,7 @@ fn two_writers_through_one_link_keep_every_saved_edit() {
     // root writes it anyway, and then the second writer is no different from the first
     let skip = std::fs::OpenOptions::new().write(true).open(&file_lock).is_ok();
     let second = (!skip).then(|| {
-        crate::filmcraft_command()
+        crate::snipefilm_command()
             .args(["--project", link, "--save", "exec", "file.newBin", "name=second-writer"])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -492,7 +492,7 @@ fn a_missing_project_gets_no_lock_file_and_keeps_its_error() {
 fn a_run_that_stops_saves_nothing_and_says_so() {
     let (dir, proj) = lock_test_project("run-stops");
     let run = |args: &[&str], script: &str| {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_filmcraft-cli"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_snipefilm-cli"))
             .args(["--project", &proj])
             .args(args)
             .args(["run", "-"])
@@ -613,7 +613,7 @@ fn run_waits_for_background_jobs() {
     ]
     .map(|line| format!("{line}\n"))
     .concat();
-    let mut child = crate::filmcraft_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut child = crate::snipefilm_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
     let o = child.wait_with_output().unwrap();
     let stdout = String::from_utf8_lossy(&o.stdout);
@@ -633,7 +633,7 @@ fn run_waits_when_a_lines_params_are_null() {
         [json!({"id": "export.queue.add", "params": {"path": queued.to_str().unwrap(), "format": "wav"}}), json!({"id": "export.queue.start", "params": null})]
             .map(|line| format!("{line}\n"))
             .concat();
-    let mut child = crate::filmcraft_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut child = crate::snipefilm_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
     let o = child.wait_with_output().unwrap();
     let stdout = String::from_utf8_lossy(&o.stdout);
@@ -663,7 +663,7 @@ fn run_and_exec_keep_an_explicit_wait_false() {
     ]
     .map(|line| format!("{line}\n"))
     .concat();
-    let mut child = crate::filmcraft_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut child = crate::snipefilm_command().args(["--demo", "run", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
     let o = child.wait_with_output().unwrap();
     let stdout = String::from_utf8_lossy(&o.stdout);

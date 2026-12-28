@@ -132,7 +132,7 @@ impl GraphicsTextHost {
         self.props.text.char_indices().take_while(|(start, ch)| *start + ch.len_utf8() <= byte).count()
     }
     fn columns(&self) -> Vec<Range<usize>> {
-        filmcraft_text::layout::hard_paragraphs(&self.props.text).into_iter().map(|(start, column)| start..start + column.len()).collect()
+        snipefilm_text::layout::hard_paragraphs(&self.props.text).into_iter().map(|(start, column)| start..start + column.len()).collect()
     }
     fn point(&self, x: f32, y: f32) -> Point {
         let p = self.matrix.apply(Vec2::new(f64::from(x), f64::from(y)));

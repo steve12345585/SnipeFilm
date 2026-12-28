@@ -9,8 +9,8 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use craft_audio::aac::{AudioSpecificConfig, ProgramConfig};
-use filmcraft_isobmff::{Brand, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
-use filmcraft_media::MediaSource;
+use snipefilm_isobmff::{Brand, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
+use snipefilm_media::MediaSource;
 
 use crate::Mp4Source;
 

@@ -381,7 +381,7 @@ fn poster_frame_and_export_frame() {
 fn a_subclip_poster_frame_lands_on_the_frame_its_movie_takes() {
     let (mut s, media, direct, nested) = crate::media_test_util::subclip_chain(10, 90);
     let rate = s.project.item_rate(media);
-    assert_ne!(rate, filmcraft_time::FrameRate::default(), "the movie carries a rate of its own");
+    assert_ne!(rate, snipefilm_time::FrameRate::default(), "the movie carries a rate of its own");
     // a third of the way into media frame 40
     let t = rate.tick_of(40) + Tick(rate.frame_duration().0 / 3);
     let poster = |s: &mut Session, item: ItemId| s.execute("clip.setPosterFrame", json!({"item": item.0, "time": t.0})).unwrap()["posterFrame"].clone();

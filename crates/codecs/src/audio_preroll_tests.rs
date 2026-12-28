@@ -2,17 +2,17 @@
 //!
 //! A non-sequential audio request resets the decoder and primes it with the packets before the
 //! target. When one of those reads failed (an I/O error, or a web Blob read deferred with
-//! [`filmcraft_media::pending`]), the target was decoded without its pre-roll and cached, so every
+//! [`snipefilm_media::pending`]), the target was decoded without its pre-roll and cached, so every
 //! retry returned the same wrong samples. The read must be retried on the next request instead.
 
 use std::io::{self, Cursor};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use filmcraft_isobmff::{Brand, CodecConfig, FourCc, Mp4Writer, OpusConfig, SampleEntry, TrackConfig, WriteSample, WriterOptions};
-use filmcraft_matroska::{MkvWriter, MuxOptions, TrackKind, TrackSpec};
-use filmcraft_media::reader::ByteReader;
-use filmcraft_media::{MediaSource, pending};
+use snipefilm_isobmff::{Brand, CodecConfig, FourCc, Mp4Writer, OpusConfig, SampleEntry, TrackConfig, WriteSample, WriterOptions};
+use snipefilm_matroska::{MkvWriter, MuxOptions, TrackKind, TrackSpec};
+use snipefilm_media::reader::ByteReader;
+use snipefilm_media::{MediaSource, pending};
 
 use crate::{MkvSource, Mp4Source, OggSource};
 
@@ -138,7 +138,7 @@ fn failed_preroll_read_is_retried_not_cached() {
 /// frame borrows from the one before it at most (the bit reservoir) and decodes right only after
 /// that one.
 pub(crate) fn mp3_frames() -> Vec<Vec<u8>> {
-    let noise = |seed| filmcraft_testkit::cuts::noise(RATE as usize, seed).into_iter().map(|v| v * 0.5).collect::<Vec<f32>>();
+    let noise = |seed| snipefilm_testkit::cuts::noise(RATE as usize, seed).into_iter().map(|v| v * 0.5).collect::<Vec<f32>>();
     let (l, r) = (noise(5), noise(9));
     let mut enc = craft_audio::mp3::Encoder::new(craft_audio::mp3::Config::cbr(RATE, 2, 128)).unwrap();
     let mut stream = enc.encode(&[&l, &r]);
@@ -182,7 +182,7 @@ const OPUS_FRAMES: usize = 48_000;
 const OPUS_WARM: i64 = 60;
 
 fn opus_packets(n: usize) -> Vec<Vec<u8>> {
-    let noise = filmcraft_testkit::cuts::noise(n * 120, 6);
+    let noise = snipefilm_testkit::cuts::noise(n * 120, 6);
     noise
         .chunks(120)
         .map(|c| {

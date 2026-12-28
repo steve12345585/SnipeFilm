@@ -446,10 +446,10 @@ fn track_json(s: &Session, t: &CaptionTrack, index: usize) -> Value {
     })
 }
 
-/// `q`'s start timecode label read as a time ([`filmcraft_captions::label_time`]): what SCC and MCC
+/// `q`'s start timecode label read as a time ([`snipefilm_captions::label_time`]): what SCC and MCC
 /// time codes count from on export, and are counted back from on import.
-pub(crate) fn start_label(q: &filmcraft_project::Sequence) -> Tick {
-    filmcraft_captions::label_time(q.start_timecode, q.settings.frame_rate, q.settings.drop_frame)
+pub(crate) fn start_label(q: &snipefilm_project::Sequence) -> Tick {
+    snipefilm_captions::label_time(q.start_timecode, q.settings.frame_rate, q.settings.drop_frame)
 }
 
 fn export(s: &mut Session, p: &Value) -> Result<Value> {
@@ -471,19 +471,19 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// The end of an MCC with a packet on every frame (`option` asked for it) up to `end`, for
-/// [`WriteOptions::every_frame_until`](filmcraft_captions::WriteOptions::every_frame_until). MCC is
+/// [`WriteOptions::every_frame_until`](snipefilm_captions::WriteOptions::every_frame_until). MCC is
 /// written at 29.97 fps, so there is one packet per video frame only when `rate`, the sequence's or
 /// the export's, is 29.97 fps: any other rate is refused, as is another format or more than the 24
 /// hours an MCC time code counts.
-pub(crate) fn every_frame_until(cmd: &str, option: &str, format: Format, rate: filmcraft_time::FrameRate, end: Tick) -> Result<Tick> {
-    let mcc = filmcraft_captions::mcc::RATE;
+pub(crate) fn every_frame_until(cmd: &str, option: &str, format: Format, rate: snipefilm_time::FrameRate, end: Tick) -> Result<Tick> {
+    let mcc = snipefilm_captions::mcc::RATE;
     if format != Format::Mcc {
         return Err(bad(cmd, format!("`{option}` is for MCC files, not {}", format.name())));
     }
     if rate != mcc {
         return Err(bad(cmd, format!("`{option}` needs {mcc} video, as MCC is written at {mcc}, and this is {rate}")));
     }
-    if end > mcc.tick_of(filmcraft_captions::mcc::MAX_PADDED_FRAMES) {
+    if end > mcc.tick_of(snipefilm_captions::mcc::MAX_PADDED_FRAMES) {
         return Err(bad(cmd, format!("`{option}` covers at most 24 hours, and this is longer")));
     }
     Ok(end)
@@ -491,11 +491,11 @@ pub(crate) fn every_frame_until(cmd: &str, option: &str, format: Format, rate: f
 
 /// Write `doc` to `path` as it is made, so an MCC with a packet on every frame of a long programme
 /// is never held in memory. Returns the bytes written.
-pub(crate) fn write_streamed(s: &Session, path: &str, doc: &Document, format: Format, opts: filmcraft_captions::WriteOptions) -> std::io::Result<u64> {
+pub(crate) fn write_streamed(s: &Session, path: &str, doc: &Document, format: Format, opts: snipefilm_captions::WriteOptions) -> std::io::Result<u64> {
     let mut bytes = 0u64;
     s.services.write_file_with(path, &mut |out: &mut dyn std::io::Write| -> std::io::Result<()> {
         let mut out = Counted { inner: out, bytes: 0 };
-        filmcraft_captions::write_to(&mut out, doc, format, opts)?;
+        snipefilm_captions::write_to(&mut out, doc, format, opts)?;
         bytes = out.bytes;
         Ok(())
     })?;

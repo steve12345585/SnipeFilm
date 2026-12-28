@@ -9,7 +9,7 @@ use craft::keymap::{Platform, Trigger};
 use craft::menu::shortcuts::{CapNames, ConflictMode, DialogFit, Format, HostedShortcuts, KeyboardPlace, Layout, Options, Outcome};
 use craft::ui::dialog::DialogResult;
 use craft::ui::notices::{NoticeCenter, NoticeEnd, PostedNotice};
-use filmcraft_engine::shortcuts::DroppedKey;
+use snipefilm_engine::shortcuts::DroppedKey;
 use serde_json::Value;
 
 use crate::SnipeFilmApp;
@@ -103,7 +103,7 @@ pub(crate) fn poll(app: &mut SnipeFilmApp, ctx: &egui::Context) {
 const NAMED_KEYS: usize = 5;
 
 /// What to say about the keys taken out of shortcut sets: a line for each, the first [`NAMED_KEYS`] of them.
-fn dropped_lines(app: &FilmcraftApp, dropped: &[DroppedKey]) -> Vec<String> {
+fn dropped_lines(app: &SnipeFilmApp, dropped: &[DroppedKey]) -> Vec<String> {
     let label = |id: &str| app.session.shortcuts.command(id).map_or_else(|| id.to_owned(), |c| I18N.t(lang(), &c.label).to_owned());
     let line = |key: &DroppedKey| {
         let keys = Trigger::parse(&key.keys).map_or_else(|_| key.keys.clone(), |t| t.display(Platform::current()));
@@ -121,7 +121,7 @@ fn dropped_lines(app: &FilmcraftApp, dropped: &[DroppedKey]) -> Vec<String> {
 /// posts nothing, so the next real pass posts it. The keys stay pending while the card is up: [`ends`] marks the ones
 /// the card names told once the user is done with it (keys added meanwhile get a card of their own), and a card the
 /// window's limit dropped is posted again.
-fn tell_dropped(app: &mut FilmcraftApp, ctx: &egui::Context) {
+fn tell_dropped(app: &mut SnipeFilmApp, ctx: &egui::Context) {
     if app.shortcuts_notice.is_some() || app.session.shortcuts.dropped().is_empty() || !crate::notices::has_room(ctx) {
         return;
     }
@@ -135,7 +135,7 @@ fn tell_dropped(app: &mut FilmcraftApp, ctx: &egui::Context) {
 /// Acts on the ends the one `NoticeCenter` reported this pass, for the card of [`tell_dropped`] only: a card the
 /// window's limit dropped is posted again once there is room, with the keys still pending; a close, an expiry, an
 /// action or Don't Show Again tells them. Runs in the frame, right after the window showed its cards.
-pub(crate) fn ends(app: &mut FilmcraftApp, ends: &[NoticeEnd]) {
+pub(crate) fn ends(app: &mut SnipeFilmApp, ends: &[NoticeEnd]) {
     let Some((id, told)) = app.shortcuts_notice else { return };
     for end in ends {
         match end {

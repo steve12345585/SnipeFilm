@@ -25,7 +25,7 @@ pub struct Frame {
 }
 
 pub(super) fn enabled() -> bool {
-    !matches!(std::env::var("FILMCRAFT_NVENC_GPU_INPUT").as_deref(), Ok("off"))
+    !matches!(std::env::var("SNIPEMOTION_NVENC_GPU_INPUT").as_deref(), Ok("off"))
 }
 
 /// Select the ordinary export adapter with the extensions needed for CUDA sharing, if supported.

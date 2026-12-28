@@ -16,12 +16,12 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     name: "SnipeFilm",
     tagline: "Video editing, color and sound",
     repo: "steve12345585/SnipeFilm",
-    former_ids: &["filmcraft"],
-    former_names: &["FilmCraft"],
+    former_ids: &["snipefilm"],
+    former_names: &["SnipeFilm"],
     developer: "Snipe Group Limited",
     bundle_id_override: Some("com.snipebrowser.snipefilm"),
 
-    ..craft::update::suite::FILMCRAFT
+    ..craft::update::suite::SNIPEMOTION
 };
 
 /// Raises the deliberate fault of `ui.debug.injectPanic` (`panic_next_frame`), which checks that the UI pass's

@@ -468,7 +468,7 @@ mod tests {
         let mut heard = 0;
         for clip in &clips {
             app.session.execute("source.open", serde_json::json!({"item": clip.0})).unwrap();
-            let mut scrub = |app: &mut FilmcraftApp, seconds: f64, hold: bool| {
+            let mut scrub = |app: &mut SnipeFilmApp, seconds: f64, hold: bool| {
                 now += 0.02;
                 app.session.execute("source.setPlayhead", serde_json::json!({"time": Tick::from_seconds_f64(seconds).0})).unwrap();
                 app.scrub_tick(now, true, hold);

@@ -225,7 +225,7 @@ fn caption_style_strip_keeps_its_groups_whole_in_a_narrow_panel() {
     for ((window, scale, expected), outline) in sizes.into_iter().flat_map(|size| [(size, false), (size, true)]) {
         let session = demo_session();
         let (tx, rx) = channel();
-        let app = FilmcraftApp::new(session, &egui::Context::default()).with_control(rx);
+        let app = SnipeFilmApp::new(session, &egui::Context::default()).with_control(rx);
         let harness = build(builder().allow_missing_glyphs().with_size(egui::vec2(window, 980.0)).with_pixels_per_point(scale), app);
         let mut d = start(Driver { harness, tx });
         d.ok("ui.set", json!({"workspace": "Captions and Graphics"}));

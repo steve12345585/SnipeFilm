@@ -134,7 +134,7 @@ pub(crate) fn selected_clips(app: &SnipeFilmApp) -> Vec<(ClipId, TrackItem, Trac
         {
             for pd in &def.params {
                 if !e.params.contains_key(pd.id) {
-                    e.params.insert(pd.id.to_owned(), filmcraft_project::Param::new(pd.default.clone()));
+                    e.params.insert(pd.id.to_owned(), snipefilm_project::Param::new(pd.default.clone()));
                 }
             }
         }

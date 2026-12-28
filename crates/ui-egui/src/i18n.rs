@@ -349,12 +349,12 @@ pub(crate) struct WebFontRequest {
 /// web build embeds no Simplified Chinese face (its CJK faces are kept out of the served set), so
 /// Chinese waits for the host's fetch unless the fonts already draw it. Japanese (embedded) and
 /// Korean (served by `served_faces`) do not come through here.
-pub(crate) fn needs_web_font(app: &crate::FilmcraftApp, code: &str) -> bool {
+pub(crate) fn needs_web_font(app: &crate::SnipeFilmApp, code: &str) -> bool {
     code == "zh-cn" && app.hooks.request_language_font.is_some() && !app.font_source.has_web_chinese()
 }
 
 /// Whether a host font request for a language is pending (the interface has not changed yet).
-pub(crate) fn web_font_pending(app: &crate::FilmcraftApp) -> bool {
+pub(crate) fn web_font_pending(app: &crate::SnipeFilmApp) -> bool {
     app.pending_web_font.is_some()
 }
 

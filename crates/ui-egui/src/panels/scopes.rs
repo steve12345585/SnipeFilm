@@ -73,7 +73,7 @@ const HDR_INTERVAL: std::time::Duration = std::time::Duration::from_millis(100);
 
 /// A scope signal the worker made, and whether it holds PQ code values.
 struct SignalOut {
-    source: (u64, filmcraft_project::ItemId),
+    source: (u64, snipefilm_project::ItemId),
     signal: Arc<Signal>,
     pq: bool,
 }
@@ -148,7 +148,7 @@ pub(super) struct ScopePicture {
 /// Pick one source for the whole grid. A pending GPU picture must never enqueue
 /// CPU trace computation, including when a vectorscope shares a grid with levels.
 pub(super) fn scope_picture(
-    app: &mut FilmcraftApp,
+    app: &mut SnipeFilmApp,
     ctx: &egui::Context,
     slot: &str,
     frame: Option<i64>,
@@ -421,7 +421,7 @@ impl Levels {
 }
 
 struct WorkerCounts {
-    source: (u64, Option<filmcraft_project::ItemId>),
+    source: (u64, Option<snipefilm_project::ItemId>),
     counts: ScopeCounts,
 }
 
@@ -683,12 +683,12 @@ mod tests {
     /// Without a GPU, a paused seek keeps the last readings on screen until the new frame's signal lands.
     #[test]
     fn a_paused_software_seek_keeps_the_last_counts_until_the_new_ones_arrive() {
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", serde_json::json!({})).expect("demo sequence");
         let ctx = egui::Context::default();
         crate::framework::install_headless(&ctx);
         ctx.enable_accesskit();
-        let mut app = FilmcraftApp::new(session, &ctx);
+        let mut app = SnipeFilmApp::new(session, &ctx);
         let st = ScopesState::default();
         let shown = [ScopeKind::VectorscopeYuv];
         // one pass: the signal picked and the readings the scope announces

@@ -698,7 +698,7 @@ fn resolve_param(
         }
     }
     // Lens Distortion's unnamed parameters follow the reference's order, which has Prism FX at 3 and 4
-    // (not in FilmCraft: dropped) before Fill Alpha at 5 and Fill Color at 6.
+    // (not in SnipeFilm: dropped) before Fill Alpha at 5 and Fill Color at 6.
     if key.is_empty() && effect_id == "lens_distortion" {
         let target = match index {
             0 => "curvature",
@@ -1299,7 +1299,7 @@ mod tests {
     /// controls (idx 3 and 4) are dropped and do not land on Fill Alpha and Fill Color (idx 5 and 6).
     #[test]
     fn lens_distortion_unnamed_params_follow_the_reference_order() {
-        let def = filmcraft_project::find_effect("lens_distortion").unwrap();
+        let def = snipefilm_project::find_effect("lens_distortion").unwrap();
         let at = |index| resolve_param(def, "lens_distortion", "", 0, index, "", &HashSet::new());
         assert_eq!([at(0), at(1), at(2)], [Some("curvature"), Some("v_decentering"), Some("h_decentering")]);
         assert_eq!([at(3), at(4)], [None, None]);

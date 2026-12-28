@@ -411,7 +411,7 @@ fn transcribe(d: &mut Driver, _: &Forms, menu: &str, key: &str) {
     // the app transcribes in the background (#2517): its result is stored when the job finishes
     for _ in 0..400 {
         d.frames(1);
-        if filmcraft_engine::transcript::running_job(&d.app().session).is_none() {
+        if snipefilm_engine::transcript::running_job(&d.app().session).is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -571,7 +571,7 @@ fn make_subclip_uses_the_focused_timeline_cut_over_the_loaded_source() {
         d.ok("ui.dialog.set", json!({"dialog": "top", "fields": [{"field": "name", "value": name}]}));
         d.ok("ui.dialog.confirm", json!({"dialog": "top"}));
         d.frames(3);
-        let id = filmcraft_engine::project::ItemId(d.item_named(name));
+        let id = snipefilm_engine::project::ItemId(d.item_named(name));
         let item = d.app().session.project.item(id).unwrap();
         let ItemKind::Subclip { parent, range, .. } = &item.kind else { panic!("expected a subclip") };
         assert_eq!((*parent, range.start, range.end()), (original.item, clip.source_in, clip.source_out()));
@@ -586,7 +586,7 @@ fn make_subclip_uses_the_focused_timeline_cut_over_the_loaded_source() {
     d.ok("ui.dialog.set", json!({"dialog": "top", "fields": [{"field": "name", "value": "From the source"}]}));
     d.ok("ui.dialog.confirm", json!({"dialog": "top"}));
     d.frames(3);
-    let id = filmcraft_engine::project::ItemId(d.item_named("From the source"));
+    let id = snipefilm_engine::project::ItemId(d.item_named("From the source"));
     let item = d.app().session.project.item(id).unwrap();
     let ItemKind::Subclip { parent, .. } = &item.kind else { panic!("expected a subclip") };
     assert_eq!(*parent, other);
@@ -609,7 +609,7 @@ fn make_subclip_confirms_the_bounds_the_dialog_shows_after_the_clip_was_trimmed(
     d.ok("ui.dialog.set", json!({"dialog": "top", "fields": [{"field": "name", "value": "As shown"}]}));
     d.ok("ui.dialog.confirm", json!({"dialog": "top"}));
     d.frames(3);
-    let id = filmcraft_engine::project::ItemId(d.item_named("As shown"));
+    let id = snipefilm_engine::project::ItemId(d.item_named("As shown"));
     let item = d.app().session.project.item(id).unwrap();
     let ItemKind::Subclip { range, .. } = &item.kind else { panic!("expected a subclip") };
     assert_eq!((range.start, range.end()), (clip.source_in, clip.source_out()));

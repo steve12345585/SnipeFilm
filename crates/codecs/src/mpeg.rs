@@ -351,7 +351,7 @@ impl MpegSource {
         let rate = self.info.frame_rate();
         let drop = tc.drop_frame && rate.supports_drop_frame();
         self.info.start_timecode =
-            Some(filmcraft_time::fields_to_frames(tc.hours.into(), tc.minutes.into(), tc.seconds.into(), tc.pictures.into(), rate, drop));
+            Some(snipefilm_time::fields_to_frames(tc.hours.into(), tc.minutes.into(), tc.seconds.into(), tc.pictures.into(), rate, drop));
         self.info.drop_frame_timecode = drop;
     }
 
@@ -1070,13 +1070,13 @@ mod tests {
         armed: std::sync::atomic::AtomicBool,
     }
 
-    impl filmcraft_media::reader::ByteReader for DeferAt {
+    impl snipefilm_media::reader::ByteReader for DeferAt {
         fn len(&self) -> u64 {
             self.data.len() as u64
         }
         fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
             if (offset..offset + buf.len() as u64).contains(&self.at) && self.armed.load(std::sync::atomic::Ordering::SeqCst) {
-                return Err(filmcraft_media::pending::would_block());
+                return Err(snipefilm_media::pending::would_block());
             }
             let s = offset as usize;
             buf.copy_from_slice(self.data.get(s..s + buf.len()).ok_or(std::io::ErrorKind::UnexpectedEof)?);
@@ -1106,9 +1106,9 @@ mod tests {
         let reader = Arc::new(DeferAt { data, at, armed: false.into() });
         let source = MpegSource::open_reader("seek.vob", reader.clone()).unwrap();
         reader.armed.store(true, std::sync::atomic::Ordering::SeqCst);
-        let _ = filmcraft_media::pending::take();
+        let _ = snipefilm_media::pending::take();
         let got = source.audio(start, 500, 48_000);
-        assert!(!filmcraft_media::pending::take(), "the request was deferred on the previous unit");
+        assert!(!snipefilm_media::pending::take(), "the request was deferred on the previous unit");
         assert_eq!(got.unwrap().channels, want);
     }
 
@@ -1120,13 +1120,13 @@ mod tests {
         armed: std::sync::atomic::AtomicBool,
     }
 
-    impl filmcraft_media::reader::ByteReader for DeferFrom {
+    impl snipefilm_media::reader::ByteReader for DeferFrom {
         fn len(&self) -> u64 {
             self.data.len() as u64
         }
         fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
             if offset >= self.from && self.armed.load(std::sync::atomic::Ordering::SeqCst) {
-                return Err(filmcraft_media::pending::would_block());
+                return Err(snipefilm_media::pending::would_block());
             }
             let s = offset as usize;
             buf.copy_from_slice(self.data.get(s..s + buf.len()).ok_or(std::io::ErrorKind::UnexpectedEof)?);
@@ -1159,12 +1159,12 @@ mod tests {
         let reader = Arc::new(DeferFrom { data, from, armed: false.into() });
         let source = MpegSource::open_reader("seek.vob", reader.clone()).unwrap();
         reader.armed.store(true, std::sync::atomic::Ordering::SeqCst);
-        let _ = filmcraft_media::pending::take();
+        let _ = snipefilm_media::pending::take();
         let _ = source.audio(start, 2, 48_000);
-        assert!(filmcraft_media::pending::take(), "the next unit's read was not deferred");
+        assert!(snipefilm_media::pending::take(), "the next unit's read was not deferred");
         reader.armed.store(false, std::sync::atomic::Ordering::SeqCst);
         let got = source.audio(start, 2, 48_000).unwrap().channels;
-        assert!(!filmcraft_media::pending::take());
+        assert!(!snipefilm_media::pending::take());
         assert_eq!(got, want);
     }
 

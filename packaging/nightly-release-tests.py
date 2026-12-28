@@ -367,7 +367,7 @@ class TrustedSourcePreparation(unittest.TestCase):
     def test_sonar_classifies_only_the_exact_packaging_fixture_runners(self):
         source = (ROOT / "sonar-project.properties").read_text()
         self.assertEqual(re.findall(r"(?m)^sonar.sources=(.*)$", source), ["."])
-        self.assertEqual(re.findall(r"(?m)^sonar.tests=(.*)$", source), ["packaging,apps/filmcraft-web/tests"])
+        self.assertEqual(re.findall(r"(?m)^sonar.tests=(.*)$", source), ["packaging,apps/snipefilm-web/tests"])
         inclusions = re.findall(r"(?m)^sonar.test.inclusions=(.*)$", source)
         self.assertEqual(len(inclusions), 1)
         entries = inclusions[0].split(",")
@@ -375,7 +375,7 @@ class TrustedSourcePreparation(unittest.TestCase):
                     "packaging/macos/nightly_plist_tests.py", "packaging/macos/nightly_sign_tests.py",
                     "packaging/windows/nightly-package-tests.ps1",
                     "packaging/windows/nightly-signing-tests.ps1", "packaging/nightly-release-tests.py",
-                    "apps/filmcraft-web/tests/smoke.mjs"}
+                    "apps/snipefilm-web/tests/smoke.mjs"}
         self.assertEqual(set(entries), expected, "classify exact fixtures, never production helpers or wildcard scope")
         self.assertEqual(len(entries), len(expected), "duplicate fixture classification")
 
@@ -867,7 +867,7 @@ class LinuxNightlyLaunchers(unittest.TestCase):
     def profile_root(self, name, source, box, env):
         """Runs one launcher with an argv recorder as its GUI and returns the profile root it named."""
         tree = box / name.replace("/", "-")
-        gui = {"tarball": "filmcraft-bin", "arch": ".filmcraft-nightly/filmcraft", "apprun": "usr/bin/filmcraft"}
+        gui = {"tarball": "snipefilm-bin", "arch": ".snipefilm-nightly/snipefilm", "apprun": "usr/bin/snipefilm"}
         recorder = tree / gui.get(name, "gui")
         recorder.parent.mkdir(parents=True, exist_ok=True)
         recorder.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
@@ -899,7 +899,7 @@ class LinuxNightlyLaunchers(unittest.TestCase):
                 home.mkdir(parents=True)
                 (box / "home").symlink_to("var/home")
                 linked = box / "home/some one"
-                below = "filmcraft-nightly/profile"
+                below = "snipefilm-nightly/profile"
                 # A new account, with no data folder yet, then the same one with it in place.
                 for _ in range(2):
                     root = self.profile_root(name, source, box, {"HOME": linked})
@@ -913,12 +913,12 @@ class LinuxNightlyLaunchers(unittest.TestCase):
         for name, source in self.launchers().items():
             with self.subTest(launcher=name), tempfile.TemporaryDirectory() as temp:
                 box = Path(temp).resolve()
-                below = "filmcraft-nightly/profile"
+                below = "snipefilm-nightly/profile"
                 # A link below the data folder: the app's fence sees it and refuses.
                 data = box / "data"
                 data.mkdir()
                 (box / "elsewhere").mkdir()
-                (data / "filmcraft-nightly").symlink_to(box / "elsewhere")
+                (data / "snipefilm-nightly").symlink_to(box / "elsewhere")
                 env = {"HOME": box, "XDG_DATA_HOME": data}
                 self.assertEqual(self.profile_root(name, source, box, env), str(data / below))
                 # A data folder on a drive that isn't there must not be created on this one.

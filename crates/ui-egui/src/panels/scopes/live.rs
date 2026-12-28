@@ -1,5 +1,5 @@
-//! Map FilmCraft's scope controls and selected picture to the shared GPU renderer.
-use super::{ColorSpace, FilmcraftApp, FrameKey, LEVEL_ROWS, ParadeType, Rect, Scale, ScopeKind, ScopesState, WaveformType, frame_signal, hash_of, polar};
+//! Map SnipeFilm's scope controls and selected picture to the shared GPU renderer.
+use super::{ColorSpace, SnipeFilmApp, FrameKey, LEVEL_ROWS, ParadeType, Rect, Scale, ScopeKind, ScopesState, WaveformType, frame_signal, hash_of, polar};
 use craft_scopes::{
     self as shared,
     gpu::{Sampling, ScopeSettings},
@@ -49,7 +49,7 @@ fn settings(kind: ScopeKind, space: ColorSpace, st: &ScopesState, pq: bool) -> S
 }
 
 pub(super) fn textures(
-    app: &mut FilmcraftApp,
+    app: &mut SnipeFilmApp,
     ctx: &egui::Context,
     slot: &str,
     frame: i64,
@@ -136,7 +136,7 @@ pub(super) fn paint(ui: &egui::Ui, area: Rect, shown: &[ScopeKind], textures: &[
 }
 
 // Both GPU clouds use Cb right, Cr up with red at the matrix's red angle.
-// Transform only the four texture corners, just like FilmCraft's target boxes.
+// Transform only the four texture corners, just like SnipeFilm's target boxes.
 // The first and last texel centres span ±VECTOR_EXTENT.
 fn vector_mesh(square: Rect, red: f32, texture: egui::TextureId, tint: egui::Color32) -> egui::Mesh {
     let n = shared::Params::default().vector_size as f32;
@@ -155,7 +155,7 @@ fn vector_mesh(square: Rect, red: f32, texture: egui::TextureId, tint: egui::Col
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filmcraft_scopes as sc;
+    use snipefilm_scopes as sc;
 
     #[test]
     fn both_vector_textures_align_with_the_shared_targets_for_each_matrix() {

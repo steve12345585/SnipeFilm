@@ -54,7 +54,7 @@ fn failure_message_for(error: &str, failed: &[(Mode, String)], log: Option<&Path
 pub fn enable_nvdec_vulkan(options: &mut eframe::NativeOptions) {
     use eframe::egui_wgpu::{WgpuSetup, wgpu};
 
-    if std::env::var_os("FILMCRAFT_NVDEC_VULKAN").as_deref() != Some(std::ffi::OsStr::new("1")) || std::env::var_os("FILMCRAFT_CPU_COMPOSITE").is_some() {
+    if std::env::var_os("SNIPEMOTION_NVDEC_VULKAN").as_deref() != Some(std::ffi::OsStr::new("1")) || std::env::var_os("SNIPEMOTION_CPU_COMPOSITE").is_some() {
         return;
     }
     let setup = &options.wgpu_options.wgpu_setup;
@@ -66,7 +66,7 @@ pub fn enable_nvdec_vulkan(options: &mut eframe::NativeOptions) {
     let adapters = pollster::block_on(instance.enumerate_adapters(wgpu::Backends::VULKAN));
     for adapter in adapters.into_iter().filter(|a| a.get_info().vendor == 0x10de) {
         let desc = (create.device_descriptor)(&adapter);
-        match filmcraft_platform::nvdec::vulkan::open_device(&adapter, &desc) {
+        match snipefilm_platform::nvdec::vulkan::open_device(&adapter, &desc) {
             Ok(Some((device, queue))) => {
                 options.wgpu_options.wgpu_setup = eframe::egui_wgpu::WgpuSetupExisting { instance, adapter, device, queue }.into();
                 return;

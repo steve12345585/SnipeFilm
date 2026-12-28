@@ -283,7 +283,7 @@ fn picture_color(
     picture: Option<(crate::stream_color::ColorCodes, bool)>,
     w: u32,
     h: u32,
-) -> (filmcraft_color::ColorInfo, filmcraft_color::ColorAssumed, bool) {
+) -> (snipefilm_color::ColorInfo, snipefilm_color::ColorAssumed, bool) {
     let (primaries, transfer, matrix) = p.color_codes();
     let rgb_matrix = picture.is_some_and(|(_, fixed)| fixed);
     let stream = picture.map(|(codes, _)| codes);
@@ -852,7 +852,7 @@ mod tests {
     #[test]
     fn descriptor_labels_then_bitstream_colour() {
         use craft_media::mxf::ColorSpace;
-        use filmcraft_color::{Matrix, Primaries, Transfer};
+        use snipefilm_color::{Matrix, Primaries, Transfer};
         const PRIMARIES: u16 = 0x3219;
         const TRANSFER: u16 = 0x3210;
         const EQUATIONS: u16 = 0x321A;
@@ -871,7 +871,7 @@ mod tests {
             let f = src.video_frame(FrameRequest::full(Tick::ZERO)).unwrap();
             let info = (v.color.primaries, v.color.transfer, v.color.matrix);
             let frame = (f.color.primaries, f.color.transfer, f.color.matrix);
-            if info != want || frame != want || v.color_assumed != Some(filmcraft_color::ColorAssumed::default()) {
+            if info != want || frame != want || v.color_assumed != Some(snipefilm_color::ColorAssumed::default()) {
                 wrong.push(format!("{name}: want {want:?}, stream info {info:?} (assumed {:?}), decoded frame {frame:?}", v.color_assumed));
             }
         }

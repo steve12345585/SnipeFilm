@@ -366,7 +366,7 @@ mod tests {
         let mut app = default_app();
         let seen = Rc::new(RefCell::new(None));
         app.native_menu = Some(NativeMenu::new(Box::new(Recorder(seen.clone()))));
-        let snapshot = |app: &mut FilmcraftApp| {
+        let snapshot = |app: &mut SnipeFilmApp| {
             sync(app, &ctx);
             seen.borrow().clone().expect("native menu")
         };

@@ -1066,7 +1066,7 @@ fn legacy_radial_direction_survives_reopen_and_reset_undo() {
     s.execute("sequence.setTransition", json!({"transition": id, "params": {"direction": "Bottom Right"}})).unwrap();
     let edited = read(&s);
     assert_ne!(edited.effect, initial.effect);
-    let reopened: filmcraft_project::Transition = serde_json::from_str(&serde_json::to_string(&edited).unwrap()).unwrap();
+    let reopened: snipefilm_project::Transition = serde_json::from_str(&serde_json::to_string(&edited).unwrap()).unwrap();
     assert_eq!(reopened, edited);
     s.execute("sequence.setTransition", json!({"transition": id, "reset": true})).unwrap();
     assert_eq!(read(&s), initial);
@@ -1324,7 +1324,7 @@ fn ripple_trim_on_a_clip_edge_never_deletes_the_clip() {
 /// keys; a locked or unsynced caption track doesn't.
 #[test]
 fn ripple_trim_in_a_gap_refuses_to_cut_a_sync_locked_caption() {
-    use filmcraft_project::{Caption, CaptionFormat, CaptionTrack};
+    use snipefilm_project::{Caption, CaptionFormat, CaptionTrack};
     let (mut s, a, b) = demo_with_gap();
     let ph = a + s.sequence_rate().tick_of(5);
     let seq = s.state.active_sequence.unwrap();

@@ -9,7 +9,7 @@
 //! advanced (`observe`) only after the driver accepts a frame, so a failed decode
 //! leaves the next frame's snapshot state untouched.
 
-use filmcraft_frame::VideoFrame;
+use snipefilm_frame::VideoFrame;
 
 use super::Accel;
 use super::ffi::{
@@ -351,11 +351,11 @@ mod tests {
             Ok(())
         }
         fn read(&mut self, _index: usize) -> Result<VideoFrame, String> {
-            use filmcraft_frame::{Chroma, PixelData};
+            use snipefilm_frame::{Chroma, PixelData};
             use std::sync::Arc;
             let plane = |len: usize| Arc::new(vec![128u8; len]);
             let data = PixelData::Yuv8 { planes: [plane(4), plane(1), plane(1)], chroma: Chroma::C420, alpha: None };
-            Ok(VideoFrame { width: 2, height: 2, data, color: filmcraft_color::ColorInfo::REC709, par: (1, 1), pts: filmcraft_time::Tick::ZERO })
+            Ok(VideoFrame { width: 2, height: 2, data, color: snipefilm_color::ColorInfo::REC709, par: (1, 1), pts: snipefilm_time::Tick::ZERO })
         }
         fn fill(&mut self, _index: usize, _from: Option<usize>) -> Result<(), String> {
             Ok(())

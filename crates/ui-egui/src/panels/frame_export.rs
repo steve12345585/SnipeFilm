@@ -16,10 +16,10 @@ fn chosen_folder_id() -> egui::Id {
 
 /// Where Export Frame saves when no folder was chosen: the Default Output Folder preference, else beside the
 /// project, or in the home folder for a project that has never been saved (#2211).
-fn default_folder(app: &FilmcraftApp) -> String {
+fn default_folder(app: &SnipeFilmApp) -> String {
     if cfg!(target_arch = "wasm32") {
         "/exports".into()
-    } else if let Some(dir) = filmcraft_engine::export_tools::configured_export_dir(&app.session) {
+    } else if let Some(dir) = snipefilm_engine::export_tools::configured_export_dir(&app.session) {
         dir.to_string_lossy().into_owned()
     } else {
         app.session

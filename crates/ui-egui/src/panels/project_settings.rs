@@ -4,7 +4,7 @@ use craft::ui::buttons::Button;
 use craft::ui::contract::{Bind, Props as _, Show as _};
 use craft::ui::patterns::form_dialogs::{DialogFields, HostedParamDialog, Param, ParamDialog, ParamKind, ParamResult, ParamTab, SharedRows};
 use craft::ui::runtime::{env::UnitKind, requests::PathKind};
-use filmcraft_time::TimeDisplay;
+use snipefilm_time::TimeDisplay;
 use serde_json::{Value, json};
 
 use super::command_forms::{self, Accepted, FormOwner};
@@ -171,7 +171,7 @@ struct ProjectSettingsForm {
     document_epoch: u64,
     /// The session's edit count when the dialog opened.
     revision: u64,
-    sequence: Option<filmcraft_engine::project::ItemId>,
+    sequence: Option<snipefilm_engine::project::ItemId>,
 }
 
 impl FormOwner for ProjectSettingsForm {

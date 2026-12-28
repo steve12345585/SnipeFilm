@@ -79,7 +79,7 @@ the word and starts the next one after the pause, and silence at the edges is tr
 what `transcript.removePauses` and the extract / lift cuts see. Speakers are labelled by
 clustering per-chunk MFCC statistics (`craft_asr::transcribe::diarize`); no model is involved.
 
-Both are **features**: on by default in the `filmcraft` and `filmcraft-cli` apps, so release
+Both are **features**: on by default in the `snipefilm` and `snipefilm-cli` apps, so release
 builds can transcribe (G19), off by default in the library crates and never built for the web:
 
 - `whisper` (on `snipefilm-engine`, and the `snipefilm` / `snipefilm-cli` apps, where it also

@@ -125,7 +125,7 @@ fn dropping_on_a_transition_keeps_its_span_and_undo_restores_its_settings() {
         let q = d.sequence();
         let [new] = q.video_tracks[0].transitions.as_slice() else { panic!("expected one replacement") };
         assert_eq!((new.start, new.duration, new.from, new.to), (old.start, old.duration, old.from, old.to));
-        assert_eq!(new.effect, filmcraft_project::find_effect("glitch").unwrap().instance());
+        assert_eq!(new.effect, snipefilm_project::find_effect("glitch").unwrap().instance());
         assert!(!new.reverse);
         d.exec("edit.undo", json!({}));
         assert_eq!(d.app().session.project.to_json(), before);

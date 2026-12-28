@@ -1788,9 +1788,9 @@ mod tests {
     #[test]
     fn primary_cache_hit_does_not_cancel_comparison_reference() {
         use super::{FrameServer, Rgba};
-        use filmcraft_time::Tick;
+        use snipefilm_time::Tick;
         use std::sync::{Arc, atomic::Ordering};
-        let s = filmcraft_engine::Session::default();
+        let s = snipefilm_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
         let key = |frame| FrameKey { target: Target::Item(ItemId(1)), frame, size: 1000, revision: 0, draft: false };
         fs.request_shown(key(10), Tick::ZERO, 1.0, &s.project, 1);
@@ -1804,8 +1804,8 @@ mod tests {
     #[test]
     fn web_pump_waits_for_deferred_thumbnails_but_serves_foreground_jobs() {
         use super::{FrameServer, take_ready_job};
-        use filmcraft_time::Tick;
-        let s = filmcraft_engine::Session::default();
+        use snipefilm_time::Tick;
+        let s = snipefilm_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
         let key = |frame| FrameKey { target: Target::Item(ItemId(1)), frame, size: 1000, revision: 0, draft: false };
         assert!(fs.pump_delay().is_none());
@@ -2009,11 +2009,11 @@ mod tests {
     #[test]
     fn a_scrub_back_to_a_cached_picture_supersedes_running_and_queued_seeks() {
         use super::{FrameServer, Rgba};
-        use filmcraft_time::Tick;
+        use snipefilm_time::Tick;
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
 
-        let s = filmcraft_engine::Session::default();
+        let s = snipefilm_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
         let key = |frame| FrameKey { target: Target::Sequence(ItemId(1)), frame, size: 1000, revision: 1, draft: false };
         let request = |frame| fs.request(key(frame), Tick(frame), 1.0, &s.project, 0);
@@ -2033,9 +2033,9 @@ mod tests {
     #[test]
     fn scrub_coalesces_to_the_exact_target_and_keeps_two_seconds_across_reversals() {
         use super::FrameServer;
-        use filmcraft_time::{FrameRate, Tick};
+        use snipefilm_time::{FrameRate, Tick};
 
-        let s = filmcraft_engine::Session::default();
+        let s = snipefilm_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
         let rate = FrameRate::FPS_24;
         let key = |frame| FrameKey { target: Target::Sequence(ItemId(1)), frame, size: 1000, revision: 1, draft: false };
@@ -2090,10 +2090,10 @@ mod tests {
     #[test]
     fn switching_preview_quality_replaces_prefetch_but_keeps_claimed_frames() {
         use super::FrameServer;
-        use filmcraft_time::{FrameRate, Tick};
+        use snipefilm_time::{FrameRate, Tick};
         use std::sync::atomic::Ordering;
 
-        let s = filmcraft_engine::Session::default();
+        let s = snipefilm_engine::Session::default();
         let fs = FrameServer::new(s.media.clone(), s.services.clone(), s.previews.clone(), 0);
         let full = FrameKey { target: Target::Sequence(ItemId(1)), frame: 20, size: 1000, revision: 1, draft: false };
         let schedule = |key: FrameKey| fs.schedule_playback(key, FrameRate::FPS_24, key.size as f32 / 1000.0, &s.project, 1.0, true);
@@ -2431,9 +2431,9 @@ mod tests {
             cancel: Default::default(),
             prefetch: false,
             catch_up: None,
-            time: filmcraft_time::Tick::ZERO,
+            time: snipefilm_time::Tick::ZERO,
             scale: 0.1,
-            project: Arc::new(filmcraft_project::Project::new("Tiles")),
+            project: Arc::new(snipefilm_project::Project::new("Tiles")),
             prio,
             view: 0,
         };

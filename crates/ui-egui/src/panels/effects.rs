@@ -521,10 +521,10 @@ mod tests {
             crate::framework::install_headless(&ctx);
             let host = craft::ui::runtime::windows::WindowHost::of(&ctx);
             host.keep_access_tree();
-            let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+            let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
             app.ui.expanded_fx = vec!["Legacy".into(), "Legacy/Video Effects".into(), "Legacy/Video Transitions".into()];
             let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(500.0, 800.0));
-            let show_query = |app: &mut FilmcraftApp, query: &str| {
+            let show_query = |app: &mut SnipeFilmApp, query: &str| {
                 app.ui.effects_search = query.to_string();
                 for _ in 0..3 {
                     ctx.run_ui(egui::RawInput::default(), |ui| show(app, ui, rect)).textures_delta.clear();
@@ -576,7 +576,7 @@ mod tests {
         });
     }
 
-    /// #6205: the current reference names find the closest FilmCraft effects — "Color Mixer"
+    /// #6205: the current reference names find the closest SnipeFilm effects — "Color Mixer"
     /// finds Channel Mix and "Motion Tile" finds Clone — once each, in any case, while the
     /// existing names keep working and related-but-different effects are not conflated.
     #[test]
@@ -585,9 +585,9 @@ mod tests {
         crate::framework::install_headless(&ctx);
         let host = craft::ui::runtime::windows::WindowHost::of(&ctx);
         host.keep_access_tree();
-        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+        let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
         let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(400.0, 600.0));
-        let count = |app: &mut FilmcraftApp, query: &str, key: &str| {
+        let count = |app: &mut SnipeFilmApp, query: &str, key: &str| {
             app.ui.effects_search = query.to_string();
             for _ in 0..3 {
                 // the preset thumbnails' uploads have no renderer here
@@ -633,9 +633,9 @@ mod tests {
         assert_eq!(crate::i18n::t("Channel Mix"), "Mixage des canaux", "sanity check: Channel Mix is a French catalog key");
         assert_eq!(crate::i18n::t("Clone"), "Cloner", "sanity check: Clone is a French catalog key");
 
-        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default(), &ctx);
+        let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
         let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(400.0, 600.0));
-        let count = |app: &mut FilmcraftApp, query: &str, key: &str| {
+        let count = |app: &mut SnipeFilmApp, query: &str, key: &str| {
             app.ui.effects_search = query.to_string();
             for _ in 0..3 {
                 ctx.run_ui(egui::RawInput::default(), |ui| show(app, ui, rect)).textures_delta.clear();
@@ -675,7 +675,7 @@ mod tests {
         assert_eq!(crate::i18n::t("Export"), "Exporter", "sanity check: Export is a French catalog key");
 
         let data = tempfile::tempdir().unwrap();
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         session.presets.set_dir(data.path());
         let library = session.presets.library_dir().unwrap();
         let base = serde_json::to_value(&session.presets.all()[0]).unwrap();
@@ -685,11 +685,11 @@ mod tests {
         let mut imported_folder = base;
         imported_folder["name"] = json!("Export ▸ MyLook");
         imported_folder["description"] = json!("");
-        let file = json!({"format": "filmcraft.effect-presets", "version": 1, "presets": [imported_leaf, imported_folder]});
+        let file = json!({"format": "snipefilm.effect-presets", "version": 1, "presets": [imported_leaf, imported_folder]});
         std::fs::write(library.join("client.json"), serde_json::to_vec(&file).unwrap()).unwrap();
         session.execute("presets.scan", json!({})).unwrap();
 
-        let mut app = FilmcraftApp::new(session, &ctx);
+        let mut app = SnipeFilmApp::new(session, &ctx);
         app.ui.expanded_fx = vec!["Presets".into(), "Presets/Client".into(), "Presets/Export".into()];
         let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(400.0, 900.0));
         for _ in 0..3 {

@@ -238,7 +238,7 @@ fn replacing_a_multicam_audio_fade_across_picture_cuts_keeps_its_span() {
         d.pointer(target, Some(false));
         d.frames(1);
         let mut expected = audio.transitions.clone();
-        expected[index].effect = filmcraft_project::find_effect("constant_gain").unwrap().instance();
+        expected[index].effect = snipefilm_project::find_effect("constant_gain").unwrap().instance();
         assert_eq!(d.sequence().audio_tracks[0].transitions, expected);
         d.exec("edit.undo", json!({}));
         assert_eq!(d.app().session.project.to_json(), before);
@@ -351,7 +351,7 @@ fn synchronize_says_how_many_clips_it_left_in_place() {
         .into_iter()
         .map(|(name, samples)| {
             let path = dir.join(name);
-            std::fs::write(&path, filmcraft_media::wav::write_wav16(&samples, 1, 48_000)).unwrap();
+            std::fs::write(&path, snipefilm_media::wav::write_wav16(&samples, 1, 48_000)).unwrap();
             path
         })
         .collect();
@@ -491,7 +491,7 @@ fn multicam_enable_menu_item_shows_its_checkmark() {
     let dur = FrameRate::FPS_24.tick_of(96);
     for (k, it) in items.iter().enumerate() {
         let v = p
-            .make_track_item(filmcraft_engine::project::ItemId(*it), TrackKind::Video, Tick::ZERO, TimeRange::new(Tick::ZERO, dur), FrameRate::FPS_24)
+            .make_track_item(snipefilm_engine::project::ItemId(*it), TrackKind::Video, Tick::ZERO, TimeRange::new(Tick::ZERO, dur), FrameRate::FPS_24)
             .unwrap();
         p.sequence_mut(seq).unwrap().video_tracks[k].items.push(v);
     }

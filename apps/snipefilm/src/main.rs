@@ -206,9 +206,9 @@ fn runnable_argv(internal: bool, argv: Vec<std::ffi::OsString>, launch: &launch_
 }
 
 /// The profile root a repository-owned Linux wrapper starts with: the plain tar's shared default
-/// root, or the packaged launchers' `<data>/filmcraft-nightly/profile`.
+/// root, or the packaged launchers' `<data>/snipefilm-nightly/profile`.
 fn is_wrapper_profile_root(root: &std::path::Path) -> bool {
-    root.ends_with("filmcraft-nightly/profile") || craft::nightly::canonical_profile_root(profile_root::APP_ID).is_ok_and(|canonical| canonical == root)
+    root.ends_with("snipefilm-nightly/profile") || craft::nightly::canonical_profile_root(profile_root::APP_ID).is_ok_and(|canonical| canonical == root)
 }
 
 fn nightly_cli_override_error(nightly: bool, launch: &Launch) -> Option<&'static str> {
@@ -451,7 +451,7 @@ fn main() -> eframe::Result {
 /// The message for the status bar (and the log) when a start-up step failed; the launch goes on
 /// with what it has, but never silently. A step that partly worked (an import where some files
 /// came in and others did not) reports the ones that failed from its `errors` list.
-fn startup_error(result: filmcraft_engine::Result<serde_json::Value>) -> Option<String> {
+fn startup_error(result: snipefilm_engine::Result<serde_json::Value>) -> Option<String> {
     let message = match result {
         Err(e) => e.to_string(),
         Ok(value) => {
@@ -713,7 +713,7 @@ fn app_creator(
             && std::env::var_os("SNIPEFILM_CPU_COMPOSITE").is_none()
         {
             #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-            let resident_nv12 = filmcraft_platform::nvdec::vulkan::install(&rs.device, &rs.queue);
+            let resident_nv12 = snipefilm_platform::nvdec::vulkan::install(&rs.device, &rs.queue);
             app.set_wgpu(rs);
             #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
             if let Some(enabled) = resident_nv12 {
@@ -813,26 +813,26 @@ impl snipefilm_export::FrameRenderer for GpuFrameRenderer {
     #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
     fn render_gpu_rgba8(
         &mut self,
-        project: &filmcraft_project::Project,
-        seq: filmcraft_project::ItemId,
-        t: filmcraft_time::Tick,
-        opts: filmcraft_render::RenderOptions,
-        sources: &dyn filmcraft_render::SourceProvider,
-    ) -> Option<filmcraft_export::GpuRgba8Render> {
+        project: &snipefilm_project::Project,
+        seq: snipefilm_project::ItemId,
+        t: snipefilm_time::Tick,
+        opts: snipefilm_render::RenderOptions,
+        sources: &dyn snipefilm_render::SourceProvider,
+    ) -> Option<snipefilm_export::GpuRgba8Render> {
         Some(match self.0.render_gpu_rgba8(project, seq, t, opts, sources)? {
-            filmcraft_gpu::ExportPicture::Resident { device, queue, texture } => {
-                filmcraft_export::GpuRgba8Render::Resident(Box::new(NvencFrame(filmcraft_platform::nvenc::gpu::Frame { device, queue, texture })))
+            snipefilm_gpu::ExportPicture::Resident { device, queue, texture } => {
+                snipefilm_export::GpuRgba8Render::Resident(Box::new(NvencFrame(snipefilm_platform::nvenc::gpu::Frame { device, queue, texture })))
             }
-            filmcraft_gpu::ExportPicture::Host(w, h, rgba) => filmcraft_export::GpuRgba8Render::Host(w, h, rgba),
+            snipefilm_gpu::ExportPicture::Host(w, h, rgba) => snipefilm_export::GpuRgba8Render::Host(w, h, rgba),
         })
     }
 }
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-struct NvencFrame(filmcraft_platform::nvenc::gpu::Frame);
+struct NvencFrame(snipefilm_platform::nvenc::gpu::Frame);
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-impl filmcraft_export::GpuRgba8Frame for NvencFrame {
+impl snipefilm_export::GpuRgba8Frame for NvencFrame {
     fn dimensions(&self) -> (u32, u32) {
         (self.0.texture.width(), self.0.texture.height())
     }
@@ -842,7 +842,7 @@ impl filmcraft_export::GpuRgba8Frame for NvencFrame {
     }
 
     fn read_rgba8(&self) -> Option<Vec<u8>> {
-        filmcraft_gpu::ExportRenderer::read_rgba8_texture(&self.0.device, &self.0.queue, &self.0.texture)
+        snipefilm_gpu::ExportRenderer::read_rgba8_texture(&self.0.device, &self.0.queue, &self.0.texture)
     }
 }
 
@@ -891,26 +891,26 @@ mod tests {
         }
         // A packaged launcher already consumed the caller's first delimiter, and its own
         // separator is not a file: what follows stays as typed.
-        let packaged = std::path::Path::new("/nightly-data/filmcraft-nightly/profile");
+        let packaged = std::path::Path::new("/nightly-data/snipefilm-nightly/profile");
         let argv = crate::launch_profile::launch_arguments(packaged, &[OsString::from("--")]);
         let launch = crate::launch_profile::parse_startup(NightlyV1, argv.clone()).unwrap();
         assert!(matches!(crate::args::parse(super::runnable_argv(false, argv, &launch)), Ok(crate::args::Cli::Run(l)) if l.files.is_empty()));
     }
 
-    /// Run from an app bundle, FilmCraft sets no runtime icon, so the Dock keeps the bundle's icon,
+    /// Run from an app bundle, SnipeFilm sets no runtime icon, so the Dock keeps the bundle's icon,
     /// including a custom one set in Finder (#4790); run unbundled, it sets its own.
     #[test]
     fn a_bundled_app_leaves_the_dock_icon_to_the_bundle() {
         use std::path::Path;
-        assert!(super::leaves_icon_to_bundle(Some(Path::new("/Applications/FilmCraft.app/Contents/MacOS/FilmCraft"))));
-        assert!(super::leaves_icon_to_bundle(Some(Path::new("/Users/x/Apps/My Film.APP/Contents/MacOS/FilmCraft"))));
+        assert!(super::leaves_icon_to_bundle(Some(Path::new("/Applications/SnipeFilm.app/Contents/MacOS/SnipeFilm"))));
+        assert!(super::leaves_icon_to_bundle(Some(Path::new("/Users/x/Apps/My Film.APP/Contents/MacOS/SnipeFilm"))));
         // unbundled (a development build, Linux, Windows, or no executable path): the app's own icon
-        for exe in [Some(Path::new("/Users/x/filmcraft/target/release/filmcraft")), Some(Path::new("/usr/bin/filmcraft")), Some(Path::new("FilmCraft")), None] {
+        for exe in [Some(Path::new("/Users/x/snipefilm/target/release/snipefilm")), Some(Path::new("/usr/bin/snipefilm")), Some(Path::new("SnipeFilm")), None] {
             assert!(!super::leaves_icon_to_bundle(exe), "{exe:?}");
         }
         // only the bundle layout counts
-        assert!(!super::leaves_icon_to_bundle(Some(Path::new("/x/FilmCraft.app/MacOS/FilmCraft"))));
-        assert!(!super::leaves_icon_to_bundle(Some(Path::new("/x/FilmCraft/Contents/MacOS/FilmCraft"))));
+        assert!(!super::leaves_icon_to_bundle(Some(Path::new("/x/SnipeFilm.app/MacOS/SnipeFilm"))));
+        assert!(!super::leaves_icon_to_bundle(Some(Path::new("/x/SnipeFilm/Contents/MacOS/SnipeFilm"))));
     }
 
     /// The repository's Linux wrappers forward the user's arguments behind their own `--`:
@@ -931,8 +931,8 @@ mod tests {
             }
         };
         let tar = craft::nightly::canonical_profile_root(crate::profile_root::APP_ID).unwrap();
-        let packaged = std::path::Path::new("/nightly-data/filmcraft-nightly/profile");
-        let launcher = std::path::Path::new(if cfg!(windows) { r"C:\NightlyData\profiles\filmcraft" } else { "/nightly-data/profiles/filmcraft" });
+        let packaged = std::path::Path::new("/nightly-data/snipefilm-nightly/profile");
+        let launcher = std::path::Path::new(if cfg!(windows) { r"C:\NightlyData\profiles\snipefilm" } else { "/nightly-data/profiles/snipefilm" });
         // The wrappers are Linux's; elsewhere every root keeps the launcher's separator.
         for wrapper in [tar.as_path(), packaged].into_iter().filter(|_| cfg!(target_os = "linux")) {
             let l = run(wrapper, &["--graphics", "software", "--demo", "cut.fcproj"]);
@@ -1043,11 +1043,11 @@ mod tests {
 mod startup_error_tests {
     use serde_json::json;
 
-    /// `filmcraft --empty bad.mp4 missing.mov` used to open an empty project with no message at all.
+    /// `snipefilm --empty bad.mp4 missing.mov` used to open an empty project with no message at all.
     #[test]
     fn media_that_cannot_be_imported_at_launch_is_reported() {
-        let mut session = filmcraft_engine::Session::default();
-        let bad = std::env::temp_dir().join(format!("filmcraft-startup-missing-{}.mov", std::process::id()));
+        let mut session = snipefilm_engine::Session::default();
+        let bad = std::env::temp_dir().join(format!("snipefilm-startup-missing-{}.mov", std::process::id()));
         let paths = vec![bad.to_string_lossy().to_string()];
         let message = super::startup_error(session.import_startup_media(&paths));
         assert!(message.is_some_and(|m| !m.is_empty()));
@@ -1074,17 +1074,17 @@ mod startup_error_tests {
         b
     }
 
-    /// `filmcraft --empty good.wav missing.mov`: the good file came in, `file.import` succeeded
+    /// `snipefilm --empty good.wav missing.mov`: the good file came in, `file.import` succeeded
     /// with an `errors` list, and the missing file was never mentioned (UI-4 follow-up).
     #[test]
     fn a_launch_import_that_partly_fails_reports_the_files_that_failed() {
-        let dir = std::env::temp_dir().join(format!("filmcraft-startup-partial-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipefilm-startup-partial-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let good = dir.join("good.wav");
         std::fs::write(&good, wav(4800)).unwrap();
         let missing = dir.join("missing.mov");
         let paths = vec![good.to_string_lossy().to_string(), missing.to_string_lossy().to_string()];
-        let mut session = filmcraft_engine::Session::default();
+        let mut session = snipefilm_engine::Session::default();
         let result = session.import_startup_media(&paths);
         let _ = std::fs::remove_dir_all(&dir);
         let imported = result.as_ref().map(|r| r["items"].as_array().map_or(0, Vec::len)).unwrap_or(0);

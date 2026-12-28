@@ -74,7 +74,7 @@ pub fn display_time(unix: i64, offset_secs: i32) -> String {
 
 /// `<stem>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.snipefilm`. The local stamp is for people; the unix
 /// time orders the files (the local clock can go back, or repeat an hour, when daylight saving
-/// time ends). FilmCraft-era `.fcproj` auto-saves are still listed.
+/// time ends). SnipeFilm-era `.fcproj` auto-saves are still listed.
 pub fn auto_save_name(name: &str, unix: i64, offset_secs: i32) -> String {
     format!("{}-{}-{unix}.snipefilm", file_stem(name), timestamp(unix, offset_secs))
 }

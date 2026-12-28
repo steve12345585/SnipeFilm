@@ -573,7 +573,7 @@ fn info_shows_a_subclip_the_media_rows_of_its_movie() {
     // Make Subclip selects the subclip it makes
     let subclip = d.exec("clip.makeSubclip", json!({"item": movie.0, "startFrame": 24, "endFrame": 48}))["item"].as_u64().unwrap();
     d.frames(3);
-    let name = d.app().session.project.item(filmcraft_project::ItemId(subclip)).unwrap().name.clone();
+    let name = d.app().session.project.item(snipefilm_project::ItemId(subclip)).unwrap().name.clone();
     assert_eq!(d.label("info.item"), name, "Info shows the subclip");
     assert_eq!(rows(&mut d), movie_rows);
 }
@@ -591,10 +591,10 @@ fn info_shows_a_subclip_duration_at_its_media_rate() {
     d.frames(3);
     let want = {
         let project = &d.app().session.project;
-        let it = project.item(filmcraft_project::ItemId(subclip)).unwrap();
+        let it = project.item(snipefilm_project::ItemId(subclip)).unwrap();
         let rate = project.resolve_media(it.id).expect("the subclip has its media").1.frame_rate();
-        assert_ne!(rate, filmcraft_time::FrameRate::default(), "the media carries a rate of its own");
-        filmcraft_time::format_time(it.duration(), rate, false, filmcraft_time::TimeDisplay::Timecode, 48000)
+        assert_ne!(rate, snipefilm_time::FrameRate::default(), "the media carries a rate of its own");
+        snipefilm_time::format_time(it.duration(), rate, false, snipefilm_time::TimeDisplay::Timecode, 48000)
     };
     assert_eq!(d.info_row("Duration"), Some(want), "Info reads the subclip's duration at the media's rate");
 }
@@ -617,7 +617,7 @@ fn info_shows_a_drop_frame_items_duration_drop_frame() {
 /// has in English.
 fn dolby_vision_clip() -> (Driver, String) {
     let mut session = demo_session();
-    let dv = filmcraft_engine::dolby_vision::DolbyVisionSummary::from_record(&[1, 0, 0x10, 0x25, 0x40]).expect("an 8.4 configuration");
+    let dv = snipefilm_engine::dolby_vision::DolbyVisionSummary::from_record(&[1, 0, 0x10, 0x25, 0x40]).expect("an 8.4 configuration");
     let project = Arc::make_mut(&mut session.project);
     let movie = project.items.values().filter(|i| i.as_media().is_some_and(|m| m.info.has_video())).map(|i| i.id).min().expect("a movie");
     let video = project.item_mut(movie).and_then(|i| i.as_media_mut()).and_then(|m| m.info.video.as_mut()).expect("its video");
@@ -633,7 +633,7 @@ fn dolby_vision_clip() -> (Driver, String) {
 #[test]
 fn info_names_a_clip_s_dolby_vision_configuration() {
     let (mut d, label) = dolby_vision_clip();
-    assert_eq!(d.info_row(filmcraft_engine::dolby_vision::CAPTION), Some(label));
+    assert_eq!(d.info_row(snipefilm_engine::dolby_vision::CAPTION), Some(label));
 }
 
 /// The Properties dialog (File ▸ Get Media File Properties for ▸ Selection…) names it too.
@@ -643,7 +643,7 @@ fn properties_name_a_clip_s_dolby_vision_configuration() {
     d.ok("ui.menu.invoke", json!({"id": "file.mediaProperties"}));
     d.frames(2);
     let line = d.value("properties.file.0.dolbyVision");
-    assert!(line.starts_with(filmcraft_engine::dolby_vision::CAPTION) && line.contains(&label), "the Properties dialog's line: {line:?}");
+    assert!(line.starts_with(snipefilm_engine::dolby_vision::CAPTION) && line.contains(&label), "the Properties dialog's line: {line:?}");
 }
 
 #[test]
@@ -976,8 +976,8 @@ fn a_dock_tab_widget_id_from_ui_elements_takes_focus() {
 }
 
 /// Two connected displays, as the chooser lists them, whatever machine the test runs on.
-fn two_displays() -> Vec<filmcraft_ui_egui::state::MonitorChoice> {
-    let display = |index: usize, name: &str, x: i32, primary: bool| filmcraft_ui_egui::state::MonitorChoice {
+fn two_displays() -> Vec<snipefilm_ui_egui::state::MonitorChoice> {
+    let display = |index: usize, name: &str, x: i32, primary: bool| snipefilm_ui_egui::state::MonitorChoice {
         index,
         name: name.to_string(),
         width: 1920,
@@ -989,8 +989,8 @@ fn two_displays() -> Vec<filmcraft_ui_egui::state::MonitorChoice> {
     vec![display(0, "Left", 0, true), display(1, "Right", 1920, false)]
 }
 
-fn list_displays(displays: Option<Result<Vec<filmcraft_ui_egui::state::MonitorChoice>, String>>) {
-    filmcraft_ui_egui::panels::keyboard::set_displays_for_test(displays);
+fn list_displays(displays: Option<Result<Vec<snipefilm_ui_egui::state::MonitorChoice>, String>>) {
+    snipefilm_ui_egui::panels::keyboard::set_displays_for_test(displays);
 }
 
 fn chooser_is_open(d: &mut Driver) -> bool {
@@ -1169,7 +1169,7 @@ fn the_chooser_says_why_full_screen_failed() {
 #[test]
 fn a_monitor_floating_with_other_panels_goes_full_screen_alone() {
     use craft_behavior::dock::{Action, DockPlacement};
-    use filmcraft_ui_egui::dock::PanelKind;
+    use snipefilm_ui_egui::dock::PanelKind;
     list_displays(Some(Ok(two_displays())));
     let mut d = Driver::demo();
     // the Program monitor and the Source monitor share one floating window
@@ -1194,7 +1194,7 @@ fn full_screen_on_monitor_reopens_a_closed_monitor() {
     let mut d = Driver::demo();
     let startup = d.app().ui.dock.clone();
     d.ok("ui.panel.close", json!({"panel": "Program"}));
-    assert!(!d.app().ui.dock.contains(&filmcraft_ui_egui::dock::PanelKind::Program));
+    assert!(!d.app().ui.dock.contains(&snipefilm_ui_egui::dock::PanelKind::Program));
     let r = d.ok("ui.menu.invoke", json!({"id": "view.monitorFullScreen", "params": {"display": 1}}));
     assert_eq!(r["fullScreen"], true);
     assert_eq!(d.app().ui.dock.floating.len(), 1, "the reopened Program monitor floats");
@@ -1230,7 +1230,7 @@ fn restore_program_monitor_rebuilds_each_workspace_startup_slot() {
     // The preview does not always start merely right of the Source: in All Panels it shares a
     // nested split with the Lumetri Color column, and the Color/Captions workspaces use their
     // own split size. Restore must reproduce the workspace's startup frame, not a generic one.
-    use filmcraft_ui_egui::dock::{WORKSPACES, slug};
+    use snipefilm_ui_egui::dock::{WORKSPACES, slug};
     for name in WORKSPACES {
         let mut d = Driver::demo();
         d.ok("ui.menu.invoke", json!({"id": format!("window.workspace.{}", slug(name))}));
@@ -1248,7 +1248,7 @@ fn restore_program_monitor_rebuilds_each_workspace_startup_slot() {
         d.frames(3);
         assert_eq!(d.app().ui.dock, startup, "{name}: the restored layout stays after the next frames");
         let focused = d.app().ui.focused;
-        assert!(filmcraft_ui_egui::dock::LayoutExt::visible_panels(&d.app().ui.dock).contains(&focused), "{name}: the focused {focused:?} is on show");
+        assert!(snipefilm_ui_egui::dock::LayoutExt::visible_panels(&d.app().ui.dock).contains(&focused), "{name}: the focused {focused:?} is on show");
     }
 }
 

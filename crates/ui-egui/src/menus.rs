@@ -543,9 +543,9 @@ pub(crate) fn state_of(app: &SnipeFilmApp, id: &str) -> (bool, Option<bool>) {
 
 /// Checkmark of Clip ▸ Multi-Camera ▸ Enable (#4642): the selected nested sequence clips (with
 /// their linked clips) are all enabled multi-camera clips, as in the Timeline's clip menu.
-fn multicam_enabled(session: &filmcraft_engine::Session) -> bool {
+fn multicam_enabled(session: &snipefilm_engine::Session) -> bool {
     let Some(q) = session.active_sequence() else { return false };
-    let clips = filmcraft_engine::commands::with_links(session, &session.state.selection);
+    let clips = snipefilm_engine::commands::with_links(session, &session.state.selection);
     let mut nests = clips.iter().filter_map(|c| q.find_item(*c)).map(|(_, it)| it).filter(|it| session.project.sequence(it.item).is_some()).peekable();
     nests.peek().is_some() && nests.all(|it| it.multicam.is_some_and(|m| m.enabled))
 }
@@ -1267,7 +1267,7 @@ fn route_command(
         // File ▸ Export ▸ Export Transcript… (and the Transcript tab's button) opens the transcript export settings;
         // with a path it exports directly.
         "transcript.export" if menu && params.get("path").is_none() => {
-            filmcraft_engine::find_command(id).map_or(Ok(()), |c| (c.enabled)(&app.session))?;
+            snipefilm_engine::find_command(id).map_or(Ok(()), |c| (c.enabled)(&app.session))?;
             return crate::panels::transcript_export::open(app, ctx, &params);
         }
         // File ▸ Export ▸ Media… opens the Export mode, like ⌘M (#382); with a path it exports directly.

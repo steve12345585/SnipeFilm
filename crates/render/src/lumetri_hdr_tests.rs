@@ -236,7 +236,7 @@ fn hsl_key_limits_at_the_range_ends_include_the_ends() {
     let key = |sat_min: f64, luma_min: f64, luma_max: f64| {
         let mut img = Image::new(levels.len(), 1);
         for (i, v) in levels.iter().enumerate() {
-            let l = filmcraft_color::srgb_to_linear(*v);
+            let l = snipefilm_color::srgb_to_linear(*v);
             img.px[i * 4..i * 4 + 4].copy_from_slice(&[l, l, l, 1.0]);
         }
         let e = lumetri(&[
@@ -248,7 +248,7 @@ fn hsl_key_limits_at_the_range_ends_include_the_ends() {
             ("hsl_show_mask", ParamValue::Choice(3)),
         ]);
         apply(&mut img, &e, &cx(WorkingSpace::Rec709));
-        (0..levels.len()).map(|i| filmcraft_color::linear_to_srgb(img.get(i, 0)[1])).collect::<Vec<f32>>()
+        (0..levels.len()).map(|i| snipefilm_color::linear_to_srgb(img.get(i, 0)[1])).collect::<Vec<f32>>()
     };
     // the darks: black and the darkest greys are in, mid grey is out
     let dark = key(0.0, 0.0, 20.0);

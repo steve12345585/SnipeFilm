@@ -134,12 +134,12 @@ mod tests {
     use serde_json::json;
 
     /// The playing demo project with the Audio Meters shown.
-    fn playing() -> Harness<'static, FilmcraftApp> {
-        let mut session = filmcraft_engine::Session::default();
+    fn playing() -> Harness<'static, SnipeFilmApp> {
+        let mut session = snipefilm_engine::Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let mut harness = Harness::builder().with_size(egui::vec2(1280.0, 800.0)).with_step_dt(1.0 / 60.0).build_eframe(move |cc| {
             crate::framework::install_headless(&cc.egui_ctx);
-            FilmcraftApp::new(session, &cc.egui_ctx)
+            SnipeFilmApp::new(session, &cc.egui_ctx)
         });
         harness.step();
         assert!(harness.state().ui.dock.is_visible(PanelKind::AudioMeters), "the default layout shows the meters");
@@ -147,14 +147,14 @@ mod tests {
         harness
     }
 
-    fn frames(harness: &mut Harness<'static, FilmcraftApp>, n: usize) {
+    fn frames(harness: &mut Harness<'static, SnipeFilmApp>, n: usize) {
         for _ in 0..n {
             harness.step();
         }
     }
 
     /// The position the loudness meter has been fed up to, if it exists.
-    fn fed_to(harness: &Harness<'static, FilmcraftApp>) -> Option<i64> {
+    fn fed_to(harness: &Harness<'static, SnipeFilmApp>) -> Option<i64> {
         harness.state().loudness.as_ref().map(|l| l.1)
     }
 

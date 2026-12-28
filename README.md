@@ -335,8 +335,8 @@ Nothing below the front ends depends on a UI toolkit or OS API. `cargo xtask ci`
 **With [Homebrew](https://brew.sh)** on macOS or Linux, which keeps them current with `brew upgrade`:
 
 ```sh
-brew install --cask filmcraft    # the app
-brew install filmcraft-cli       # the command-line tool
+brew install --cask snipefilm    # the app
+brew install snipefilm-cli       # the command-line tool
 ```
 
 ### Windows

@@ -48,9 +48,9 @@ An effect saved with the older noise pattern keeps that look. Reset restores its
 orange and pink colours, 70% intensity and 30° direction. To switch to the new look,
 remove the old effect and apply Light Leaks again.
 
-Use a FilmCraft project or OTIO to keep the older look when moving a sequence.
+Use a SnipeFilm project or OTIO to keep the older look when moving a sequence.
 FCP7 XML and FCPXML load Light Leaks with the new washes on reimport.
-FilmCraft warns on export when this will change a saved effect.
+SnipeFilm warns on export when this will change a saved effect.
 
 ### Reuse work from another project
 
@@ -147,7 +147,7 @@ Reading it partially and saving it back would silently drop whatever the newer v
 ## Developer project-folder converter
 
 For a local trial, start the desktop editor with
-`filmcraft --experimental-project-folders edit-folder/project.fcmod` after packing a copy
+`snipefilm --experimental-project-folders edit-folder/project.fcmod` after packing a copy
 as shown below. File → Open (All files) and the `file.open` command accept the same
 manifest with this flag. Save publishes changed records and a new manifest together.
 Another writer changing the revision blocks the save. Save As switches to a standard
@@ -155,7 +155,7 @@ Another writer changing the revision blocks the save. Save As switches to a stan
 
 During editing, crash recovery writes a local checkpoint. The first checkpoint records
 every item. Later checkpoints append changed items, metadata and an index, periodically
-compacting into a new file. Recover through FilmCraft, keeping the whole recovery
+compacting into a new file. Recover through SnipeFilm, keeping the whole recovery
 directory together. Its `snapshot.fcproj` is a versioned pointer for these sessions,
 so a previous build cannot open the draft.
 
@@ -228,7 +228,7 @@ filesystem locking requires separate qualification.
 
 ### Editor sessions
 
-`filmcraft_format::project_folder::FolderSnapshot` is an editor's open folder. `open` checks
+`snipefilm_format::project_folder::FolderSnapshot` is an editor's open folder. `open` checks
 every record. `save` takes the project as last saved and as it is now, and writes only the
 records that differ, so an editor can save or discard one bin's changes on their own. Unknown
 fields of an edited record are kept where possible. A changed list is replaced whole unless each
@@ -288,7 +288,7 @@ recovery. Keep a separate backup for loss of the underlying volume.
 
 In a local folder opened with `--experimental-project-folders`, right-click in the Project
 panel and choose **Sequence Recovery**. Choose a saved version, click **Browse**, then
-select a sequence and click **Restore Copy**. FilmCraft adds an undoable copy named
+select a sequence and click **Restore Copy**. SnipeFilm adds an undoable copy named
 with “(Recovered)” in the original sequence’s current bin, or at the root if the
 original has been deleted. Review the copy and save to keep it. If a source or the
 LUT library has changed, use `rescue` to recover into a separate project instead.
@@ -336,7 +336,7 @@ Every write of a project file, auto-save, recovery snapshot or preferences file 
 When both file and directory sync complete successfully on a filesystem that supports durable sync,
 a crash, `kill -9` or power cut after the save leaves either the complete old file or the complete
 new one. Some writable network filesystems, including some macOS SMB shares, support atomic
-replacement but explicitly do not support durable file sync. FilmCraft still performs the atomic
+replacement but explicitly do not support durable file sync. SnipeFilm still performs the atomic
 rename there so an ordinary save is not refused, but the filesystem cannot guarantee which bytes
 survive a sudden power loss. Failures before the rename remove the temp file and leave the old file
 untouched. A directory-sync failure after the rename is treated as best-effort: the new file remains
@@ -561,7 +561,7 @@ the same name. The field is optional (`skip_serializing_if`); it and `ProjectSet
 v6, so builds that would drop them on save refuse the file instead. Projects from older builds
 have no identity, so relinking them skips the fingerprint check.
 
-FilmCraft also records what it last read of each file (`MediaClip::last_read`, a `FileRecord`):
+SnipeFilm also records what it last read of each file (`MediaClip::last_read`, a `FileRecord`):
 the item's **record of its original** (`MediaClip::original`). A record is one read of one file,
 and all of it comes from that read: the file; its **stamp** (size and modification time in
 nanoseconds from 1970, the time hex-encoded like the fingerprint, with a `-` before a time before
@@ -749,7 +749,7 @@ or another file with the same identity and stamp, or, while Collect Files copies
 another file with the same identity there only during the copy. Telling those apart would mean
 reading every byte.
 
-A change is seen when FilmCraft reads the file anew: the media watcher reading a changed file again
+A change is seen when SnipeFilm reads the file anew: the media watcher reading a changed file again
 (Settings ▸ Media ▸ Automatically refresh growing files, or `media.refreshChanged`), a relink,
 Reconnect Full Resolution Media, and, for an item with a proxy, an import that finds a missing file
 again and opening the project. Opening a project reads no file's content: it starts a job that reads
@@ -766,7 +766,7 @@ names, at its stamp: it lands as the read would, and the job's proxy is checked 
 that finishes first attaches its proxy. The path then still awaits the read asked for
 last: one that read another file than the copy did, or a file whose order against the copy can't
 be known (another identity at the copy's own stamp), replaces the copy's record, and the proxy is
-out of date again rather than current for a file FilmCraft hasn't read. A read asked for just as
+out of date again rather than current for a file SnipeFilm hasn't read. A read asked for just as
 the copy opens counts as asked after it, even if the copy opened the very file that read is for: to
 be safe, the job then says the clip changed, and its proxy stays on disk, not attached. A read anew
 that can't read the file (in the
@@ -789,7 +789,7 @@ from the file before is then stale; meanwhile such media still takes the reads m
 on its file, as when the watcher reads it for other media there.
 **With automatic refresh off, a file replaced on disk is seen only on those occasions**: until then
 the item's record, the monitors' decoder and the proxy all still describe the file as it was read. A
-changed file that won't open (refused, or not media FilmCraft reads) is recorded by the stamp the
+changed file that won't open (refused, or not media SnipeFilm reads) is recorded by the stamp the
 watcher saw, its identity unknown, so its proxy is stale, and the pool lets go of the source it
 opened from the file before: the item shows the file as it is, the offline slate, rather than the
 old file through a source still holding it open. The watcher tries such a file again only once its
@@ -826,7 +826,7 @@ after the open changes what it was made from. An image sequence records its firs
 the sequence opens it, and the sequence reads its later frames by their paths as it goes, so a frame
 put in another's place while the job runs is read without its record showing it. That covers
 replacing the file at its path only: a write into the open file itself, in place, still changes what
-the job reads, while its record keeps the stamp the file had at the open; once FilmCraft reads the
+the job reads, while its record keeps the stamp the file had at the open; once SnipeFilm reads the
 file again, the new stamp makes the proxy stale. The copy's reader, reopened after the pool of open
 files closed it, reaches only the file it opened on unix (its device and inode). On Windows it can
 compare the file's length alone, as `std` exposes no stable file identity there, so a file at least
@@ -840,7 +840,7 @@ the file the item records; each output is checked against its own copy, so a job
 item's file twice never takes one output for the other. Proxies and ingest transcodes alike: an
 output whose item records no identity is refused (unless a proxy job's own copy is the read anew the
 item awaits, above), and so is one whose item's record is older than the file the job read (a file
-changed since FilmCraft last read it, until the watcher or another read reads it anew). A
+changed since SnipeFilm last read it, until the watcher or another read reads it anew). A
 transcode's copy is never taken for that read: linked, the transcode is the clip's own file, which
 no later read corrects, so a transcode that finishes while a read anew of its item's file is still
 on its way is refused as changed, and its output stays on disk. An original that went missing while the
@@ -857,7 +857,7 @@ Replace Footage, Reconnect Full Resolution Media, `force` included) moves what a
 from to the new file only when the records prove the proxy was made from the file the link read: a
 current proxy stays current on a copy of its original that kept its time, and a later change of
 that copy shows by its stamp. Otherwise the proxy keeps what it was made from, and is stale on the
-new file: Reconnect to the item's own path, written over since FilmCraft last read it, compares the
+new file: Reconnect to the item's own path, written over since SnipeFilm last read it, compares the
 file it opened, not the records from before.
 
 Collect Files copies each original whole. It lists a proxy that records what it was made from, and

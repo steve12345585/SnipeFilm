@@ -109,9 +109,9 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use filmcraft_engine::Services;
-    use filmcraft_media::wav::write_wav16;
-    use filmcraft_project::ItemId;
+    use snipefilm_engine::Services;
+    use snipefilm_media::wav::write_wav16;
+    use snipefilm_project::ItemId;
     use serde_json::json;
 
     use super::{Session, playback_mix};
@@ -152,7 +152,7 @@ mod tests {
             opens: AtomicUsize::new(0),
         });
         let mut session = Session::new(files.clone());
-        let item = filmcraft_engine::commands::import_bytes(&mut session, ORIGINAL, files.original.clone().into(), None).unwrap();
+        let item = snipefilm_engine::commands::import_bytes(&mut session, ORIGINAL, files.original.clone().into(), None).unwrap();
         session.execute("file.newSequence", json!({"fromItem": item.0, "video": 1, "audio": 1})).unwrap();
         let seq_id = session.state.active_sequence.unwrap();
         assert_eq!(session.active_sequence().unwrap().settings.sample_rate, RATE);

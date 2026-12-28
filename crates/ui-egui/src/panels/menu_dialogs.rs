@@ -181,7 +181,7 @@ fn defaults(app: &mut SnipeFilmApp, cmd: &str, bin: Option<Option<u64>>) -> Resu
                 .map(|id| {
                     s.project
                         .item(*id)
-                        .filter(|it| matches!(it.kind, filmcraft_project::ItemKind::Media(_) | filmcraft_project::ItemKind::Subclip { .. }))
+                        .filter(|it| matches!(it.kind, snipefilm_project::ItemKind::Media(_) | snipefilm_project::ItemKind::Subclip { .. }))
                         .ok_or_else(|| tl!("Select only media clips or subclips in Project.").to_string())
                 })
                 .collect::<Result<Vec<_>, _>>()?;
@@ -490,9 +490,9 @@ fn params_for(cmd: &str, info: &Value, fields: &DialogFields) -> Vec<Param> {
 
 /// The Find dialog's marker colour choices, as `[value, label]` pairs: any colour, the presets, the project palette,
 /// then up to 64 more custom colours that markers use without being in the palette (a full palette doesn't hide them).
-fn marker_colors(app: &FilmcraftApp) -> Vec<(String, String)> {
+fn marker_colors(app: &SnipeFilmApp) -> Vec<(String, String)> {
     let palette = super::custom_colors::available(app);
-    let used = filmcraft_project::find::markers::custom_colors(&app.session.project, &palette, 64);
+    let used = snipefilm_project::find::markers::custom_colors(&app.session.project, &palette, 64);
     let mut out: Vec<(String, String)> = vec![(String::new(), tl!("Any Color").into())];
     // the value is the colour's stable name; the label is translated, as in the marker menu
     out.extend(Label::ALL.iter().map(|c| (c.name().to_string(), crate::i18n::I18N.t(crate::i18n::lang(), c.name()).to_string())));

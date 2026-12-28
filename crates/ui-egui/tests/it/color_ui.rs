@@ -680,7 +680,7 @@ fn the_top_right_curve_point_is_not_under_the_scroll_bar() {
     d.frames(2);
     let curve = |d: &mut Driver| {
         let q = d.app().session.active_sequence().unwrap().clone();
-        let (_, it) = q.find_item(filmcraft_project::ClipId(clip)).unwrap();
+        let (_, it) = q.find_item(snipefilm_project::ClipId(clip)).unwrap();
         let e = it.effects.iter().find(|e| e.effect == "lumetri").unwrap();
         e.param("curve_luma").and_then(|p| p.value.as_curve().map(|c| c.to_vec())).unwrap_or_default()
     };

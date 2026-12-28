@@ -347,7 +347,7 @@ impl Default for FontSource {
         Self {
             craft: CRAFT_FACES.as_slice(),
             #[cfg(target_arch = "wasm32")]
-            served: filmcraft_text::fonts::SERVED_FONTS,
+            served: snipefilm_text::fonts::SERVED_FONTS,
             #[cfg(not(target_arch = "wasm32"))]
             served: &[],
             system: None,
@@ -372,7 +372,7 @@ impl FontSource {
     /// Keep a Simplified Chinese face the web build fetched, once it parses and draws the Chinese
     /// sample. A face that fails the check is refused and nothing changes.
     pub fn set_web_chinese(&mut self, bytes: Vec<u8>) -> Result<(), String> {
-        if bytes.len() > MAX_WEB_FONT_BYTES || !filmcraft_text::fonts::font_bytes_cover(&bytes, CHINESE_SAMPLE) {
+        if bytes.len() > MAX_WEB_FONT_BYTES || !snipefilm_text::fonts::font_bytes_cover(&bytes, CHINESE_SAMPLE) {
             return Err("the Chinese font is invalid or does not draw Chinese".into());
         }
         self.web_chinese = Some(Arc::new(bytes));
@@ -785,7 +785,7 @@ mod tests {
                     .files(script, None)
                     .into_iter()
                     .filter_map(|p| std::fs::read(p).ok())
-                    .find(|b| filmcraft_text::fonts::bytes_cover_text(b, text))
+                    .find(|b| snipefilm_text::fonts::bytes_cover_text(b, text))
                 else {
                     eprintln!("skipped {script}: no craft-fonts or system font covering {text}");
                     continue;

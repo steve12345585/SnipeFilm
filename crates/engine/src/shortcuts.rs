@@ -758,7 +758,7 @@ impl Shortcuts {
         dropped
     }
 
-    /// The Mac Control keys of the built-in sets: FilmCraft's defaults on macOS and the other sets' tables.
+    /// The Mac Control keys of the built-in sets: SnipeFilm's defaults on macOS and the other sets' tables.
     fn mac_control_keys(&self) -> Vec<(CommandRef, Binding)> {
         let mut keys: Vec<(CommandRef, Binding)> =
             self.catalog_for(Platform::Mac).into_iter().flat_map(|d| d.defaults.into_iter().map(move |b| (d.command.clone(), b))).collect();

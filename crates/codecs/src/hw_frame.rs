@@ -11,7 +11,7 @@ use snipefilm_isobmff::{CodecConfig, SampleEntry};
 use crate::video::primaries_from_code;
 use crate::{CodecError, Result};
 
-pub(crate) const VP8_COLOR: ColorInfo = ColorInfo { matrix: filmcraft_color::Matrix::Bt601, ..ColorInfo::REC709 };
+pub(crate) const VP8_COLOR: ColorInfo = ColorInfo { matrix: snipefilm_color::Matrix::Bt601, ..ColorInfo::REC709 };
 
 /// The frame-coded codecs hardware decoders take besides H.264 / HEVC.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,8 +111,8 @@ fn av1_format(seq: &[u8]) -> Option<(u8, u32, u32, craft_video::av1::decode::Col
 }
 
 /// The colour `vpcC` describes before the first key frame (and which values it leaves to the
-/// defaults): `None` when it signals nothing FilmCraft knows, so no made-up hint is sent.
-fn vp9_entry_color(size: (u32, u32), c: &filmcraft_isobmff::VpcConfig) -> (Option<ColorInfo>, ColorAssumed) {
+/// defaults): `None` when it signals nothing SnipeFilm knows, so no made-up hint is sent.
+fn vp9_entry_color(size: (u32, u32), c: &snipefilm_isobmff::VpcConfig) -> (Option<ColorInfo>, ColorAssumed) {
     let codes = crate::stream_color::ColorCodes {
         primaries: c.colour_primaries,
         transfer: c.transfer_characteristics,
@@ -305,7 +305,7 @@ impl FrameStreamInfo {
             Some(code) if vpc_subsampling(code) == Some(self.subsampling) => code,
             _ => vpc_subsampling_code(self.subsampling),
         };
-        cfg.full_range = self.color.is_some_and(|c| c.range == filmcraft_color::Range::Full);
+        cfg.full_range = self.color.is_some_and(|c| c.range == snipefilm_color::Range::Full);
         Some(cfg)
     }
 
@@ -448,13 +448,13 @@ mod tests {
         FrameStreamInfo::from_av1(&c, (0, 0)).unwrap()
     }
 
-    fn vp9_entry(c: filmcraft_isobmff::VpcConfig) -> filmcraft_isobmff::SampleEntry {
-        filmcraft_isobmff::SampleEntry::video(filmcraft_isobmff::FourCc(*b"vp09"), CodecConfig::Vp9(c), 640, 360)
+    fn vp9_entry(c: snipefilm_isobmff::VpcConfig) -> snipefilm_isobmff::SampleEntry {
+        snipefilm_isobmff::SampleEntry::video(snipefilm_isobmff::FourCc(*b"vp09"), CodecConfig::Vp9(c), 640, 360)
     }
 
     #[test]
     fn vp9_colour_comes_from_vpc_c_before_the_first_key_frame() {
-        let full = filmcraft_isobmff::VpcConfig {
+        let full = snipefilm_isobmff::VpcConfig {
             profile: 0,
             bit_depth: 8,
             chroma_subsampling: 1,
@@ -468,20 +468,20 @@ mod tests {
         assert_eq!(
             i.color,
             Some(ColorInfo {
-                matrix: filmcraft_color::Matrix::Bt2020Ncl,
+                matrix: snipefilm_color::Matrix::Bt2020Ncl,
                 transfer: Transfer::Pq,
                 primaries: Primaries::Bt2020,
-                range: filmcraft_color::Range::Full
+                range: snipefilm_color::Range::Full
             })
         );
         assert_eq!(i.color_assumed, ColorAssumed::default());
         // only the transfer: the matrix and primaries stay defaults and are marked assumed
-        let partial = filmcraft_isobmff::VpcConfig { transfer_characteristics: 16, ..Default::default() };
+        let partial = snipefilm_isobmff::VpcConfig { transfer_characteristics: 16, ..Default::default() };
         let i = FrameStreamInfo::from_entry(&vp9_entry(partial)).unwrap().unwrap();
         assert_eq!(i.color.map(|c| c.transfer), Some(Transfer::Pq));
         assert!(i.color_assumed.matrix && i.color_assumed.primaries);
         // nothing signalled: no colour at all, rather than a made-up BT.709 one
-        let i = FrameStreamInfo::from_entry(&vp9_entry(filmcraft_isobmff::VpcConfig::default())).unwrap().unwrap();
+        let i = FrameStreamInfo::from_entry(&vp9_entry(snipefilm_isobmff::VpcConfig::default())).unwrap().unwrap();
         assert_eq!(i.color, None);
     }
 
@@ -520,7 +520,7 @@ mod tests {
 
     #[test]
     fn vp8_entry_and_key_frame_parameters() {
-        let vp08 = filmcraft_isobmff::FourCc(*b"vp08");
+        let vp08 = snipefilm_isobmff::FourCc(*b"vp08");
         let entry = SampleEntry::video(vp08, CodecConfig::Unknown { fourcc: vp08, raw: Vec::new() }, 640, 480);
         let i = FrameStreamInfo::from_entry(&entry).unwrap().unwrap();
         assert_eq!((i.codec, i.profile, i.bit_depth, i.subsampling, i.size), (FrameCodec::Vp8, 0, 8, (1, 1), (640, 480)));
@@ -541,7 +541,7 @@ mod tests {
 
     /// A VP9 sample entry whose `vpcC` carries `chroma_subsampling`.
     fn vp9_info(chroma_subsampling: u8) -> FrameStreamInfo {
-        let record = filmcraft_isobmff::VpcConfig {
+        let record = snipefilm_isobmff::VpcConfig {
             profile: 0,
             level: 0,
             bit_depth: 8,
@@ -553,8 +553,8 @@ mod tests {
             codec_init: Vec::new(),
         };
         // through the wire form, as a demuxer reads it
-        let parsed = filmcraft_isobmff::VpcConfig::parse(&record.to_bytes()).unwrap();
-        let entry = SampleEntry::video(filmcraft_isobmff::FourCc(*b"vp09"), CodecConfig::Vp9(parsed), 1920, 1080);
+        let parsed = snipefilm_isobmff::VpcConfig::parse(&record.to_bytes()).unwrap();
+        let entry = SampleEntry::video(snipefilm_isobmff::FourCc(*b"vp09"), CodecConfig::Vp9(parsed), 1920, 1080);
         FrameStreamInfo::from_entry(&entry).unwrap().unwrap()
     }
 
@@ -567,7 +567,7 @@ mod tests {
             info.subsampling = (1, 1);
             let record = info.vpc_config().unwrap();
             assert_eq!(record.chroma_subsampling, code, "vpcC {code} kept its 4:2:0 siting");
-            assert_eq!(filmcraft_isobmff::VpcConfig::parse(&record.to_bytes()).unwrap().chroma_subsampling, code);
+            assert_eq!(snipefilm_isobmff::VpcConfig::parse(&record.to_bytes()).unwrap().chroma_subsampling, code);
         }
         // a record that disagrees with the picture is replaced by the plain 4:2:0 default
         let mut info = vp9_info(2);
@@ -645,12 +645,12 @@ mod tests {
     }
 
     fn vp8_entry(width: u16, height: u16) -> SampleEntry {
-        let fourcc = filmcraft_isobmff::FourCc(*b"vp08");
+        let fourcc = snipefilm_isobmff::FourCc(*b"vp08");
         SampleEntry {
             format: fourcc,
             data_reference_index: 1,
             codec: CodecConfig::Unknown { fourcc, raw: Vec::new() },
-            video: Some(filmcraft_isobmff::VideoParams { width, height, ..Default::default() }),
+            video: Some(snipefilm_isobmff::VideoParams { width, height, ..Default::default() }),
             audio: None,
             bitrate: None,
         }

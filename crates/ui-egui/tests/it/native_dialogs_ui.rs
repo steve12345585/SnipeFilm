@@ -376,9 +376,9 @@ fn attach_proxies_reports_the_unused_numbered_copy_and_undo_restores_all_three()
     d.ok("ui.menu.invoke", json!({"id":"media.attachProxies"}));
     d.frames(2);
     d.answer(Picked::Paths(picked.clone()));
-    let proxy = |d: &mut Driver, id| d.app().session.project.item(filmcraft_engine::project::ItemId(id)).unwrap().as_media().unwrap().proxy.clone();
+    let proxy = |d: &mut Driver, id| d.app().session.project.item(snipefilm_engine::project::ItemId(id)).unwrap().as_media().unwrap().proxy.clone();
     for (&id, path) in ids.iter().zip(&picked[1..]) {
-        assert_eq!(proxy(&mut d, id), Some(filmcraft_engine::project::MediaRef::File { path: path.to_string_lossy().into_owned() }));
+        assert_eq!(proxy(&mut d, id), Some(snipefilm_engine::project::MediaRef::File { path: path.to_string_lossy().into_owned() }));
     }
     assert!(d.harness.query_all_by_label("Attached proxies to 3 of 3 clips").any(|node| !node.accesskit_node().is_hidden()));
     let warning = format!("Unused proxy: {}", picked[0].display());
@@ -637,8 +637,8 @@ fn file_menu_image_sequence_import_uses_the_shown_bin() {
     d.answer(Picked::Paths(vec![dir.path().join("plate_001.png")]));
     d.wait_until("image sequence imported", |d| d.app().session.project.items.len() > before);
     let project = &d.app().session.project;
-    let [filmcraft_project::BinEntry::Item(id)] = project.root.find_bin(filmcraft_project::BinId(bin)).unwrap().children.as_slice() else {
+    let [snipefilm_project::BinEntry::Item(id)] = project.root.find_bin(snipefilm_project::BinId(bin)).unwrap().children.as_slice() else {
         panic!("the imported image sequence belongs to the shown bin");
     };
-    assert_eq!(project.item(*id).unwrap().as_media().unwrap().info.kind, filmcraft_media::MediaKind::ImageSequence);
+    assert_eq!(project.item(*id).unwrap().as_media().unwrap().info.kind, snipefilm_media::MediaKind::ImageSequence);
 }

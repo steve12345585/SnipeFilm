@@ -1036,7 +1036,7 @@ pub fn find_effect_by_name(name: &str) -> Option<&'static EffectDef> {
 
 /// Names a user may type into the Effects panel search for an effect whose display label
 /// changed (`"Lumetri"` → Color Grading) or whose current reference name differs from the
-/// FilmCraft label (`"Color Mixer"` → Channel Mix, `"Motion Tile"` → Clone). Search terms
+/// SnipeFilm label (`"Color Mixer"` → Channel Mix, `"Motion Tile"` → Clone). Search terms
 /// only: never display labels, never written to a project or an interchange file.
 pub fn search_aliases(def: &EffectDef) -> &'static [&'static str] {
     match def.id {
@@ -1074,7 +1074,7 @@ mod tests {
     /// instance that lacks those fields (a hand-written project or preset) keeps the earlier values.
     #[test]
     fn lighting_effects_without_the_fields_keep_the_earlier_lights() {
-        let t = filmcraft_time::Tick::ZERO;
+        let t = snipefilm_time::Tick::ZERO;
         let fresh = find_effect("lighting_effects").unwrap().instance();
         let mut sparse = fresh.clone();
         for id in ["l1_major", "l2_intensity", "l3_angle", "material"] {
@@ -1090,7 +1090,7 @@ mod tests {
     /// or preset saved without its cutoff keeps the cutoff it had before.
     #[test]
     fn pass_filters_saved_without_a_cutoff_keep_the_old_one() {
-        let t = filmcraft_time::Tick::ZERO;
+        let t = snipefilm_time::Tick::ZERO;
         for (id, wider) in [("highpass", false), ("lowpass", true)] {
             let fresh = find_effect(id).unwrap().instance();
             let mut saved = fresh.clone();

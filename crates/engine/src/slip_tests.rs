@@ -239,7 +239,7 @@ fn a_subclip_clip_slips_with_the_frames_and_timecodes_of_its_movie() {
     // a start timecode, so a side that leaves it out reads another time
     s.execute("clip.modifyTimecode", json!({"item": media.0, "timecode": "01:00:00:00"})).unwrap();
     let rate = s.project.item_rate(media);
-    assert_ne!(rate, filmcraft_time::FrameRate::default(), "the movie carries a rate of its own");
+    assert_ne!(rate, snipefilm_time::FrameRate::default(), "the movie carries a rate of its own");
     // the same 20 media frames from frame 30 of each item, each on a track of its own with nothing beside it
     let clips: Vec<u64> = [(media, "V1"), (direct, "V2"), (nested, "V3")]
         .into_iter()

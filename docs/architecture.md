@@ -267,8 +267,8 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
   `register_video_decoder_with_tolerance` makes decoders whose pictures may differ from ours by the
   rounding their format leaves to decoders (#6446). The monitors use them like any registered
   decoder. An export, a proxy, a render preview and an exported frame read their sources through
-  `filmcraft_render::ExactSources`, which marks each picture request
-  (`filmcraft_media::cancel::with_exact`): the GOP cache then decodes with `exact_video_decoder`,
+  `snipefilm_render::ExactSources`, which marks each picture request
+  (`snipefilm_media::cancel::with_exact`): the GOP cache then decodes with `exact_video_decoder`,
   and first drops such a decoder and every picture it cached when the source is the one a monitor
   has open. The monitor gets its decoder back at its next decode. No factory is registered with a
   tolerance today. The rule is about registered decoders: the web build's WebCodecs sources decode
@@ -318,7 +318,7 @@ file ──► codecs (MP4/MOV, MKV, audio)        demux + decode, GOP-aware see
   encoder. It takes an export only when Export ▸ Hardware encoding (`ExportSettings.hardwareEncoding`,
   `HardwareEncoding::Auto`) is Auto, which is off by default: hardware streams differ from ours, and
   exports are otherwise byte-identical from run to run. NVENC (`platform::nvenc`, the driver's
-  `nvEncodeAPI64.dll` / `libnvidia-encode.so.1` loaded at run time) then takes RGBA frames (from host memory; on 64-bit Linux an SDR frame the GPU renderer finished on the same NVIDIA GPU is copied from GPU memory instead, `FILMCRAFT_NVENC_GPU_INPUT=off` turns that off), converted to 4:2:0 by the software
+  `nvEncodeAPI64.dll` / `libnvidia-encode.so.1` loaded at run time) then takes RGBA frames (from host memory; on 64-bit Linux an SDR frame the GPU renderer finished on the same NVIDIA GPU is copied from GPU memory instead, `SNIPEMOTION_NVENC_GPU_INPUT=off` turns that off), converted to 4:2:0 by the software
   encoder's own conversion, and produces the H.264 samples and `avcC` of an MP4 / MOV. It declines
   (the software encoder runs, counted in `export.hardware.declined`, and the export's `Report` names
   the encoder in `encoder` and says why in `warnings`) two-pass VBR, HDR, MXF,
@@ -674,7 +674,7 @@ frame (Y'CbCr/RGB + metadata) ─► source colour space: Interpret Footage over
   Vision MP4, MOV or Matroska file plays as its base layer. One whose base layer needs that
   metadata to show (profile 5) is refused at import and relink, and as a proxy; a clip that already
   has such a file shows the unreadable slate in place of its picture, says why, and keeps its sound
-  (`filmcraft_engine::dolby_vision`). The clip's information names the configuration, e.g.
+  (`snipefilm_engine::dolby_vision`). The clip's information names the configuration, e.g.
   `Dolby Vision: 8.4 (HLG base layer)`.
   On a GPU compositor, Video Scopes uses the Program picture selected in the same dock pass
   for all five traces. Floating scopes that run before Program in that pass use its last picture,

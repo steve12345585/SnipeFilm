@@ -530,7 +530,7 @@ fn floating_timeline_keys_run_their_commands_once() {
         .project
         .items
         .values()
-        .find(|item| matches!(item.kind, filmcraft_project::ItemKind::Sequence(_)) && item.duration().0 > 0)
+        .find(|item| matches!(item.kind, snipefilm_project::ItemKind::Sequence(_)) && item.duration().0 > 0)
         .map(|item| item.id.0)
         .expect("the demo sequence");
     d.ok("engine.execute", json!({"command": "sequence.open", "params": {"item": main}}));
@@ -605,7 +605,7 @@ fn a_scrub_in_effect_controls_is_one_undo_step_beside_a_floating_panel() {
             .project
             .items
             .values()
-            .find(|item| matches!(item.kind, filmcraft_project::ItemKind::Sequence(_)) && item.duration().0 > 0)
+            .find(|item| matches!(item.kind, snipefilm_project::ItemKind::Sequence(_)) && item.duration().0 > 0)
             .map(|item| item.id.0)
             .expect("the demo sequence");
         d.ok("engine.execute", json!({"command": "sequence.open", "params": {"item": main}}));
@@ -618,7 +618,7 @@ fn a_scrub_in_effect_controls_is_one_undo_step_beside_a_floating_panel() {
         d.frames(3);
         let scale = |d: &Driver| {
             let s = &d.app().session;
-            let (_, it) = s.active_sequence().unwrap().find_item(filmcraft_project::ClipId(clip)).unwrap();
+            let (_, it) = s.active_sequence().unwrap().find_item(snipefilm_project::ClipId(clip)).unwrap();
             it.effect("motion").unwrap().param("scale").unwrap().f64_at(it.source_time_at(s.playhead()))
         };
         assert_eq!(scale(&d), 100.0);

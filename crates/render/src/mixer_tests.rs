@@ -178,7 +178,7 @@ fn fresh_gain_ranges_match_the_settled_mix() {
         for track in [false, true] {
             for automated in [false, true] {
                 let mut r = Rig::new(&[dc]);
-                let mut effect = filmcraft_project::find_effect(id).unwrap().instance();
+                let mut effect = snipefilm_project::find_effect(id).unwrap().instance();
                 let gain = effect.param_mut(param).unwrap();
                 if automated {
                     gain.keyframes = vec![kf(0, 0.0), kf(SR / 2, -18.0)];

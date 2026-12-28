@@ -279,7 +279,7 @@ mod tests {
         app.session.state.selection.clear();
         app.session.prefs.timeline.ripple_delete_clip_under_playhead = true;
         app.ui.focused = crate::dock::PanelKind::Timeline;
-        let present = |app: &FilmcraftApp| app.session.active_sequence().unwrap().find_item(clip).is_some();
+        let present = |app: &SnipeFilmApp| app.session.active_sequence().unwrap().find_item(clip).is_some();
 
         press(&mut app, &ctx, "edit.rippleDelete", FirePhase::Repeat);
         assert!(present(&app), "a repeat deletes nothing");
@@ -288,7 +288,7 @@ mod tests {
     }
 
     /// The demo with the playhead over a clip on the targeted tracks, the Timeline focused and the preference on.
-    fn ripple_app() -> (FilmcraftApp, filmcraft_project::ClipId) {
+    fn ripple_app() -> (SnipeFilmApp, snipefilm_project::ClipId) {
         let mut app = demo_app();
         for track in ["V2", "V3", "A2", "A3"] {
             app.session.execute("timeline.setTrack", json!({"track": track, "syncLock": false})).unwrap();
@@ -300,7 +300,7 @@ mod tests {
         (app, clip)
     }
 
-    fn present(app: &FilmcraftApp, clip: filmcraft_project::ClipId) -> bool {
+    fn present(app: &SnipeFilmApp, clip: snipefilm_project::ClipId) -> bool {
         app.session.active_sequence().unwrap().find_item(clip).is_some()
     }
 

@@ -6,7 +6,7 @@ use eframe::wgpu;
 
 use crate::dock::{LayoutExt, PanelKind};
 use crate::frames::{FrameKey, PLAYING_REVISION_LAG, Target};
-use crate::{FilmcraftApp, GpuState};
+use crate::{SnipeFilmApp, GpuState};
 
 struct UploadedSignal {
     epoch: u64,
@@ -66,7 +66,7 @@ fn follows_monitor(shown: FrameKey, revision: u64, frame: i64, parked: bool, pla
     }
 }
 
-impl FilmcraftApp {
+impl SnipeFilmApp {
     #[cfg(test)]
     pub(crate) fn rendered_scope_key(&self, slot: &str) -> Option<(u64, u64)> {
         let (epoch, key, _) = self.gpu.as_ref()?.scopes.images.get(slot)?.rendered?;
@@ -151,7 +151,7 @@ impl FilmcraftApp {
 
     /// Share a single floating-point input across all the traces of a parked reference
     /// or a working-space HDR signal. Never read the monitor back to make this input.
-    pub(crate) fn scope_signal_source(&mut self, slot: &str, key: u64, signal: &filmcraft_scopes::Signal) -> Option<(wgpu::TextureView, (u32, u32))> {
+    pub(crate) fn scope_signal_source(&mut self, slot: &str, key: u64, signal: &snipefilm_scopes::Signal) -> Option<(wgpu::TextureView, (u32, u32))> {
         if signal.w > craft_scopes::MAX_SIGNAL_W || signal.h > craft_scopes::MAX_SIGNAL_H || !self.supports_gpu_scopes() {
             return None;
         }
@@ -238,7 +238,7 @@ impl FilmcraftApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filmcraft_project::ItemId;
+    use snipefilm_project::ItemId;
 
     fn shown(revision: u64, frame: i64) -> FrameKey {
         FrameKey { target: Target::Item(ItemId(1)), frame, size: 250, revision, draft: false }

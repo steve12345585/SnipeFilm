@@ -237,9 +237,9 @@ pub fn timecode_track_supported(rate: FrameRate) -> bool {
     timecode_config(rate, false, "").is_some()
 }
 
-fn timecode_config(rate: FrameRate, drop_frame: bool, reel: &str) -> Option<filmcraft_isobmff::TimecodeConfig> {
+fn timecode_config(rate: FrameRate, drop_frame: bool, reel: &str) -> Option<snipefilm_isobmff::TimecodeConfig> {
     let rate = rate.sane();
-    Some(filmcraft_isobmff::TimecodeConfig {
+    Some(snipefilm_isobmff::TimecodeConfig {
         flags: u32::from(drop_frame) | 2,
         timescale: u32::try_from(rate.num).ok().filter(|n| *n > 0)?,
         frame_duration: u32::try_from(rate.den).ok().filter(|d| *d > 0)?,
@@ -872,7 +872,7 @@ impl Exporter {
                     // A device failure can prevent readback too. The usual pipeline can still
                     // render the picture on the CPU. Don't encode a pending source as a blank.
                     let pixels = self.pipe.cpu_frame(f, sources);
-                    if filmcraft_media::pending::take() {
+                    if snipefilm_media::pending::take() {
                         return Err(ExportError::Encode("source not ready after GPU readback failed".into()));
                     }
                     pixels
@@ -893,7 +893,7 @@ mod tests {
     pub(crate) fn a_resident_picture_reads_back_only_when_the_encoder_declines_it() {
         use std::sync::atomic::AtomicUsize;
 
-        use filmcraft_time::Tick;
+        use snipefilm_time::Tick;
 
         struct Picture {
             pixels: Option<Vec<u8>>,
@@ -952,8 +952,8 @@ mod tests {
 
         struct WrongPicture;
         impl crate::FrameRenderer for WrongPicture {
-            fn caps(&self) -> filmcraft_render::plan::DeviceCaps {
-                filmcraft_render::plan::DeviceCaps::ALL
+            fn caps(&self) -> snipefilm_render::plan::DeviceCaps {
+                snipefilm_render::plan::DeviceCaps::ALL
             }
 
             fn render(
@@ -961,10 +961,10 @@ mod tests {
                 _: &Project,
                 _: ItemId,
                 _: Tick,
-                _: filmcraft_render::RenderOptions,
+                _: snipefilm_render::RenderOptions,
                 _: &dyn SourceProvider,
-            ) -> Option<filmcraft_render::Image> {
-                Some(filmcraft_render::Image { w: 320, h: 180, px: [1.0, 0.0, 1.0, 1.0].repeat(320 * 180) })
+            ) -> Option<snipefilm_render::Image> {
+                Some(snipefilm_render::Image { w: 320, h: 180, px: [1.0, 0.0, 1.0, 1.0].repeat(320 * 180) })
             }
         }
         let expected = job.pipe.frame(job.f0 + 3, &sources).0;
@@ -984,7 +984,7 @@ mod tests {
     pub(crate) fn a_frame_the_renderer_already_drew_on_the_cpu_is_not_rendered_again() {
         use std::sync::atomic::AtomicUsize;
 
-        use filmcraft_time::Tick;
+        use snipefilm_time::Tick;
 
         static HANDED_OVER: AtomicUsize = AtomicUsize::new(0);
         static DRAWN_AGAIN: AtomicUsize = AtomicUsize::new(0);
@@ -992,8 +992,8 @@ mod tests {
 
         struct PlansOneImage;
         impl crate::FrameRenderer for PlansOneImage {
-            fn caps(&self) -> filmcraft_render::plan::DeviceCaps {
-                filmcraft_render::plan::DeviceCaps::ALL
+            fn caps(&self) -> snipefilm_render::plan::DeviceCaps {
+                snipefilm_render::plan::DeviceCaps::ALL
             }
 
             fn render(
@@ -1001,9 +1001,9 @@ mod tests {
                 _: &Project,
                 _: ItemId,
                 _: Tick,
-                _: filmcraft_render::RenderOptions,
+                _: snipefilm_render::RenderOptions,
                 _: &dyn SourceProvider,
-            ) -> Option<filmcraft_render::Image> {
+            ) -> Option<snipefilm_render::Image> {
                 DRAWN_AGAIN.fetch_add(1, Ordering::Relaxed);
                 None
             }
@@ -1013,7 +1013,7 @@ mod tests {
                 _: &Project,
                 _: ItemId,
                 _: Tick,
-                _: filmcraft_render::RenderOptions,
+                _: snipefilm_render::RenderOptions,
                 _: &dyn SourceProvider,
             ) -> Option<(usize, usize, Vec<u8>)> {
                 DRAWN_AGAIN.fetch_add(1, Ordering::Relaxed);
@@ -1025,7 +1025,7 @@ mod tests {
                 _: &Project,
                 _: ItemId,
                 _: Tick,
-                _: filmcraft_render::RenderOptions,
+                _: snipefilm_render::RenderOptions,
                 _: &dyn SourceProvider,
             ) -> Option<crate::GpuRgba8Render> {
                 HANDED_OVER.fetch_add(1, Ordering::Relaxed);

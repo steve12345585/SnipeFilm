@@ -69,20 +69,20 @@ fn select_codec(info: &StreamInfo) -> std::result::Result<(c_int, (u32, u32), Ge
             // the frames are read out.
             let (w, h) = frame.size;
             let coded = (w.saturating_add(w & 1), h.saturating_add(h & 1));
-            let geometry = Geometry { crop: (0, 0, w, h), bits: 8, color: frame.color.unwrap_or(filmcraft_color::ColorInfo::REC709), par: (1, 1) };
+            let geometry = Geometry { crop: (0, 0, w, h), bits: 8, color: frame.color.unwrap_or(snipefilm_color::ColorInfo::REC709), par: (1, 1) };
             Ok((ffi::cudaVideoCodec_VP8, coded, geometry, 0, "NVDEC VP8"))
         }
     }
 }
 
-pub(crate) fn stream_info(entry: &filmcraft_isobmff::SampleEntry) -> Option<StreamInfo> {
-    if let Some(nal) = filmcraft_codecs::hw::NalStreamInfo::from_entry(entry) {
+pub(crate) fn stream_info(entry: &snipefilm_isobmff::SampleEntry) -> Option<StreamInfo> {
+    if let Some(nal) = snipefilm_codecs::hw::NalStreamInfo::from_entry(entry) {
         return nal.ok().map(StreamInfo::Nal);
     }
     if entry.format.0 != *b"vp08" {
         return None;
     }
-    filmcraft_codecs::hw::FrameStreamInfo::from_entry(entry)?.ok().map(StreamInfo::Frame)
+    snipefilm_codecs::hw::FrameStreamInfo::from_entry(entry)?.ok().map(StreamInfo::Frame)
 }
 
 impl NvDecoder {
@@ -168,19 +168,19 @@ mod tests {
     use super::*;
 
     fn frame(codec: FrameCodec, profile: u8, bits: u32, subsampling: (u8, u8)) -> StreamInfo {
-        StreamInfo::Frame(filmcraft_codecs::hw::FrameStreamInfo::for_tests(codec, profile, bits, subsampling, (1920, 1080)))
+        StreamInfo::Frame(snipefilm_codecs::hw::FrameStreamInfo::for_tests(codec, profile, bits, subsampling, (1920, 1080)))
     }
 
     #[test]
     fn stream_discovery_skips_vp9_before_probing_nvdec() {
-        use filmcraft_isobmff::{CodecConfig, FourCc, SampleEntry};
+        use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry};
 
         let vp8 = FourCc(*b"vp08");
         let vp8_entry = SampleEntry::video(vp8, CodecConfig::Unknown { fourcc: vp8, raw: Vec::new() }, 640, 480);
         let vp9_entry = SampleEntry::video(FourCc(*b"vp09"), CodecConfig::Vp9(Default::default()), 640, 480);
 
         assert!(matches!(stream_info(&vp8_entry), Some(StreamInfo::Frame(info)) if info.codec == FrameCodec::Vp8));
-        assert!(filmcraft_codecs::hw::FrameStreamInfo::from_entry(&vp9_entry).is_some());
+        assert!(snipefilm_codecs::hw::FrameStreamInfo::from_entry(&vp9_entry).is_some());
         assert!(stream_info(&vp9_entry).is_none());
     }
 
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn vp8_frame_info_routes_through_nvdec() {
-        use filmcraft_isobmff::{CodecConfig, FourCc, SampleEntry};
+        use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry};
 
         // A canned vp08 sample entry: VP8 has no configuration record, so it carries only the
         // visible size.
@@ -211,7 +211,7 @@ mod tests {
     #[test]
     fn odd_vp8_sizes_get_an_even_coded_extent_and_a_visible_crop() {
         // NVDEC rejects odd coded dimensions; VP8 codes any size, so 853x481 is still taken.
-        let odd = StreamInfo::Frame(filmcraft_codecs::hw::FrameStreamInfo::for_tests(FrameCodec::Vp8, 0, 8, (1, 1), (853, 481)));
+        let odd = StreamInfo::Frame(snipefilm_codecs::hw::FrameStreamInfo::for_tests(FrameCodec::Vp8, 0, 8, (1, 1), (853, 481)));
         let (_, coded, geometry, _, _) = select_codec(&odd).expect("odd VP8 sizes are not declined");
         assert_eq!(coded, (854, 482), "the coded extent is rounded up to even");
         assert_eq!(geometry.crop, (0, 0, 853, 481), "the visible picture is cropped back");

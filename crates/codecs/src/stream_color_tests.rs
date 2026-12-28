@@ -233,7 +233,7 @@ fn entry(codec: CodecConfig, w: u16, h: u16) -> SampleEntry {
         CodecConfig::Hevc(_) => b"hvc1",
         _ => b"av01",
     };
-    SampleEntry::video(filmcraft_isobmff::FourCc(*format), codec, w, h)
+    SampleEntry::video(snipefilm_isobmff::FourCc(*format), codec, w, h)
 }
 
 /// A one-sample MP4 with `codec` (the sample is never decoded) and, when given, a `colr` box.
@@ -321,9 +321,9 @@ fn colr_wins_over_the_bitstream() {
 /// range) from.
 #[test]
 fn entry_colour_is_a_hint_over_the_bitstream() {
-    use filmcraft_isobmff::ColorInfo::Nclx;
+    use snipefilm_isobmff::ColorInfo::Nclx;
 
-    let info = |sps: Vec<u8>, colr: filmcraft_isobmff::ColorInfo| {
+    let info = |sps: Vec<u8>, colr: snipefilm_isobmff::ColorInfo| {
         let CodecConfig::Avc(c) = avc(sps) else { unreachable!() };
         let mut entry = SampleEntry::avc(c, 1280, 720);
         entry.video.as_mut().expect("video").color = Some(colr);
@@ -334,9 +334,9 @@ fn entry_colour_is_a_hint_over_the_bitstream() {
     // nclx: BT.709, full range; VUI: PQ BT.2020, limited range
     let (color, assumed, (hint, hint_assumed)) = info(h264_sps(80, 45, Some(PQ_2020)), Nclx { primaries: 1, transfer: 1, matrix: 1, full_range: true });
     assert_eq!(color, ColorInfo { matrix: Matrix::Bt2020Ncl, transfer: Transfer::Pq, primaries: Primaries::Bt2020, range: Range::Limited });
-    assert_eq!(assumed, filmcraft_color::ColorAssumed::default());
+    assert_eq!(assumed, snipefilm_color::ColorAssumed::default());
     assert_eq!(hint, ColorInfo { range: Range::Full, ..ColorInfo::REC709 });
-    assert_eq!(hint_assumed, filmcraft_color::ColorAssumed::default());
+    assert_eq!(hint_assumed, snipefilm_color::ColorAssumed::default());
 
     // the other way, with the #4476 exception: a full-range VUI beats a limited-range nclx even
     // in the hint, while the bitstream's colour (VideoToolbox's range) is unchanged either way
@@ -350,7 +350,7 @@ fn entry_colour_is_a_hint_over_the_bitstream() {
 /// the bitstream's full range wins, while the box still decides everything else.
 #[test]
 fn a_full_range_bitstream_beats_a_limited_colr() {
-    use filmcraft_isobmff::ColorInfo::Nclx;
+    use snipefilm_isobmff::ColorInfo::Nclx;
     let phone = Nclx { primaries: 1, transfer: 1, matrix: 1, full_range: false };
     let full_709 = Signal { codes: Some((1, 1, 1)), full_range: true };
     for vui in [FULL_ONLY, full_709] {
@@ -467,8 +467,8 @@ const PICTURE: (u16, u16) = (64, 48);
 /// `record` if given. The container's colour element, if any, states `container` (MP4's always has
 /// a range: limited where that says none).
 fn movies((description, data): &(CodecConfig, Vec<u8>), record: Option<u8>, container: Option<ColorCodes>) -> [(&'static str, Arc<[u8]>); 2] {
-    use filmcraft_isobmff::{ColorInfo::Nclx, DolbyVisionConfig};
-    use filmcraft_matroska::{BlockAdditionMapping, Color};
+    use snipefilm_isobmff::{ColorInfo::Nclx, DolbyVisionConfig};
+    use snipefilm_matroska::{BlockAdditionMapping, Color};
     let record = record.map(|id| DolbyVisionConfig::new(8, 4, true, false, true, id).expect("fits"));
     let mkv = one_frame_mkv(description, (PICTURE.0.into(), PICTURE.1.into()), data, |spec| {
         spec.block_addition_mappings = record.iter().map(BlockAdditionMapping::dolby_vision).collect();
@@ -493,14 +493,14 @@ fn hdr(transfer: Transfer) -> ColorInfo {
     ColorInfo { matrix: Matrix::Bt2020Ncl, transfer, primaries: Primaries::Bt2020, range: Range::Limited }
 }
 
-/// A Dolby Vision movie's record names its base layer, which is the picture FilmCraft shows. It gives
+/// A Dolby Vision movie's record names its base layer, which is the picture SnipeFilm shows. It gives
 /// the colour that neither the container nor the stream states, to the decoded frames as to the
 /// stream's information: an iPhone recording (8.4) that lost its tags is HLG, not Rec. 709. What
 /// either of them states still wins, and a record with an SDR base layer changes nothing.
 #[test]
 fn a_dolby_vision_base_layer_colours_what_nothing_else_states() {
-    use filmcraft_color::ColorAssumed;
-    use filmcraft_media::FrameRequest;
+    use snipefilm_color::ColorAssumed;
+    use snipefilm_media::FrameRequest;
 
     let sd = ColorInfo { matrix: Matrix::Bt601, ..ColorInfo::REC709 };
     let full = ColorInfo { range: Range::Full, ..hdr(Transfer::Pq) };
@@ -545,7 +545,7 @@ fn a_dolby_vision_base_layer_colours_what_nothing_else_states() {
             let source = crate::open_bytes(name, bytes).expect("open");
             let video = source.info().video.clone().expect("video");
             assert_eq!((video.color, video.color_assumed), (color, Some(assumed)), "{name}: {what}");
-            let frame = source.video_frame(FrameRequest::full(filmcraft_time::Tick(0))).expect("frame");
+            let frame = source.video_frame(FrameRequest::full(snipefilm_time::Tick(0))).expect("frame");
             assert_eq!(frame.color, color, "{name}: {what}: the decoded frame");
         }
     }
@@ -557,8 +557,8 @@ fn a_dolby_vision_base_layer_colours_what_nothing_else_states() {
 /// the stream's information as in the decoded frames. What the container states still wins.
 #[test]
 fn a_description_without_parameter_sets_has_the_colour_of_the_first_picture() {
-    use filmcraft_color::ColorAssumed;
-    use filmcraft_media::FrameRequest;
+    use snipefilm_color::ColorAssumed;
+    use snipefilm_media::FrameRequest;
 
     let sd = ColorInfo { matrix: Matrix::Bt601, ..ColorInfo::REC709 };
     let full = ColorInfo { range: Range::Full, ..hdr(Transfer::Pq) };
@@ -577,7 +577,7 @@ fn a_description_without_parameter_sets_has_the_colour_of_the_first_picture() {
                 let source = crate::open_bytes(name, bytes).expect("open");
                 let video = source.info().video.clone().expect("video");
                 assert_eq!((video.color, video.color_assumed), (color, Some(assumed)), "{codec:?} in {name}: {what}");
-                let frame = source.video_frame(FrameRequest::full(filmcraft_time::Tick(0))).expect("frame");
+                let frame = source.video_frame(FrameRequest::full(snipefilm_time::Tick(0))).expect("frame");
                 assert_eq!(frame.color, color, "{codec:?} in {name}: {what}: the decoded frame");
             }
         }
@@ -585,7 +585,7 @@ fn a_description_without_parameter_sets_has_the_colour_of_the_first_picture() {
 }
 
 /// A reader of the movie `bytes` whose first picture, `picture`, fails the first time it is read
-/// with what `error` makes: [`filmcraft_media::pending::would_block`] while it is being fetched.
+/// with what `error` makes: [`snipefilm_media::pending::would_block`] while it is being fetched.
 fn first_picture_failing_once(bytes: Arc<[u8]>, picture: &[u8], error: fn() -> std::io::Error) -> Arc<crate::tests::FetchingOnce> {
     let at = bytes.windows(picture.len()).position(|w| w == picture).expect("the picture is in the file");
     Arc::new(crate::tests::FetchingOnce::failing(bytes, at as u64, error))
@@ -597,7 +597,7 @@ fn first_picture_failing_once(bytes: Arc<[u8]>, picture: &[u8], error: fn() -> s
 /// opens with those.
 #[test]
 fn a_first_picture_being_fetched_fails_the_open() {
-    use filmcraft_media::{pending, reader::open_reader};
+    use snipefilm_media::{pending, reader::open_reader};
     let sd = ColorInfo { matrix: Matrix::Bt601, ..ColorInfo::REC709 };
     let tracks = [
         ("Dolby Vision", Codec::Hevc, Some(4), hdr(Transfer::Hlg)),
@@ -633,8 +633,8 @@ fn a_first_picture_being_fetched_fails_the_open() {
 /// fetched, and so does one whose description holds a parameter set, even one that states no colour.
 #[test]
 fn the_first_sample_is_read_only_where_it_can_state_what_nothing_else_does() {
-    use filmcraft_isobmff::DolbyVisionConfig;
-    use filmcraft_media::{pending, reader::open_reader};
+    use snipefilm_isobmff::DolbyVisionConfig;
+    use snipefilm_media::{pending, reader::open_reader};
 
     let header = av1_sequence_header(64, 64, Some((9, 16, 9)), false);
     // a temporal delimiter, then the sequence header
@@ -656,7 +656,7 @@ fn the_first_sample_is_read_only_where_it_can_state_what_nothing_else_does() {
         ("a description that says only the range", None, &says_range, Some(record(4)), true, pq),
         ("a container and a description that say it between them", Some(one_value_left), &says_no_transfer, Some(record(4)), false, no_transfer),
         ("a container that says it", Some(bt709), &silent, Some(record(4)), false, None),
-        ("a container that says it, the matrix one FilmCraft approximates", Some(constant_luminance), &silent, Some(record(4)), false, None),
+        ("a container that says it, the matrix one SnipeFilm approximates", Some(constant_luminance), &silent, Some(record(4)), false, None),
         ("a container that leaves one value unsaid", Some(one_value_left), &silent, Some(record(4)), true, pq),
         ("an SDR base layer", None, &says_range, Some(record(2)), false, range),
         ("no record", None, &says_range, None, false, range),
@@ -710,7 +710,7 @@ fn the_first_sample_is_read_only_where_it_can_state_what_nothing_else_does() {
 /// when it leads to that one.
 #[test]
 fn a_first_sample_answers_with_the_sps_its_slice_names() {
-    let record = filmcraft_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits").summary();
+    let record = snipefilm_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits").summary();
     let codes = |transfer| ColorCodes { primaries: 9, transfer, matrix: 9, full_range: Some(false) };
     let bt2020 = Some(Signal { codes: Some((9, 2, 9)), full_range: false });
     let pps_of = |codec: &CodecConfig| match codec {
@@ -767,7 +767,7 @@ fn a_first_sample_answers_with_the_sps_its_slice_names() {
 /// record, or the defaults.
 #[test]
 fn a_first_sample_over_the_size_limit_is_never_read() {
-    use filmcraft_isobmff::DolbyVisionConfig;
+    use snipefilm_isobmff::DolbyVisionConfig;
 
     let header = av1_sequence_header(64, 64, Some((9, 16, 9)), false);
     // a temporal delimiter, then the sequence header
@@ -800,10 +800,10 @@ fn bytes_left_out_of_the_file_count_towards_the_size_limit() {
     let comp = [&[0x42, 0x54, 0x81, 3, 0x42, 0x55, 0x84][..], left_out].concat();
     let encoding = [&[0x62, 0x40, 0x80 | (comp.len() as u8 + 3), 0x50, 0x34, 0x80 | comp.len() as u8][..], &comp].concat();
     let color = |stored: &[u8]| {
-        let record = filmcraft_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits");
+        let record = snipefilm_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits");
         let name = "n".repeat(encoding.len());
         let movie = one_frame_mkv(&description, (PICTURE.0.into(), PICTURE.1.into()), stored, |spec| {
-            spec.block_addition_mappings = vec![filmcraft_matroska::BlockAdditionMapping::dolby_vision(&record)];
+            spec.block_addition_mappings = vec![snipefilm_matroska::BlockAdditionMapping::dolby_vision(&record)];
             spec.name = Some(name.clone());
         });
         // the writer has no such element: it takes the place of a track name as long
@@ -824,7 +824,7 @@ fn bytes_left_out_of_the_file_count_towards_the_size_limit() {
 /// after it one that is cut short, as in a file still being written.
 #[test]
 fn a_first_sample_states_its_colour_before_where_it_is_cut_short() {
-    let record = filmcraft_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits").summary();
+    let record = snipefilm_isobmff::DolbyVisionConfig::new(8, 4, true, false, true, 4).expect("fits").summary();
     let prefixed = |sps: &[u8]| [&[0; 8][..], &(sps.len() as u32).to_be_bytes(), sps, &[0, 0, 1, 0, 0x26]].concat();
     let (avc_set, hevc_set) = (h264_sps(45, 30, Some(SMPTE_170M)), hevc_sps(1920, 1080, Some(PQ_2020)));
     let sequence = av1_sequence_header(1920, 1080, Some((9, 16, 9)), false);
@@ -855,10 +855,10 @@ fn nal_units_end_at_the_first_one_cut_short() {
 
 #[test]
 fn mp4_matrix_10_and_primaries_7_keep_their_import_fallbacks() {
-    use filmcraft_color::ColorAssumed;
-    use filmcraft_isobmff::ColorInfo::Nclx;
+    use snipefilm_color::ColorAssumed;
+    use snipefilm_isobmff::ColorInfo::Nclx;
 
-    // FilmCraft approximates constant-luminance matrix 10 with BT.2020 NCL and skips
+    // SnipeFilm approximates constant-luminance matrix 10 with BT.2020 NCL and skips
     // primaries 7. Switching straight to craft-color would change both choices.
     let probe = |matrix, vui| {
         let colr = Nclx { primaries: 7, transfer: 2, matrix, full_range: false };

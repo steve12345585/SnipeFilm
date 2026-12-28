@@ -161,7 +161,7 @@ fn query_flag(name: &str) -> bool {
 /// The Simplified Chinese face, served beside the wasm as a static file (`xtask web` copies it
 /// from craft-fonts). It is not in the wasm binary and not in `fonts/ui/`, so it is fetched only
 /// when Chinese is chosen.
-const WEB_CHINESE_FONT: &str = "filmcraft-cjk-sc.otf";
+const WEB_CHINESE_FONT: &str = "snipefilm-cjk-sc.otf";
 
 /// Fetch the Chinese face for request `id` and hand the bytes (or the failure) back to the app.
 /// The app ignores the answer when a later choice superseded the request.
@@ -178,7 +178,7 @@ fn request_language_font(language: &str, request_id: u64) {
             }
             let buffer = wasm_bindgen_futures::JsFuture::from(response.array_buffer()?).await?;
             let bytes = js_sys::Uint8Array::new(&buffer);
-            if bytes.length() as usize > filmcraft_ui_egui::appearance::MAX_WEB_FONT_BYTES {
+            if bytes.length() as usize > snipefilm_ui_egui::appearance::MAX_WEB_FONT_BYTES {
                 return Err(JsValue::from_str("font is too large"));
             }
             Ok::<Vec<u8>, JsValue>(bytes.to_vec())

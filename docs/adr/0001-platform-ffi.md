@@ -303,7 +303,7 @@ Intel Quick Sync Video (QSV) hardware encoding for H.264, H.265 (HEVC Main / Mai
 - **No callbacks into Rust:** Asynchronous hardware MFTs are unlocked via `MF_TRANSFORM_ASYNC_UNLOCK`
   and driven synchronously through `IMFMediaEventGenerator::GetEvent` / `ProcessInput` /
   `ProcessOutput`. No Rust function pointers or callbacks are registered with COM or the driver.
-- **Public API:** `filmcraft_platform::qsv` exposes only safe Rust types (`Codec`, `Profile`,
+- **Public API:** `snipefilm_platform::qsv` exposes only safe Rust types (`Codec`, `Profile`,
   `IntelAdapterInfo`, `probe_adapter`, availability probes, and `export::factory`); COM interfaces
   and `GUID`s stay module-private (`pub(crate)`).
 - **Platform compilation & opt-in:** On Windows `register()` checks for an Intel adapter and
@@ -336,7 +336,7 @@ the rounding to the implementation: ProRes (SMPTE RDD 36, Annex A), and JPEG and
 correct decoders for such a format can differ in the last bits of a sample, so a hardware decoder
 for one need not be bit-exact with ours.
 
-Maintainer decision on [#6046](https://github.com/storytold/filmcraft/pull/6046): such a decoder may
+Maintainer decision on [#6046](https://github.com/steve12345585/SnipeFilm/pull/6046): such a decoder may
 be registered, under these rules.
 
 - **Exact formats stay exact.** For H.264, HEVC, VP8, VP9 and AV1, a hardware picture that differs
@@ -353,7 +353,7 @@ be registered, under these rules.
   byte-identical across machines (the 2026-10-06 addendum), which is why hardware encoding and GPU
   rendering are each opt-in per export. A decoder with a tolerance follows the same rule: an export
   decodes such a format with the software decoder. Proxies and render previews are written through
-  `filmcraft_export::export` with settings of their own, so the same holds for them. An export
+  `snipefilm_export::export` with settings of their own, so the same holds for them. An export
   can ask only through a per-export setting that is Off by default, and until that setting exists
   no export uses such a decoder. Nothing on `main` lets an export choose its decoders apart from
   playback yet, so that routing lands first, with the test below, and no such decoder is
@@ -372,7 +372,7 @@ be registered, under these rules.
   the hardware exists.
 - **Off still means ours.** With Settings â–¸ Playback â–¸ Hardware decoding Off, every new decoder is
   the software decoder, as before. A decoder that already exists keeps running, so a source that is
-  open picks the change up when it is reopened (`filmcraft_codecs::hw::set_hardware_decoding`).
+  open picks the change up when it is reopened (`snipefilm_codecs::hw::set_hardware_decoding`).
 
 The rest of the guarantee is unchanged: what the hardware path does not take is declined up front,
 and a decoder that fails mid-stream becomes the software decoder. No decoder on `main` uses a

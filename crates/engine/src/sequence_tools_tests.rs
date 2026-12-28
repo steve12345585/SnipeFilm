@@ -636,7 +636,7 @@ fn an_l_cut_moves_the_playhead_to_the_end_of_its_sound() {
 fn a_subclip_split_points_give_the_ranges_its_movie_gives() {
     let (mut s, media, direct, nested) = crate::media_test_util::subclip_chain(10, 90);
     let rate = s.project.item_rate(media);
-    assert_ne!(rate, filmcraft_time::FrameRate::default(), "the movie carries a rate of its own");
+    assert_ne!(rate, snipefilm_time::FrameRate::default(), "the movie carries a rate of its own");
     let full = TimeRange::from_bounds(rate.tick_of(10), rate.tick_of(90));
     let ranges = |s: &mut Session, item: ItemId| {
         s.execute("source.open", json!({"item": item.0})).unwrap();
@@ -714,7 +714,7 @@ fn a_split_edit_shorter_than_a_sequence_frame_moves_the_playhead_past_it() {
     for audio_back in [0, 1] {
         let (mut s, media, subclip, _) = crate::media_test_util::subclip_chain(10, 90);
         std::sync::Arc::make_mut(&mut s.project).item_mut(media).and_then(|i| i.as_media_mut()).unwrap().interpret.frame_rate =
-            Some(filmcraft_time::FrameRate::FPS_119_88);
+            Some(snipefilm_time::FrameRate::FPS_119_88);
         let (rate, fd) = (s.project.item_rate(subclip), s.sequence_rate().frame_duration());
         assert_eq!(s.sequence_rate().snap_nearest(Tick(2 * rate.frame_duration().0)), Tick::ZERO, "two movie frames round to no sequence frame");
         let (_, _, range) = s.project.resolve_media(subclip).unwrap();

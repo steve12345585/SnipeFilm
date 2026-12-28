@@ -339,8 +339,8 @@ fn forced_relink_takes_the_new_files_properties() {
 /// Position and Scale are untouched.
 #[test]
 fn relinking_to_another_frame_size_keeps_the_anchor_on_the_same_spot_of_the_picture() {
-    use filmcraft_geom::Vec2;
-    use filmcraft_project::{Keyframe, ParamValue};
+    use snipefilm_geom::Vec2;
+    use snipefilm_project::{Keyframe, ParamValue};
     let root = tmp_dir("relink-anchor-size");
     std::fs::create_dir_all(root.join("proxy")).unwrap();
     std::fs::create_dir_all(root.join("original")).unwrap();
@@ -359,8 +359,8 @@ fn relinking_to_another_frame_size_keeps_the_anchor_on_the_same_spot_of_the_pict
     let clip = &mut p.sequence_mut(seq).unwrap().video_tracks[0].items[0];
     let a = clip.effect_mut("motion").unwrap().param_mut("anchor").unwrap();
     a.keyframes = vec![
-        Keyframe::new(filmcraft_time::Tick::ZERO, ParamValue::Vec2(Vec2::new(80.0, 45.0))),
-        Keyframe::new(filmcraft_time::FrameRate::FPS_24.tick_of(6), ParamValue::Vec2(Vec2::new(40.0, 30.0))),
+        Keyframe::new(snipefilm_time::Tick::ZERO, ParamValue::Vec2(Vec2::new(80.0, 45.0))),
+        Keyframe::new(snipefilm_time::FrameRate::FPS_24.tick_of(6), ParamValue::Vec2(Vec2::new(40.0, 30.0))),
     ];
     s.project = std::sync::Arc::new(p);
     let before = motion(&s);
@@ -384,8 +384,8 @@ fn relinking_to_another_frame_size_keeps_the_anchor_on_the_same_spot_of_the_pict
 /// animated value back.
 #[test]
 fn relinking_to_another_aspect_ratio_scales_the_anchor_per_axis_through_subclips_and_undoes() {
-    use filmcraft_geom::Vec2;
-    use filmcraft_project::{Keyframe, ParamValue, TrackKind};
+    use snipefilm_geom::Vec2;
+    use snipefilm_project::{Keyframe, ParamValue, TrackKind};
     let root = tmp_dir("relink-anchor-aspect");
     std::fs::create_dir_all(root.join("proxy")).unwrap();
     std::fs::create_dir_all(root.join("original")).unwrap();
@@ -398,9 +398,9 @@ fn relinking_to_another_aspect_ratio_scales_the_anchor_per_axis_through_subclips
     let subclip = ItemId(r["item"].as_u64().unwrap());
     let rate = FrameRate::FPS_24;
     let mut p = (*s.project).clone();
-    let other = p.new_sequence("Other", filmcraft_project::SequenceSettings { width: 160, height: 96, frame_rate: rate, ..Default::default() }, 1, 1, None);
-    let range = filmcraft_time::TimeRange::new(filmcraft_time::Tick::ZERO, p.item(subclip).unwrap().duration());
-    let clip = p.make_track_item(subclip, TrackKind::Video, filmcraft_time::Tick::ZERO, range, rate).unwrap();
+    let other = p.new_sequence("Other", snipefilm_project::SequenceSettings { width: 160, height: 96, frame_rate: rate, ..Default::default() }, 1, 1, None);
+    let range = snipefilm_time::TimeRange::new(snipefilm_time::Tick::ZERO, p.item(subclip).unwrap().duration());
+    let clip = p.make_track_item(subclip, TrackKind::Video, snipefilm_time::Tick::ZERO, range, rate).unwrap();
     p.sequence_mut(other).unwrap().video_tracks[0].items.push(clip);
     // both clips get an animated anchor: the centre, then a point of the user's own
     let animated = vec![Vec2::new(80.0, 48.0), Vec2::new(40.0, 32.0)];
@@ -892,21 +892,21 @@ impl crate::Services for IdentityLoading {
     fn write_file(&self, path: &str, data: &[u8]) -> std::io::Result<()> {
         crate::FsServices.write_file(path, data)
     }
-    fn reader(&self, path: &str) -> Option<std::io::Result<filmcraft_media::SharedReader>> {
+    fn reader(&self, path: &str) -> Option<std::io::Result<snipefilm_media::SharedReader>> {
         let opened = crate::FsServices.reader(path)?;
-        Some(opened.map(|r| std::sync::Arc::new(HeadLoading(r)) as filmcraft_media::SharedReader))
+        Some(opened.map(|r| std::sync::Arc::new(HeadLoading(r)) as snipefilm_media::SharedReader))
     }
 }
 
-struct HeadLoading(filmcraft_media::SharedReader);
+struct HeadLoading(snipefilm_media::SharedReader);
 
-impl filmcraft_media::ByteReader for HeadLoading {
+impl snipefilm_media::ByteReader for HeadLoading {
     fn len(&self) -> u64 {
         self.0.len()
     }
     fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
         if offset == 0 && buf.len() == crate::relink::FINGERPRINT_SPAN {
-            return Err(filmcraft_media::pending::would_block());
+            return Err(snipefilm_media::pending::would_block());
         }
         self.0.read_at(offset, buf)
     }
@@ -925,9 +925,9 @@ fn edl_media_whose_identity_is_still_loading_is_linked() {
     let file = edl_media(&media, 4, 24, FrameRate::FPS_24);
     let size = std::fs::metadata(&file).unwrap().len();
     assert!(size > 2 * crate::relink::FINGERPRINT_SPAN as u64, "the identity reads a whole first MiB: {size} bytes");
-    let _ = filmcraft_media::pending::take();
+    let _ = snipefilm_media::pending::take();
     let (s, r) = import_edl(&media, std::sync::Arc::new(IdentityLoading));
-    assert!(filmcraft_media::pending::take(), "the identity's read was still loading");
+    assert!(snipefilm_media::pending::take(), "the identity's read was still loading");
     let document = &r["documents"][0];
     assert_eq!((&document["linkedMedia"], &document["offlineMedia"]), (&json!(1), &json!([])), "{r}");
     let (item, source_in) = first_clip(&s);

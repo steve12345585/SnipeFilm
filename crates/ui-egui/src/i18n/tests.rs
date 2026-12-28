@@ -303,7 +303,7 @@ fn last_request_id(requested: &std::rc::Rc<std::cell::RefCell<Vec<(String, u64)>
 /// The Simplified Chinese face craft-fonts built into this (native) test binary, when the build had
 /// `CRAFT_FONTS_DIR`: the face the web build fetches instead.
 fn craft_chinese_face() -> Option<Vec<u8>> {
-    filmcraft_text::fonts::CRAFT_FONTS.iter().find(|f| f.family == "Noto Sans CJK SC" && f.style == "Regular").map(|f| f.bytes.to_vec())
+    snipefilm_text::fonts::CRAFT_FONTS.iter().find(|f| f.family == "Noto Sans CJK SC" && f.style == "Regular").map(|f| f.bytes.to_vec())
 }
 
 /// Chinese on the web, where the face is not embedded: the first choice asks the host for it and
@@ -646,8 +646,8 @@ fn dynamic_names() -> Vec<String> {
         }
     }
     // a clip's Dolby Vision caption, and every base layer name its label can show
-    push(&mut out, filmcraft_engine::dolby_vision::CAPTION);
-    for name in filmcraft_engine::dolby_vision::BaseLayer::NAMES {
+    push(&mut out, snipefilm_engine::dolby_vision::CAPTION);
+    for name in snipefilm_engine::dolby_vision::BaseLayer::NAMES {
         push(&mut out, name);
     }
     out

@@ -405,8 +405,8 @@ impl Drop for MfDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filmcraft_codecs::hw::FrameStreamInfo;
-    use filmcraft_isobmff::{CodecConfig, FourCc, SampleEntry, VideoParams};
+    use snipefilm_codecs::hw::FrameStreamInfo;
+    use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry, VideoParams};
 
     fn frame(codec: FrameCodec) -> Stream {
         Stream::Frame(FrameStreamInfo::for_tests(codec, 0, 8, (1, 1), (640, 360)))

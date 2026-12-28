@@ -3,7 +3,7 @@ use super::FileStamp;
 use crate::project_folder::{Manifest, ROOT, check_hash, decode_at, invalid, load_group, load_payload, moves, read_payload, read_records};
 use crate::{Loaded, MAX_PROJECT_BYTES, SCHEMA_VERSION};
 use craft_fcproj_format::records::ProjectRecords;
-use filmcraft_project::{ItemId, Project, ProjectItem};
+use snipefilm_project::{ItemId, Project, ProjectItem};
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::io;

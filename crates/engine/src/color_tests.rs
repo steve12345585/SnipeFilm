@@ -220,11 +220,11 @@ fn interpret_footage_through_a_subclip_of_a_subclip_reaches_its_media() {
 }
 
 /// An MXF of `pipeline`'s working space exported by us: a 6-frame 320x180 DNxHR colour matte.
-fn export_mxf(path: &std::path::Path, pipeline: filmcraft_color::ColorPipeline) {
-    use filmcraft_media::generators::GeneratorSource;
-    use filmcraft_media::{Generator, MediaSource};
-    use filmcraft_project::{ItemId, ItemKind, Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
-    use filmcraft_time::{FrameRate, Tick, TimeRange};
+fn export_mxf(path: &std::path::Path, pipeline: snipefilm_color::ColorPipeline) {
+    use snipefilm_media::generators::GeneratorSource;
+    use snipefilm_media::{Generator, MediaSource};
+    use snipefilm_project::{ItemId, ItemKind, Label, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
+    use snipefilm_time::{FrameRate, Tick, TimeRange};
     let rate = FrameRate::FPS_25;
     let dur = rate.tick_of(6);
     let matte = Generator::ColorMatte { color: [0.5, 0.5, 0.5, 1.0] };
@@ -248,22 +248,22 @@ fn export_mxf(path: &std::path::Path, pipeline: filmcraft_color::ColorPipeline) 
     let seq = p.new_sequence("s", settings, 1, 0, None);
     let v = p.make_track_item(item, TrackKind::Video, Tick::ZERO, TimeRange::new(Tick::ZERO, dur), rate).unwrap();
     p.sequence_mut(seq).unwrap().video_tracks[0].items.push(v);
-    let settings = filmcraft_export::ExportSettings {
-        format: filmcraft_export::Format::MxfOp1a,
+    let settings = snipefilm_export::ExportSettings {
+        format: snipefilm_export::Format::MxfOp1a,
         path: path.to_string_lossy().into_owned(),
         include_audio: false,
         ..Default::default()
     };
-    let shared: filmcraft_media::SharedSource = std::sync::Arc::new(src);
+    let shared: snipefilm_media::SharedSource = std::sync::Arc::new(src);
     let provider = move |id: ItemId| (id == item).then(|| shared.clone());
-    filmcraft_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
+    snipefilm_export::export(&std::sync::Arc::new(p), seq, &settings, &provider, &Default::default()).unwrap();
 }
 
 /// An MXF says its colour with the picture descriptor's labels. HLG and PQ MXFs we export read
 /// back as HLG and PQ, not Rec. 709, and so does an ffmpeg-made HLG MXF when ffmpeg is installed.
 #[test]
 fn mxf_colour_labels_are_read() {
-    use filmcraft_color::{ColorPipeline, WorkingSpace};
+    use snipefilm_color::{ColorPipeline, WorkingSpace};
     let dir = crate::media_test_util::tmp_dir("mxf-colour");
     let mut files = Vec::new();
     for (working, want) in [(WorkingSpace::Rec2100Hlg, "rec2100-hlg"), (WorkingSpace::Rec2100Pq, "rec2100-pq"), (WorkingSpace::Rec709, "rec709")] {
@@ -271,8 +271,8 @@ fn mxf_colour_labels_are_read() {
         export_mxf(&path, ColorPipeline { working, ..ColorPipeline::REC709 });
         files.push((path, want));
     }
-    if let Some(ff) = filmcraft_testkit::oracle::ffmpeg_or_skip("mxf colour labels") {
-        if filmcraft_testkit::oracle::ffmpeg_has_encoder(&ff, "dnxhd") {
+    if let Some(ff) = snipefilm_testkit::oracle::ffmpeg_or_skip("mxf colour labels") {
+        if snipefilm_testkit::oracle::ffmpeg_has_encoder(&ff, "dnxhd") {
             let path = dir.join("ffmpeg-hlg.mxf");
             let out = std::process::Command::new(&ff)
                 .args(["-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=25:duration=0.2"])
@@ -286,7 +286,7 @@ fn mxf_colour_labels_are_read() {
             assert!(out.status.success(), "ffmpeg HLG DNxHR MXF: {}", String::from_utf8_lossy(&out.stderr));
             files.push((path, "rec2100-hlg"));
         } else {
-            filmcraft_testkit::oracle::skip("mxf colour labels", "this ffmpeg has no dnxhd encoder");
+            snipefilm_testkit::oracle::skip("mxf colour labels", "this ffmpeg has no dnxhd encoder");
         }
     }
     for (path, want) in files {
@@ -422,7 +422,7 @@ fn color_info_says_which_values_no_tag_gave() {
                 .is_ok_and(|s| s.success())
         })
     };
-    let skip = |name: &str| filmcraft_testkit::oracle::skip("color_info_assumed", &format!("ffmpeg could not write {name}"));
+    let skip = |name: &str| snipefilm_testkit::oracle::skip("color_info_assumed", &format!("ffmpeg could not write {name}"));
     let Some(untagged) = make("untagged.mp4", &[]) else { return skip("untagged.mp4") };
     let Some(tagged) = make("tagged-vui.mp4", &TAGGED_BT709) else { return skip("tagged-vui.mp4") };
     let mut s = Session::default();

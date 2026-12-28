@@ -92,7 +92,7 @@ fn system_info_copies_a_report_for_bug_filing() {
     d.frames(3);
     let copied = craft::ui::runtime::commands::ClipboardHandle::of(&d.harness.ctx).read_text().unwrap().unwrap();
     // The report opens with the build it describes, and states the architecture it was built for.
-    assert!(copied.lines().next().is_some_and(|header| header.contains(filmcraft_ui_egui::os_window::display_version())), "{copied}");
+    assert!(copied.lines().next().is_some_and(|header| header.contains(snipefilm_ui_egui::os_window::display_version())), "{copied}");
     assert!(copied.contains(std::env::consts::ARCH));
     // One fact per line, and the report says what it is: never a bare value.
     assert!(copied.lines().count() >= 4 && copied.lines().skip(1).all(|line| line.contains(": ")), "{copied}");

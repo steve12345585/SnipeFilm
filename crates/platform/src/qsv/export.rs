@@ -1,13 +1,13 @@
-//! Intel Quick Sync Video export encoder for FilmCraft.
+//! Intel Quick Sync Video export encoder for SnipeFilm.
 //!
-//! [`factory`] is registered with `filmcraft_export::register_encoder`.
+//! [`factory`] is registered with `snipefilm_export::register_encoder`.
 
-use filmcraft_export::{
+use snipefilm_export::{
     BitrateMode, ColorSignal, EncodedPacket, EncoderFrame, ExportError, ExportSettings, FieldOrder, Format, H264Pass, H264Profile, HardwareEncoding, Result,
     VideoEncoder,
 };
-use filmcraft_isobmff::{AvcConfig, SampleEntry};
-use filmcraft_time::FrameRate;
+use snipefilm_isobmff::{AvcConfig, SampleEntry};
+use snipefilm_time::FrameRate;
 
 use super::session::{Codec, Config, Packet, Profile, QsvSession};
 
@@ -219,7 +219,7 @@ fn build_sample_entry(codec: Codec, data: &[u8], size: (u32, u32), ten_bit: bool
             if c.bit_depth != want_bits {
                 return Err(format!("AV1 sequence header is {}-bit for a {want_bits}-bit encoder", c.bit_depth));
             }
-            let av1_cfg = filmcraft_isobmff::Av1Config {
+            let av1_cfg = snipefilm_isobmff::Av1Config {
                 seq_profile: seq.profile,
                 seq_level_idx_0: seq.seq_level_idx[0],
                 seq_tier_0,
@@ -271,22 +271,22 @@ impl VideoEncoder for QsvEncoder {
         let packets = match (self.ten_bit, f.hdr) {
             (true, Some(rgb)) => {
                 let (kr, kb) = self.signal.kr_kb();
-                filmcraft_export::timed(filmcraft_export::Stage::Convert, || {
-                    filmcraft_export::rgbf_to_yuv420_10(rgb, w, h, filmcraft_export::Matrix::new(kr, kb), &mut self.y16, &mut self.u16, &mut self.v16)
+                snipefilm_export::timed(snipefilm_export::Stage::Convert, || {
+                    snipefilm_export::rgbf_to_yuv420_10(rgb, w, h, snipefilm_export::Matrix::new(kr, kb), &mut self.y16, &mut self.u16, &mut self.v16)
                 })?;
                 self.session.encode_p010(&self.y16, &self.u16, &self.v16, pts).map_err(|e| ExportError::Encode(format!("Intel encode failed: {e}")))?
             }
             (true, None) => return Err(ExportError::Unsupported("Intel Quick Sync Main 10 needs the HDR picture (EncoderFrame::hdr)".into())),
             (false, Some(_)) => return Err(ExportError::Unsupported("Intel Quick Sync 8-bit encoder does not take HDR pictures".into())),
             (false, None) => {
-                filmcraft_export::timed(filmcraft_export::Stage::Convert, || {
-                    filmcraft_export::rgba_to_yuv420_8(f.rgba, w, h, &mut self.y, &mut self.u, &mut self.v)
+                snipefilm_export::timed(snipefilm_export::Stage::Convert, || {
+                    snipefilm_export::rgba_to_yuv420_8(f.rgba, w, h, &mut self.y, &mut self.u, &mut self.v)
                 });
                 self.session.encode_nv12(&self.y, &self.u, &self.v, pts).map_err(|e| ExportError::Encode(format!("Intel encode failed: {e}")))?
             }
         };
 
-        filmcraft_export::note_hw_encode_frame();
+        snipefilm_export::note_hw_encode_frame();
         self.make_encoded_packets(packets)
     }
 
@@ -313,8 +313,8 @@ impl VideoEncoder for QsvEncoder {
                 let (w, h) = (u16::try_from(self.w).unwrap_or(u16::MAX), u16::try_from(self.h).unwrap_or(u16::MAX));
                 match self.codec {
                     Codec::H264 => SampleEntry::avc(AvcConfig::new(Vec::new(), Vec::new(), 4), w, h),
-                    Codec::Hevc => SampleEntry::hevc(filmcraft_isobmff::HevcConfig::default(), w, h),
-                    Codec::Av1 => SampleEntry::av1(filmcraft_isobmff::Av1Config::default(), w, h),
+                    Codec::Hevc => SampleEntry::hevc(snipefilm_isobmff::HevcConfig::default(), w, h),
+                    Codec::Av1 => SampleEntry::av1(snipefilm_isobmff::Av1Config::default(), w, h),
                 }
             }
         }
@@ -430,7 +430,7 @@ impl<'a> FactoryRequest<'a> {
     }
 }
 
-/// The export encoder factory registered with `filmcraft_export::register_encoder`.
+/// The export encoder factory registered with `snipefilm_export::register_encoder`.
 pub fn factory(format: Format, w: u32, h: u32, rate: FrameRate, s: &ExportSettings) -> Option<Result<Box<dyn VideoEncoder>>> {
     factory_with(
         FactoryRequest::new(format, w, h, rate, s),
@@ -462,20 +462,20 @@ fn factory_with(
     });
     match opened {
         Ok(encoder) => {
-            filmcraft_export::note_hw_encode_session();
+            snipefilm_export::note_hw_encode_session();
             Some(Ok(Box::new(encoder)))
         }
         Err(why) => {
             log::info!("Intel Quick Sync {} encoding declined: {why}", codec.name());
             if codec == Codec::H264 {
                 // The built-in H.264 encoder can handle settings QSV declines.
-                filmcraft_export::note_hw_encode_declined_by("Intel Quick Sync", &why);
+                snipefilm_export::note_hw_encode_declined_by("Intel Quick Sync", &why);
                 return None;
             }
             if !codec_available(codec) {
                 return None;
             }
-            filmcraft_export::note_hw_encode_declined_by("Intel Quick Sync", &why);
+            snipefilm_export::note_hw_encode_declined_by("Intel Quick Sync", &why);
             Some(Err(ExportError::Unsupported(format!("{} export with Intel Quick Sync: {why}", codec.name()))))
         }
     }
@@ -484,7 +484,7 @@ fn factory_with(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filmcraft_isobmff::CodecConfig;
+    use snipefilm_isobmff::CodecConfig;
 
     fn unhex(s: &str) -> Vec<u8> {
         (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()

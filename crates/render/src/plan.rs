@@ -604,9 +604,9 @@ fn push_item(sc: Scene, item: &TrackItem, extra_opacity: f32, blend: Option<Blen
         let time = crate::video_source_time(item, t, src.info().frame_rate());
         // The GPU turns the frame as decoded, the container's display rotation folded into the
         // layer's matrix or its effect stage: turning a 4K frame on the CPU is too slow to play (#3467).
-        let resident = caps.resident_nv12 && !filmcraft_media::cancel::draft();
+        let resident = caps.resident_nv12 && !snipefilm_media::cancel::draft();
         let request = FrameRequest { time, scale: want };
-        let Ok((frame, turns)) = filmcraft_frame::with_resident_nv12(resident, || src.video_frame_unturned(request)) else { return false };
+        let Ok((frame, turns)) = snipefilm_frame::with_resident_nv12(resident, || src.video_frame_unturned(request)) else { return false };
         let frame = recoverable(frame, &src, request, turns);
         let upright = |f: &VideoFrame| if turns % 2 == 1 { (f.height, f.width) } else { (f.width, f.height) };
         let cs = crate::colorman::source_space(project, item.item, &frame);
@@ -681,13 +681,13 @@ fn push_item(sc: Scene, item: &TrackItem, extra_opacity: f32, blend: Option<Blen
 /// it up, the picture is decoded again on the CPU, as `src` returns it for `request`, instead of
 /// turning transparent.
 pub(crate) fn recoverable(frame: Arc<VideoFrame>, src: &SharedSource, request: FrameRequest, turns: u8) -> Arc<VideoFrame> {
-    if !matches!(frame.data, filmcraft_frame::PixelData::Nv12(_)) {
+    if !matches!(frame.data, snipefilm_frame::PixelData::Nv12(_)) {
         return frame;
     }
     let src = src.clone();
     Arc::new(VideoFrame::clone(&frame).with_cpu_recovery(move |cause| {
         log::warn!("Downloading the NVDEC picture failed, decoding it again on the CPU: {cause}");
-        let (cpu, cpu_turns) = filmcraft_frame::with_resident_nv12(false, || src.video_frame_unturned(request)).map_err(|e| e.to_string())?;
+        let (cpu, cpu_turns) = snipefilm_frame::with_resident_nv12(false, || src.video_frame_unturned(request)).map_err(|e| e.to_string())?;
         // The device picture is as decoded, `turns` still to apply; a source may hand the CPU picture over already upright (4:2:0 planes turn back exactly)
         let back = match (cpu_turns, turns) {
             (have, want) if have == want => 0,

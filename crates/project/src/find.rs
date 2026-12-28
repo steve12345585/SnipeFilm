@@ -224,7 +224,7 @@ mod tests {
     use super::*;
     use crate::tests::add_generator_clip;
     use crate::{FrameRate, Generator, Label, Project, Tick, TimeRange};
-    use filmcraft_media::generators::GeneratorSource;
+    use snipefilm_media::generators::GeneratorSource;
 
     /// A subclip of a subclip shows its media's values in the columns: the streams from the media,
     /// frame rate and duration at the media's rate, as every panel reads them.

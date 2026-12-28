@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     fn recent_manifest_does_not_block_a_normal_launch() {
-        let root = std::env::temp_dir().join(format!("filmcraft-recent-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("snipefilm-recent-{}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         let manifest = root.join("project.FCMOD");
         let standard = root.join("cut.fcproj");

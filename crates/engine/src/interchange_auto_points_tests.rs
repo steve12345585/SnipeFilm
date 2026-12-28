@@ -275,7 +275,7 @@ fn relinking_leaves_the_auto_points_measured_in_the_frame() {
     assert_ne!(other.item, missing.item);
     // both clips carry effects saved with their points still "auto", and one point set by hand
     let saved = |explicit: Vec2| {
-        let mut fx: Vec<_> = ["lens_flare", "four_color_gradient", "simple_text"].map(|id| filmcraft_project::find_effect(id).unwrap().instance()).into();
+        let mut fx: Vec<_> = ["lens_flare", "four_color_gradient", "simple_text"].map(|id| snipefilm_project::find_effect(id).unwrap().instance()).into();
         fx[1].params.get_mut("p2").unwrap().value = ParamValue::Vec2(explicit);
         fx
     };
@@ -285,7 +285,7 @@ fn relinking_leaves_the_auto_points_measured_in_the_frame() {
         let it = std::sync::Arc::make_mut(&mut s.project).sequence_mut(sq).unwrap().find_item_mut(clip).unwrap().1;
         it.effects.extend(saved(explicit));
     }
-    let effects = |s: &Session, (sq, clip): (ItemId, filmcraft_project::ClipId)| s.project.sequence(sq).unwrap().find_item(clip).unwrap().1.effects.clone();
+    let effects = |s: &Session, (sq, clip): (ItemId, snipefilm_project::ClipId)| s.project.sequence(sq).unwrap().find_item(clip).unwrap().1.effects.clone();
     let other_before = effects(&s, clips[0]);
     std::fs::create_dir_all(d.join("found")).unwrap();
     let found = d.join("found/shot.mov");

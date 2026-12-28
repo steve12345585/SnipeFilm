@@ -153,7 +153,7 @@ fn audio_starts(file: &MkvFile, bytes: &crate::Src, ti: usize, rate: i64, channe
     let first = || -> crate::Result<Vec<u8>> {
         match file.read_sample(bytes, ti, 0) {
             Ok(v) => Ok(v),
-            Err(filmcraft_matroska::Error::NoSuchSample(0) | filmcraft_matroska::Error::Unsupported(_)) => Ok(Vec::new()),
+            Err(snipefilm_matroska::Error::NoSuchSample(0) | snipefilm_matroska::Error::Unsupported(_)) => Ok(Vec::new()),
             Err(e) => Err(CodecError::Container(e.to_string())),
         }
     };
@@ -229,7 +229,7 @@ fn opus_starts(file: &MkvFile, bytes: &crate::Src, ti: usize, head: &craft_audio
                 Ok(p) => crate::audio::opus_packet_samples(&p).map(|k| k as i64),
                 // A compressed or encrypted audio track cannot be read; its timestamps still say
                 // where packets start, and a valid video track must still open.
-                Err(filmcraft_matroska::Error::Unsupported(_)) => None,
+                Err(snipefilm_matroska::Error::Unsupported(_)) => None,
                 Err(e) => return Err(CodecError::Container(e.to_string())),
             };
             Ok(start(crate::audio::PacketTime { stamp: at(s.pts), stamped: own_stamp(s), samples }))
@@ -578,7 +578,7 @@ impl MkvSource {
             let first_sample_size = t.sample_size(0).unwrap_or(0);
             let first_sample = || {
                 file.read_sample(&bytes, i, 0).map_err(|e| match e {
-                    filmcraft_matroska::Error::Io(e) => e,
+                    snipefilm_matroska::Error::Io(e) => e,
                     e => std::io::Error::other(e.to_string()),
                 })
             };
@@ -1038,7 +1038,7 @@ mod vp9_feature_compat_tests {
         let mut w = MkvWriter::new(io::Cursor::new(Vec::new()), vec![track], MuxOptions::default()).unwrap();
         w.write_frame(0, 0, true, data, Some(10_000_000)).unwrap();
         let bytes: Arc<[u8]> = w.finish().unwrap().into_inner().into();
-        let offset = filmcraft_matroska::open(&bytes[..]).unwrap().tracks[0].samples[0].offset;
+        let offset = snipefilm_matroska::open(&bytes[..]).unwrap().tracks[0].samples[0].offset;
         (bytes, offset)
     }
 
@@ -1047,7 +1047,7 @@ mod vp9_feature_compat_tests {
         data: Arc<[u8]>,
         fail_on: Option<u64>,
     }
-    impl filmcraft_media::ByteReader for FailingReader {
+    impl snipefilm_media::ByteReader for FailingReader {
         fn len(&self) -> u64 {
             self.data.len() as u64
         }
@@ -1084,12 +1084,12 @@ mod vp9_feature_compat_tests {
     /// reset state like a fresh source would.
     #[test]
     fn a_failed_packet_is_returned_not_cached_and_retries_from_reset() {
-        use filmcraft_matroska::{MkvWriter, MuxOptions, TrackKind, TrackSpec};
-        use filmcraft_media::MediaSource as _;
+        use snipefilm_matroska::{MkvWriter, MuxOptions, TrackKind, TrackSpec};
+        use snipefilm_media::MediaSource as _;
 
         let head = b"OpusHead\x01\x01\x00\x00\x80\xbb\x00\x00\x00\x00\x00";
         let mut data = vec![0xF8];
-        data.extend(filmcraft_testkit::cuts::noise(120, 6).iter().map(|v| (v * 127.0 + 128.0) as u8));
+        data.extend(snipefilm_testkit::cuts::noise(120, 6).iter().map(|v| (v * 127.0 + 128.0) as u8));
         let mut track = TrackSpec::new(TrackKind::Audio, "A_OPUS");
         track.codec_private = head.to_vec();
         track.audio = Some((48_000.0, 1, None));

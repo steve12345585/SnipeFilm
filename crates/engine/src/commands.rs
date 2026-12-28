@@ -1098,7 +1098,7 @@ pub fn import_bytes(s: &mut Session, path: &str, bytes: std::sync::Arc<[u8]>, bi
     let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| path.to_string());
     // bytes handed over, not a file opened: they have no stamp
     let record =
-        filmcraft_project::FileRecord { file: crate::doc_path::spelled_out(path), stamp: None, identity: Some(crate::relink::identity_of_bytes(&bytes)) };
+        snipefilm_project::FileRecord { file: crate::doc_path::spelled_out(path), stamp: None, identity: Some(crate::relink::identity_of_bytes(&bytes)) };
     let src = s.media.open_bytes(&name, bytes)?;
     import_source(s, path, name, src, record, bin)
 }
@@ -1152,7 +1152,7 @@ fn import_source(
     identity: snipefilm_project::MediaIdentity,
     bin: Option<snipefilm_project::BinId>,
 ) -> Result<ItemId> {
-    // A file whose picture FilmCraft can't show is not brought in to show only the slate.
+    // A file whose picture SnipeFilm can't show is not brought in to show only the slate.
     let src = crate::dolby_vision::showable(src)?;
     let mut info = src.info().clone();
     // the reel the file names (a QuickTime timecode track's source name) is the clip's Tape Name
@@ -4058,7 +4058,7 @@ fn build() -> Vec<CommandSpec> {
                         && mask_arg.is_none()
                         && let Some(sp) = e.param_mut("stabilize")
                     {
-                        sp.value = filmcraft_project::ParamValue::Bool(false);
+                        sp.value = snipefilm_project::ParamValue::Bool(false);
                         sp.keyframes.clear();
                         // the old analysis belongs to the parameters that were stabilised; a new
                         // Stabilize press analyses again
@@ -4812,9 +4812,9 @@ fn set_volumes(s: &mut Session, p: &Value) -> Result<Value> {
     }
     s.edit_sequence_as("Change Volume", merge.as_deref(), |q, _, _| {
         for (clip, time, value) in levels {
-            let (_, it) = q.find_item_mut(clip).ok_or(filmcraft_edit::EditError::NoItem(clip))?;
+            let (_, it) = q.find_item_mut(clip).ok_or(snipefilm_edit::EditError::NoItem(clip))?;
             let effect = it.effect_mut("volume").ok_or_else(|| bad(CMD, format!("clip {} has no Volume", clip.0)))?;
-            if let Some(filmcraft_project::ParamKind::Float { min, max, .. }) = effect.def().and_then(|d| d.param("level")).map(|d| &d.kind)
+            if let Some(snipefilm_project::ParamKind::Float { min, max, .. }) = effect.def().and_then(|d| d.param("level")).map(|d| &d.kind)
                 && !(*min..=*max).contains(&value)
             {
                 return Err(bad(CMD, format!("`value` must be between {min} and {max}, got {value}")));
@@ -5007,7 +5007,7 @@ fn store_cut(s: &mut Session, cut: Option<Clipboard>) -> usize {
 /// Add Edit at `t`, a time on a frame, on the clips `wanted` accepts. A video clip whose own edge
 /// is between frames stays whole when the cut would leave less than a frame of it on either side.
 /// Audio is cut anyway: its pieces may be shorter than a frame.
-fn add_edit(q: &mut filmcraft_project::Sequence, t: Tick, ctx: &mut edit::EditCtx, wanted: impl Fn(TrackId, ClipId) -> bool) -> Vec<ClipId> {
+fn add_edit(q: &mut snipefilm_project::Sequence, t: Tick, ctx: &mut edit::EditCtx, wanted: impl Fn(TrackId, ClipId) -> bool) -> Vec<ClipId> {
     let rate = q.settings.frame_rate;
     let frame = rate.frame_at(t);
     let (before, after) = (rate.tick_of(frame.saturating_sub(1)), rate.tick_of(frame.saturating_add(1)));
@@ -5547,10 +5547,10 @@ fn set_transition(s: &mut Session, p: &Value) -> Result<Value> {
             return Err(edit::EditError::Locked.into());
         }
         let kind = match track.kind {
-            TrackKind::Video => filmcraft_project::EffectKind::VideoTransition,
-            TrackKind::Audio => filmcraft_project::EffectKind::AudioTransition,
+            TrackKind::Video => snipefilm_project::EffectKind::VideoTransition,
+            TrackKind::Audio => snipefilm_project::EffectKind::AudioTransition,
         };
-        let def = filmcraft_project::vtransition::find_transition(name, kind).ok_or_else(|| bad(CMD, format!("unknown transition `{name}` for this track")))?;
+        let def = snipefilm_project::vtransition::find_transition(name, kind).ok_or_else(|| bad(CMD, format!("unknown transition `{name}` for this track")))?;
         cur.effect = def.instance();
         cur.reverse = false;
     }
@@ -5909,7 +5909,7 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
         Some(path) => project_name_for(path).ok_or_else(|| bad("file.newProject", "`path` needs a file name"))?,
         None => str_p(p, "name").unwrap_or("Untitled").to_string(),
     };
-    let project = filmcraft_project::Project::new(&name);
+    let project = snipefilm_project::Project::new(&name);
     let taken = |path: &str| EngineError::Other(format!("{path}: a file with this name already exists"));
     let no_folder = |path: &str| EngineError::Other(format!("{}: there is no folder here", parent_folder(path)));
     if let Some(path) = &path {
@@ -5926,7 +5926,7 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
     let snapshot = snapshot_if_dirty(s, bool_p(p, "force").unwrap_or(false))?;
     if let Some(path) = &path {
         // The folder can be gone by now: it isn't made again.
-        s.services.write_file_new_in_folder(path, &filmcraft_format::encode(&project, false)).map_err(|e| match e.kind() {
+        s.services.write_file_new_in_folder(path, &snipefilm_format::encode(&project, false)).map_err(|e| match e.kind() {
             std::io::ErrorKind::AlreadyExists => taken(path),
             std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory => no_folder(path),
             _ => EngineError::Other(format!("{path}: {e}")),
@@ -6010,7 +6010,7 @@ fn open_project(s: &mut Session, path: &str, discard: bool) -> Result<Value> {
             return Err(EngineError::Other("Opening a project folder requires --experimental-project-folders".into()));
         }
         let (folder, loaded) =
-            filmcraft_format::project_folder::FolderSnapshot::open(std::path::Path::new(path)).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+            snipefilm_format::project_folder::FolderSnapshot::open(std::path::Path::new(path)).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
         // Compare against resolved media paths, but never treat an in-memory repair
         // as published. Only a project needing migration requires a separate baseline.
         let mut baseline = None;
@@ -6023,7 +6023,7 @@ fn open_project(s: &mut Session, path: &str, discard: bool) -> Result<Value> {
     install_loaded(s, path, discard, loaded, |_| {})
 }
 
-fn install_loaded(s: &mut Session, path: &str, discard: bool, loaded: filmcraft_format::Loaded, before_change: impl FnOnce(&Project)) -> Result<Value> {
+fn install_loaded(s: &mut Session, path: &str, discard: bool, loaded: snipefilm_format::Loaded, before_change: impl FnOnce(&Project)) -> Result<Value> {
     let (from, migrated) = (loaded.schema_version, loaded.migrated());
     // after the target is read, so rotating the versions cannot remove what is being opened (#3621)
     let snapshot = snapshot_if_dirty(s, discard)?;

@@ -92,15 +92,15 @@ fn premiere_table_has_no_dangling_ids_or_new_conflicts() {
 /// The tool commands arrive from the frontend after the engine has built its preset catalog.
 #[test]
 fn edit_preset_routes_tools_after_frontend_registration() {
-    use filmcraft_ui_egui::state::Tool;
+    use snipefilm_ui_egui::state::Tool;
     let mut d = Driver::new();
-    d.exec("shortcuts.loadPreset", json!({"name": filmcraft_engine::shortcuts::RESOLVE_PRESET}));
+    d.exec("shortcuts.loadPreset", json!({"name": snipefilm_engine::shortcuts::RESOLVE_PRESET}));
     d.focus("Timeline");
     for (key, tool) in [("B", Tool::Razor), ("T", Tool::Ripple), ("A", Tool::Selection)] {
         d.key(key);
         assert_eq!(d.app().ui.tool, tool, "{key}");
     }
-    d.exec("shortcuts.loadPreset", json!({"name": filmcraft_engine::shortcuts::DEFAULT_PRESET}));
+    d.exec("shortcuts.loadPreset", json!({"name": snipefilm_engine::shortcuts::DEFAULT_PRESET}));
     d.key("B");
     assert_eq!(d.app().ui.tool, Tool::Ripple);
 }
@@ -108,7 +108,7 @@ fn edit_preset_routes_tools_after_frontend_registration() {
 #[test]
 fn edit_preset_zooms_without_changing_video_track_height() {
     let mut d = Driver::new();
-    d.exec("shortcuts.loadPreset", json!({"name": filmcraft_engine::shortcuts::RESOLVE_PRESET}));
+    d.exec("shortcuts.loadPreset", json!({"name": snipefilm_engine::shortcuts::RESOLVE_PRESET}));
     d.focus("Timeline");
     let before = d.app().ui.timeline.time.points_per_second;
     let height = d.app().ui.timeline.video_track_h;
@@ -123,7 +123,7 @@ fn edit_preset_zooms_without_changing_video_track_height() {
 
 #[test]
 fn export_select_all_leaves_the_hidden_timeline_alone() {
-    use filmcraft_ui_egui::state::Mode;
+    use snipefilm_ui_egui::state::Mode;
 
     let mut d = Driver::new();
     d.exec("file.newSequence", json!({"fps":30,"video":1,"audio":1}));
@@ -155,7 +155,7 @@ fn export_select_all_leaves_the_hidden_timeline_alone() {
 #[test]
 fn edit_preset_routes_timeline_delete_keys_and_undo() {
     let mut d = Driver::new();
-    d.exec("shortcuts.loadPreset", json!({"name":filmcraft_engine::shortcuts::RESOLVE_PRESET}));
+    d.exec("shortcuts.loadPreset", json!({"name":snipefilm_engine::shortcuts::RESOLVE_PRESET}));
     d.exec("file.newSequence", json!({"fps":25,"video":1,"audio":0}));
     let item = d.exec("file.newColorMatte", json!({"seconds":1,"color":"#408080"}))["item"].clone();
     for second in 0..3 {
@@ -225,9 +225,9 @@ fn windows_session(dir: &std::path::Path) -> Session {
     s
 }
 
-/// A preset file an earlier FilmCraft wrote, named `name`: Range Marker's and Export's keys are one key off macOS.
+/// A preset file an earlier SnipeFilm wrote, named `name`: Range Marker's and Export's keys are one key off macOS.
 fn old_preset(name: &str) -> String {
-    json!({"format": "filmcraft-keyboard-shortcuts", "version": 1, "name": name, "modified": true,
+    json!({"format": "snipefilm-keyboard-shortcuts", "version": 1, "name": name, "modified": true,
         "bindings": [{"command": "markers.addRangeInOut", "keys": "Ctrl+M"}, {"command": "mode.export", "keys": "Cmd+M"}]})
     .to_string()
 }
@@ -242,10 +242,10 @@ fn lost_key() -> String {
 /// and says in a notice which command lost it; closing the notice ends it, and the next start has nothing to say.
 #[test]
 fn a_key_taken_out_of_an_old_shortcut_file_is_told_once() {
-    let dir = std::env::temp_dir().join(format!("filmcraft-keyboard-notice-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipefilm-keyboard-notice-{}", std::process::id()));
     let folder = dir.join("Keyboard Shortcuts");
     std::fs::create_dir_all(&folder).unwrap();
-    std::fs::write(folder.join("active.json"), old_preset("FilmCraft Default")).unwrap();
+    std::fs::write(folder.join("active.json"), old_preset("SnipeFilm Default")).unwrap();
     let notices = |d: &mut Driver| d.ok("ui.elements", json!({"prefix": "shortcuts.notice"})).as_array().unwrap().len();
 
     let mut d = Driver::picking_on(windows_session(&dir));
@@ -265,7 +265,7 @@ fn a_key_taken_out_of_an_old_shortcut_file_is_told_once() {
 /// leaves no set and no notice behind.
 #[test]
 fn importing_a_set_with_exports_key_twice_says_which_command_lost_it() {
-    let dir = std::env::temp_dir().join(format!("filmcraft-keyboard-import-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipefilm-keyboard-import-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("old.json");
     std::fs::write(&file, old_preset("Old Set")).unwrap();
@@ -603,7 +603,7 @@ fn shift_delete_with_the_playhead_option_keeps_caption_selection_and_track_locks
     d.exec("captions.select", json!({"captions":[caption]}));
     d.key("Shift+Delete");
     let sequence = d.app().session.active_sequence().unwrap();
-    assert!(sequence.find_caption(filmcraft_project::ClipId(caption)).is_none());
+    assert!(sequence.find_caption(snipefilm_project::ClipId(caption)).is_none());
     assert!(sequence.find_item(wanted).is_some(), "a selected caption has priority");
 
     d.exec("timeline.select", json!({"clips": []}));
@@ -615,7 +615,7 @@ fn shift_delete_with_the_playhead_option_keeps_caption_selection_and_track_locks
 
 #[test]
 fn shift_delete_with_the_playhead_option_leaves_the_timeline_alone_in_dialogs() {
-    use filmcraft_ui_egui::panels::audio_fx_editor::{FxTarget, open};
+    use snipefilm_ui_egui::panels::audio_fx_editor::{FxTarget, open};
 
     let mut d = Driver::new();
     for t in ["V2", "V3", "A2", "A3"] {
@@ -666,12 +666,12 @@ fn shift_delete_with_the_playhead_option_leaves_the_timeline_alone_in_dialogs() 
 #[test]
 fn shift_delete_with_the_playhead_option_leaves_the_timeline_alone_in_remix_properties() {
     const SR: u32 = 48_000;
-    let (music, _) = filmcraft_audio_dsp::remix::test_music(SR, 120.0, 16, 5);
+    let (music, _) = snipefilm_audio_dsp::remix::test_music(SR, 120.0, 16, 5);
     let mut s = Session::default();
     s.execute("file.newSequence", json!({"name": "remix", "audio": 2, "video": 1})).unwrap();
     let interleaved: Vec<f32> = (0..music[0].len()).flat_map(|i| [music[0][i], music[1][i]]).collect();
-    let bytes: std::sync::Arc<[u8]> = filmcraft_engine::previews::write_wav_f32(&interleaved, SR).into();
-    let item = filmcraft_engine::commands::import_bytes(&mut s, "/music.wav", bytes, None).unwrap();
+    let bytes: std::sync::Arc<[u8]> = snipefilm_engine::previews::write_wav_f32(&interleaved, SR).into();
+    let item = snipefilm_engine::commands::import_bytes(&mut s, "/music.wav", bytes, None).unwrap();
     let clip = s.execute("timeline.place", json!({"item": item.0, "audioTrack": "A1", "seconds": 0.0})).unwrap()["clips"][0].as_u64().unwrap();
     s.execute("timeline.select", json!({"clips": [clip]})).unwrap();
     let mut d = Driver::with_session(s);
@@ -690,7 +690,7 @@ fn shift_delete_with_the_playhead_option_leaves_the_timeline_alone_in_remix_prop
     d.click("remixProperties.cancel");
     d.focus("Timeline");
     d.key("Shift+Delete");
-    assert!(d.app().session.active_sequence().unwrap().find_item(filmcraft_project::ClipId(clip)).is_none(), "the shortcut applies once the dialog closes");
+    assert!(d.app().session.active_sequence().unwrap().find_item(snipefilm_project::ClipId(clip)).is_none(), "the shortcut applies once the dialog closes");
 }
 
 #[test]

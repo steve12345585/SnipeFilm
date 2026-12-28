@@ -179,7 +179,7 @@ fn point(ctx: &egui::Context, p: &Value) -> Result<egui::Pos2, String> {
 /// by each step's increment from wherever the system pointer was put, and while it is locked
 /// the step is raw `MouseMoved` motion. The app advances the drag in its control step
 /// (`drain_control`) and holds later requests and the reply until it finishes.
-fn drag(app: &mut FilmcraftApp, ctx: &egui::Context, p: &Value) -> Result<(), String> {
+fn drag(app: &mut SnipeFilmApp, ctx: &egui::Context, p: &Value) -> Result<(), String> {
     if app.control_drag.is_some() {
         return Err("a ui.drag is already running".into());
     }
@@ -467,12 +467,12 @@ impl ControlDrag {
 
 /// The context-data id of the pointer commands [`DragObserver`] recorded.
 fn drag_commands_id() -> egui::Id {
-    egui::Id::unique("filmcraft.control_drag.commands")
+    egui::Id::unique("snipefilm.control_drag.commands")
 }
 
 /// The context-data id of the raw events a locked drag step delivers next frame.
 fn drag_raw_id() -> egui::Id {
-    egui::Id::unique("filmcraft.control_drag.raw")
+    egui::Id::unique("snipefilm.control_drag.raw")
 }
 
 /// Take the pointer commands recorded since the last take.
@@ -496,7 +496,7 @@ struct DragObserver;
 
 impl egui::Plugin for DragObserver {
     fn debug_name(&self) -> &'static str {
-        "filmcraft.control_drag"
+        "snipefilm.control_drag"
     }
 
     fn input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {

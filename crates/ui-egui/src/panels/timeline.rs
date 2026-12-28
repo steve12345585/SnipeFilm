@@ -43,8 +43,8 @@ pub type PeakKey = (ItemId, usize);
 #[derive(Default)]
 pub struct TlState {
     /// Retain only the last sequence's render spans, without keeping the project alive.
-    bar_project: std::sync::Weak<filmcraft_project::Project>,
-    bar: craft_preview_policy::snapshot::Snapshot<(ItemId, u64), filmcraft_engine::previews::BarSpan>,
+    bar_project: std::sync::Weak<snipefilm_project::Project>,
+    bar: craft_preview_policy::snapshot::Snapshot<(ItemId, u64), snipefilm_engine::previews::BarSpan>,
     /// The active sequence's clip metadata and lazily sampled volume lines.
     clip_index: std::cell::RefCell<Option<std::sync::Arc<model::ClipIndex>>>,
     waveforms: std::cell::RefCell<waveforms::Meshes>,
@@ -103,7 +103,7 @@ pub(crate) struct HeaderWheel {
 
 impl egui::Plugin for HeaderWheel {
     fn debug_name(&self) -> &'static str {
-        "filmcraft.timeline.header_wheel"
+        "snipefilm.timeline.header_wheel"
     }
 
     fn on_begin_pass(&mut self, ui: &mut egui::Ui) {
@@ -156,7 +156,7 @@ impl egui::Plugin for HeaderWheel {
 }
 
 impl HeaderWheel {
-    fn apply(&mut self, app: &mut FilmcraftApp, ctx: &egui::Context, seq: ItemId) {
+    fn apply(&mut self, app: &mut SnipeFilmApp, ctx: &egui::Context, seq: ItemId) {
         use super::keyboard::{HEIGHT_STEP, MAX_TRACK_H, MIN_TRACK_H};
         if !self.last.is_some_and(|(v, _, _, id)| v == ctx.viewport_id() && id == seq) || app.control_input_only {
             return;
