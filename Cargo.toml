@@ -110,6 +110,17 @@ egui_kittest = "0.37"
 # craft-update: app-specific pretend versions apply to startup and manual checks.
 craft-update = { git = "https://github.com/steve12345585/snipe-libs", version = "=0.1.0", rev = "fc41d85e34", features = ["ui"] }
 rfd = "0.17"
+craft-cms = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-color = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-color-transform = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-doc = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-docx = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-fonts-build = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-image-codecs = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-preview-policy = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-wordmodel = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-xml = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
+craft-zip = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -178,7 +189,7 @@ egui_system_font_provider = { git = "https://github.com/steve12345585/snipe-egui
 eframe = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 egui_demo_lib = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 egui_inspection = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
-winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "e1b98f89a93430392b5aad0c106873e691c2d013", package = "snipe-winit" }
 # END port-kit framework overrides
 # port-kit overridden: ecolor = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 # port-kit overridden: emath = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
@@ -194,7 +205,7 @@ winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "60d49bec0
 # port-kit overridden: eframe = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 # port-kit overridden: egui_demo_lib = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
 # port-kit overridden: egui_inspection = { git = "https://github.com/steve12345585/snipe-egui", rev = "663876687" }
-# port-kit overridden: winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+# port-kit overridden: winit = { git = "https://github.com/steve12345585/snipe-winit", rev = "e1b98f89a93430392b5aad0c106873e691c2d013", package = "snipe-winit" }
 
 # cl's app mode (craft-libs docs/development.md, "App workspaces"): every command selects these packages,
 # so egui, eframe and the craft crates resolve to one feature set and build once per target dir.
