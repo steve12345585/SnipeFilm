@@ -200,7 +200,7 @@ fn runnable_argv(internal: bool, argv: Vec<std::ffi::OsString>, launch: &launch_
     // stay options and files as typed: the tail is the passthrough list without the separator.
     // The plain tar adds its separator even when the caller supplied one; the caller's own then
     // stays, and the packaged launchers drop it before forwarding. Only another launcher, such
-    // as ArtCraft Launcher with its private root, keeps its `--`: all it passes are files.
+    // as Snipe Hub with its private root, keeps its `--`: all it passes are files.
     let wrapper_start = cfg!(target_os = "linux") && launch.has_launcher_separator() && launch.profile.root().is_some_and(is_wrapper_profile_root);
     let tail = if wrapper_start { launch.passthrough_args.clone() } else { launch.passthrough_args_with_launcher_separator() };
     launch.leading_flags.iter().cloned().chain(tail).collect()
@@ -920,7 +920,7 @@ mod tests {
 
     /// The repository's Linux wrappers forward the user's arguments behind their own `--`:
     /// GUI options given through them are still options, while the same text after
-    /// ArtCraft Launcher's `--` names a file.
+    /// Snipe Hub's `--` names a file.
     #[test]
     fn wrapper_options_stay_options_and_launcher_option_like_names_stay_files() {
         use crate::build_flavor::BuildFlavor::NightlyV1;

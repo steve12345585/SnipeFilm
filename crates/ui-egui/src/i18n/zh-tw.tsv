@@ -31,7 +31,7 @@
 	Apply Default Transitions to Selection	對所選項目套用預設轉場
 	Apply Video Transition	套用視訊轉場
 	Arrange	排列
-	ArtCraft Website	ArtCraft 網站
+	Snipe Website	Snipe 網站
 	Assembly	組接
 	Attach Proxies…	附加代理檔…
 	Audio Channels…	音訊聲道…
@@ -169,7 +169,7 @@
 	Insert Frame Hold Segment	插入定格畫面片段
 	Install Motion Graphics Template…	安裝動畫圖形範本…
 	Interpret Footage…	解讀素材…
-	Join the ArtCraft Discord…	加入 ArtCraft Discord…
+	Join the Snipe Discord…	加入 Snipe Discord…
 	Keyboard Shortcuts…	鍵盤快速鍵…
 	Label	標籤
 	Labels…	標籤…
@@ -359,7 +359,7 @@
 	Master volume: use the Audio Track Mixer	主音量：請使用音訊軌道混音器
 	Search	搜尋
 	Quick Export	快速匯出
-	Join the ArtCraft Discord (discord.gg/vs3eh5YhX)	加入 ArtCraft Discord (discord.gg/vs3eh5YhX)
+	Join the Snipe Discord (discord.gg/vs3eh5YhX)	加入 Snipe Discord (discord.gg/vs3eh5YhX)
 	Cancel	取消
 	OK	確定
 	Interpret Footage	解讀素材
@@ -398,8 +398,8 @@
 	Delete Audio Tracks	刪除音訊軌道
 	All Empty Tracks	所有空白軌道
 	Version {version}	版本 {version}
-	A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family.	以純 Rust 獨立實作的非線性影片剪輯軟體，ArtCraft 家族的一員。
-	Join the ArtCraft Discord	加入 ArtCraft Discord
+	A clean-room, pure-Rust non-linear video editor. Part of the Snipe family.	以純 Rust 獨立實作的非線性影片剪輯軟體，Snipe 家族的一員。
+	Join the Snipe Discord	加入 Snipe Discord
 	Source code on GitHub	GitHub 上的原始碼
 	Report an issue	回報問題
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0。字型：Inter、Noto Serif 與 JetBrains Mono（SIL OFL 1.1）。
