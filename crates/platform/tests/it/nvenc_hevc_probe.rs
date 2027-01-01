@@ -23,7 +23,7 @@ fn the_probe_runs_once_and_registers_the_format() {
 
     // `register` makes `available(Hevc)` follow the probe; registering again changes nothing
     // (AMD AMF registers HEVC too, #880)
-    let amf = snipefilm_platform::amf::hevc_available();
+    let amf = crate::common::amf_hevc_available();
     assert!(!snipefilm_export::available(Format::Hevc) || first || amf);
     snipefilm_platform::register();
     snipefilm_platform::register();

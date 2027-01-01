@@ -6,7 +6,9 @@
 #[cfg(target_os = "windows")]
 use std::time::{Duration, Instant};
 
-use snipefilm_platform::nvenc::{hevc_available, hevc_hdr_available, hevc_hdr_probed, hevc_probed};
+#[cfg(target_os = "windows")]
+use snipefilm_platform::nvenc::{hevc_available, hevc_hdr_available};
+use snipefilm_platform::nvenc::{hevc_hdr_probed, hevc_probed};
 
 #[cfg(target_os = "windows")]
 #[test]
@@ -27,7 +29,11 @@ fn register_answers_the_hevc_question_in_the_background() {
     let hdr = hevc_hdr_available();
     assert!(!hdr || hevc_available(), "Main 10 implies HEVC");
     // The global registry includes AMF, while this test's warm-up assertions are specific to NVENC.
+    // AMF is Windows-only; on Linux the registry's HDR HEVC probe is NVENC's alone.
+    #[cfg(target_os = "windows")]
     assert_eq!(snipefilm_export::hdr_available(snipefilm_export::Format::Hevc), hdr || snipefilm_platform::amf::hevc_hdr_available());
+    #[cfg(not(target_os = "windows"))]
+    assert_eq!(snipefilm_export::hdr_available(snipefilm_export::Format::Hevc), hdr);
     // the answer is kept: asking and registering again change nothing
     let answer = hevc_available();
     snipefilm_platform::register();

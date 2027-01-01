@@ -17,7 +17,9 @@ pub mod vulkan;
 #[cfg(test)]
 mod abi_tests;
 
-use snipefilm_codecs::hw::{NalCodec, NalStreamInfo};
+use std::ffi::c_int;
+
+use snipefilm_codecs::hw::{FrameCodec, NalCodec, StreamInfo};
 use snipefilm_codecs::{CodecError, DecodedFrame, Result, VideoDecoder};
 
 use crate::annexb::to_annex_b;

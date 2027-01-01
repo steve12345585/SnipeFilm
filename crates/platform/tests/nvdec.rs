@@ -18,7 +18,8 @@ use std::time::Duration;
 
 use common::*;
 use snipefilm_codecs::VideoDecoder;
-use snipefilm_codecs::hw::{NalCodec, NalStreamInfo};
+use snipefilm_codecs::hw::{FrameStreamInfo, NalCodec, NalStreamInfo, StreamInfo};
+use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry};
 use snipefilm_platform::HybridDecoder;
 use snipefilm_platform::nvdec::NvDecoder;
 
@@ -141,6 +142,7 @@ fn streams(ff: &std::path::Path) -> Vec<(String, Stream)> {
 #[test]
 fn bit_exact_with_the_software_decoder() {
     let ff = snipefilm_testkit::require_ffmpeg!();
+    let mut vp8_selected = false;
     for (name, s) in streams(&ff) {
         let Some(mut hw) = hardware(&s) else { continue };
         if name == "nv_vp8.ivf" {
@@ -184,6 +186,7 @@ fn bit_exact_with_the_software_decoder() {
 #[test]
 fn mid_stream_failure_continues_in_software() {
     let ff = snipefilm_testkit::require_ffmpeg!();
+    let mut vp8_ran = false;
     for (name, s) in streams(&ff) {
         let info = stream_info(&s.entry).unwrap();
         match NvDecoder::new(info.clone()) {
@@ -295,7 +298,8 @@ fn declines_what_the_hardware_path_does_not_take() {
 #[test]
 fn damaged_samples_never_crash_or_hang() {
     let ff = snipefilm_testkit::require_ffmpeg!();
-    for (name, s) in streams(&ff).into_iter().take(3) {
+    // the small fixtures only: the shared three and the VP8 one, not the 1080p streams
+    for (name, s) in streams(&ff).into_iter().filter(|(name, _)| !name.contains("1080")) {
         if hardware(&s).is_none() {
             continue;
         }
@@ -307,7 +311,7 @@ fn damaged_samples_never_crash_or_hang() {
                     let mut seed = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
                     // through the hybrid, and straight into the hardware decoder (no fallback)
                     let mut d = snipefilm_platform::nvdec_factory(&entry).unwrap().unwrap();
-                    let mut raw = NvDecoder::new(NalStreamInfo::from_entry(&entry).unwrap().unwrap()).unwrap();
+                    let mut raw = NvDecoder::new(stream_info(&entry).unwrap()).unwrap();
                     for (i, (smp, pts)) in samples.iter().enumerate().take(40) {
                         let mut m = smp.clone();
                         match xorshift(&mut seed) % 4 {

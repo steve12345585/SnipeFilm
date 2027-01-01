@@ -4,7 +4,6 @@ use std::ffi::{c_int, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 
-use snipefilm_codecs::hw::NalCodec;
 use snipefilm_frame::VideoFrame;
 
 use super::ffi::{
