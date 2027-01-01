@@ -1,7 +1,7 @@
 use super::*;
 use snipefilm_media::generators::GeneratorSource;
 use snipefilm_media::{DemoScene, Generator, MediaSource};
-use snipefilm_project::{Label, MediaClip, MediaRef, SequenceSettings, TrackKind};
+use snipefilm_project::{Interpolation, Label, MediaClip, MediaRef, SequenceSettings, TrackKind};
 use snipefilm_time::{FrameRate, TICKS_PER_SECOND, TimeRange};
 
 fn setup() -> (Project, ItemId, ItemId, ItemId, SourceMap) {

@@ -179,8 +179,9 @@ pub(super) fn remove_items(p: &mut Project, ids: &[ItemId]) {
     }
 }
 
-/// Keyframe times of an effect instance shifted / scaled from clip `from` to clip `to` (media time).
-pub(super) fn retime_effect(e: &mut snipefilm_project::EffectInstance, from: &TrackItem, to: &TrackItem, scale: bool) {
+/// Where a media time of `from` falls in `to`: at the same distance from the clip's start, or with `scale` at the same
+/// part of its length.
+pub(super) fn retimed(from: &TrackItem, to: &TrackItem, scale: bool) -> impl Fn(Tick) -> Tick {
     let (f0, f1) = (from.source_in, from.source_out());
     let (t0, t1) = (to.source_in, to.source_out());
     move |k| {

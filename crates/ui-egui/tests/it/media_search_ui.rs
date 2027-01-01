@@ -1,7 +1,7 @@
 //! Project-wide transcript search through the real UI controls and source navigation (Text ▸
 //! Search).
 //!
-//! Set `SNIPEMOTION_UI_SNAPSHOT_DIR=<dir>` to also write `transcript-project-search*.png`.
+//! Set `SNIPEFILM_UI_SNAPSHOT_DIR=<dir>` to also write `transcript-project-search*.png`.
 
 use crate::support::{Drive, Launch, builder, demo_session, driver, save_snapshot, with_snapshots};
 use egui_kittest::kittest::{By, NodeT, Queryable};

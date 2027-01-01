@@ -2,7 +2,7 @@
 
 use craft::behavior::IconId;
 use craft::timeline::ui::{TransportBar, TransportBarSettings, TransportButton as B};
-use craft::ui::contract::Bind;
+use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox};
 use snipefilm_time::Tick;
 use serde_json::json;
 
@@ -72,6 +72,51 @@ pub(crate) fn loop_on(app: &SnipeFilmApp, which: Which) -> bool {
 
 /// The transport row of `which`.
 pub(crate) fn row(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which) {
+    let source = which == Which::Source;
+    let playing = if source { app.source_playback.clock.playing } else { app.program_playing() };
+    let saved = monitor_view::view(app, which).transport_hidden.as_slice();
+    let mut events = Vec::new();
+    let props = TransportProps {
+        source,
+        playing,
+        looping: loop_on(app, which),
+        proxies: app.session.media.use_proxies(),
+        saved,
+        language: crate::i18n::generation(),
+        events: Outbox::new(&mut events),
+    };
+    // The static controls beside a changing picture only depend on their transport state.
+    // MemoView replays registrations too. Outbox keeps presses and settings edits one-shot.
+    let key = if source { "source.transport.row" } else { "program.transport.row" };
+    let _ = MemoView::new(key, props, transport).show(ui);
+    for event in events {
+        match event {
+            TransportEvent::Hidden(ids) => monitor_view::view_mut(app, which).transport_hidden = ids,
+            TransportEvent::Pressed(id) => invoke(app, ui.ctx(), which, id),
+        }
+    }
+}
+
+enum TransportEvent {
+    Hidden(Vec<String>),
+    Pressed(&'static str),
+}
+
+#[derive(MemoProps)]
+struct TransportProps<'a> {
+    source: bool,
+    playing: bool,
+    looping: bool,
+    proxies: bool,
+    saved: &'a [String],
+    language: u64,
+    events: Outbox<'a, TransportEvent>,
+}
+
+fn transport(props: &mut TransportProps<'_>, ui: &mut egui::Ui) {
+    let source = props.source;
+    let saved = props.saved;
+    let which = if source { Which::Source } else { Which::Program };
     let entries = entries(which);
     let buttons: Vec<_> = entries.iter().map(|(button, _)| button.clone()).collect();
     let ids: Vec<_> = entries.iter().map(|(button, id)| (button.clone(), *id)).collect();

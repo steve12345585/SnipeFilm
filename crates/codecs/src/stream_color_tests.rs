@@ -6,9 +6,9 @@
 use std::io::Cursor;
 use std::sync::Arc;
 
-use snipefilm_bitstream::{BitWriter, escape_rbsp};
+use snipefilm_bitstream::{BitWriter, escape_rbsp, unescape_rbsp};
 use snipefilm_color::{ColorInfo, ColorSpace, Matrix, Primaries, Range, Transfer};
-use snipefilm_isobmff::{Av1Config, AvcConfig, Brand, CodecConfig, HevcConfig, HevcNalArray, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
+use snipefilm_isobmff::{Av1Config, AvcConfig, CodecConfig, HevcConfig, HevcNalArray, SampleEntry};
 use snipefilm_matroska::{MkvWriter, MuxOptions, TrackKind, TrackSpec};
 use snipefilm_media::MediaSource;
 
@@ -238,11 +238,7 @@ fn entry(codec: CodecConfig, w: u16, h: u16) -> SampleEntry {
 
 /// A one-sample MP4 with `codec` (the sample is never decoded) and, when given, a `colr` box.
 fn mp4(codec: CodecConfig, w: u16, h: u16, colr: Option<snipefilm_isobmff::ColorInfo>) -> Arc<[u8]> {
-    let mut entry = match codec {
-        CodecConfig::Avc(c) => SampleEntry::avc(c, w, h),
-        CodecConfig::Hevc(c) => SampleEntry::hevc(c, w, h),
-        other => SampleEntry::video(snipefilm_isobmff::FourCc(*b"av01"), other, w, h),
-    };
+    let mut entry = entry(codec, w, h);
     if let Some(v) = entry.video.as_mut() {
         v.color = colr;
     }

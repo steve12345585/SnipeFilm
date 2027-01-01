@@ -17,6 +17,11 @@
 //! `program.compare.<prev|next|set>`, `source.waveform`, and in the dialogs `guides.add.*`,
 //! `guides.save.*`, `guides.manage.*`, `monitorFullScreen.*`.
 
+use std::sync::{Arc, Mutex, PoisonError};
+
+use craft::ui::contract::Bind;
+use craft::ui::patterns::form_dialogs::{DialogFields, HostedParamDialog, Param, ParamDialog, ParamKind, ParamResult};
+use craft::ui::runtime::env::Label;
 use snipefilm_time::Tick;
 use serde_json::{Value, json};
 
@@ -125,7 +130,7 @@ pub(crate) fn app_guides(guides: &[craft::ui::canvas::Guide]) -> Vec<Guide> {
 }
 
 /// The monitor a `view.*` command acts on: `params.monitor`, else the focused monitor.
-fn which_of(app: &SnipeFilmApp, params: &Value) -> Which {
+pub(crate) fn which_of(app: &SnipeFilmApp, params: &Value) -> Which {
     match params.get("monitor").and_then(Value::as_str) {
         Some("source") => Which::Source,
         Some("program") => Which::Program,
@@ -142,14 +147,8 @@ fn toggled(cur: bool, params: &Value) -> bool {
 pub(crate) fn frame_size(app: &SnipeFilmApp, w: Which) -> Option<(u32, u32)> {
     match w {
         Which::Program => app.session.active_sequence().map(|q| (q.settings.width, q.settings.height)),
-        Which::Source => {
-            let pi = app.session.project.item(app.session.state.source_item?)?;
-            match &pi.kind {
-                snipefilm_project::ItemKind::Media(m) => m.info.video.as_ref().map(|v| (v.width, v.height)),
-                snipefilm_project::ItemKind::Sequence(s) => Some((s.settings.width, s.settings.height)),
-                _ => Some((1920, 1080)),
-            }
-        }
+        // a subclip shows the picture of the media its chain of subclips ends in
+        Which::Source => app.session.project.source_size(app.session.state.source_item?),
     }
 }
 

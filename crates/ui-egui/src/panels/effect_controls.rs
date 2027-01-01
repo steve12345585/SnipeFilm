@@ -73,8 +73,8 @@ pub(crate) fn effect_time_now(it: &TrackItem, ph: Tick) -> Tick {
     it.effect_time_at(ph.clamp(it.start, (it.end() - Tick(1)).max(it.start)))
 }
 
-/// Edit ▸ Select All (⌘A) with Effect Controls focused selects every keyframe the panel shows
-/// instead of the Timeline's clips (#1241). False when the panel is not focused or shows none.
+/// Select All in Effect Controls selects editable keys. If every key is inactive, the panel
+/// still consumes the shortcut so the Timeline keeps its clip selection (#1241, #6247).
 pub(crate) fn select_all_keyframes(app: &mut SnipeFilmApp) -> bool {
     if app.ui.focused != crate::dock::PanelKind::EffectControls {
         return false;
@@ -195,6 +195,25 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: Rect) {
     .show(ui, |ui, _| with_env(ui, |env| env.motion = Some(craft::behavior::MotionMode::Reduced), |ui| show_body(app, ui, rect, &clips)));
     if let Some(crate::drag::DragPayload::Effect(effect)) = shown.output.dropped {
         drop_effect(app, &effect, &clips);
+    }
+}
+
+/// Warp Stabilizer's Stabilize row: the button (Stop while the analysis runs) and, when the flag is
+/// on but the analysis no longer fits the clip, a note that it has to be pressed again.
+fn stabilize_button(app: &mut SnipeFilmApp, ui: &mut egui::Ui, clip: ClipId, idx: usize, e: &snipefilm_project::EffectInstance) {
+    use craft::ui::buttons::Button;
+    use craft::ui::contract::{Props as _, Show as _};
+    let running = snipefilm_engine::stabilizer::running(&app.session, clip, idx);
+    let label = if running { tl!("Stop") } else { tl!("Stabilize") };
+    if Button::new(label).automation_key(format!("effectControls.{}.stabilize", e.effect)).show(ui).clicked() {
+        let cmd = if running { "effects.stopStabilize" } else { "effects.stabilize" };
+        if let Err(err) = app.session.execute(cmd, json!({"clip": clip.0, "effect": idx})) {
+            app.ui.status = err.to_string();
+        }
+    }
+    // stabilizing is on but the analysis no longer fits the clip (trimmed, slipped, re-timed)
+    if snipefilm_engine::stabilizer::needs_analysis(&app.session, clip, idx) {
+        craft::ui::display::Text::new(tl!("Needs analysis")).role(craft::theme::TypeRole::Caption).show(ui);
     }
 }
 

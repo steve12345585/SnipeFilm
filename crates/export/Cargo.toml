@@ -17,12 +17,12 @@ craft-png = { git = "https://github.com/steve12345585/snipe-libs", rev = "741a3f
 craft-tga = { workspace = true }
 craft-tiff = { workspace = true, features = ["plain-rgba16"] }
 craft-dpx = { workspace = true }
-craft-video = { workspace = true }
+craft-video = { workspace = true, features = ["rawvideo"] }
 snipefilm-time = { workspace = true }
 snipefilm-frame = { workspace = true }
 snipefilm-color = { workspace = true }
 snipefilm-media = { workspace = true }
-craft-media = { workspace = true, features = ["mxf"] }
+craft-media = { workspace = true, features = ["mxf", "matroska"] }
 snipefilm-codecs = { workspace = true }
 snipefilm-project = { workspace = true }
 snipefilm-render = { workspace = true }

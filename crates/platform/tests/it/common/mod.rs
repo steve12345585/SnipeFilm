@@ -156,17 +156,7 @@ pub fn dir() -> PathBuf {
 
 /// Generate `name` with `ffmpeg -y -v error <args> <out>` (cached).
 pub fn fixture(ff: &Path, name: &str, args: &[&str]) -> Option<PathBuf> {
-    let out = dir().join(name);
-    snipefilm_testkit::fixtures::generate(&out, |tmp| {
-        let st = Command::new(ff).args(["-y", "-v", "error"]).args(args).arg(tmp).stdin(Stdio::null()).status();
-        match st {
-            Ok(s) if s.success() => true,
-            other => {
-                eprintln!("fixture {name}: ffmpeg failed: {other:?}");
-                false
-            }
-        }
-    })
+    snipefilm_testkit::fixtures::generate_with_ffmpeg(ff, &dir().join(name), args)
 }
 
 /// The fixture by name. `av1_main.mp4` falls back to SVT-AV1 when the ffmpeg at hand has no

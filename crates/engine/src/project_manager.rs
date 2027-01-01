@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
 use snipefilm_media::MediaKind;
-use snipefilm_project::{ItemId, ItemKind, MediaRef, Project};
+use snipefilm_project::{FileRecord, ItemId, ItemKind, MediaClip, MediaRef, Project};
 use snipefilm_time::{Tick, TimeRange};
 use serde_json::{Value, json};
 
@@ -288,7 +288,7 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
             JobEnv { project_path: &project_path, pr, prog: &prog, services: &*services, media: &media },
         );
         let secs = t0.elapsed().as_secs_f64();
-        let r = r.map(|bytes| snipefilm_export::Report {
+        let r = r.map(|(bytes, warnings)| snipefilm_export::Report {
             path: project_path.clone(),
             frames: prog.done.load(Ordering::Relaxed),
             seconds: secs,
@@ -312,7 +312,7 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
     if bool_p(p, "wait").unwrap_or(false) || cfg!(target_arch = "wasm32") {
         run();
     } else {
-        std::thread::Builder::new().name("snipefilm-project-manager".into()).spawn(run).map_err(|e| EngineError::Other(e.to_string()))?;
+        crate::export_tools::spawn_job(s, id, "snipefilm-project-manager", run)?;
     }
     let mut out = summary;
     out["job"] = json!(id);
@@ -344,6 +344,10 @@ fn execute(
 ) -> std::result::Result<(u64, Vec<String>), String> {
     let JobEnv { project_path, pr, prog, services, media } = env;
     let mut bytes = 0;
+    // how many proxies stayed behind, by why
+    let mut behind: BTreeMap<&'static str, usize> = BTreeMap::new();
+    // what a trimmed copy's transcode reported (a timecode it couldn't write)
+    let mut notes: Vec<String> = Vec::new();
     let openers = snipefilm_codecs::openers();
     for w in &work {
         if prog.cancel.load(Ordering::Relaxed) {

@@ -28,13 +28,13 @@ fn command(app: &mut SnipeFilmApp, name: &str, params: serde_json::Value) -> boo
     }
 }
 
-fn properties_nav(app: &mut SnipeFilmApp, ui: &mut egui::Ui, clip: ClipId, it: &TrackItem, mt: Tick, effect: &str, param: &str) {
+fn properties_nav(app: &mut SnipeFilmApp, ui: &mut egui::Ui, clip: ClipId, it: &TrackItem, mt: Tick, prop: Prop<'_>) {
+    let Prop { effect, param, label, .. } = prop;
     let p = it.effect(effect).and_then(|e| e.param(param));
     let previous = p.and_then(|p| p.prev_keyframe(mt));
     let next = p.and_then(|p| p.next_keyframe(mt));
     let at_key = p.is_some_and(|p| p.keyframes.iter().any(|k| k.time == mt));
-    let label = snipefilm_project::find_effect(effect).and_then(|definition| definition.param(param)).map_or(param, |definition| definition.label);
-    let out = KeyframeNavigator::new(crate::i18n::t(label).to_owned(), previous.is_some(), next.is_some(), at_key)
+    let out = KeyframeNavigator::new(label.to_owned(), previous.is_some(), next.is_some(), at_key)
         .automation_key(format!("properties.{effect}.{param}"))
         .animated(p.is_some_and(|p| p.is_animated()))
         .show(ui);

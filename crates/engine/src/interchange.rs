@@ -99,7 +99,7 @@ pub fn import(s: &mut Session, path: &str, bytes: &[u8], format: Format, bin: Op
     let (media, services) = (s.media.clone(), s.services.clone());
     // The media is linked inside the edit, not in one of its own per file: undo takes the whole
     // import back in one step, and a document with many files leaves the user's history alone.
-    let (seqs, linked, offline) = s.edit(&format!("Import {name}"), |proj, _| {
+    let (seqs, linked, mut offline) = s.edit(&format!("Import {name}"), |proj, _| {
         let seqs = snipefilm_interchange::merge_into(proj, fragment, bin);
         let new_media: Vec<(ItemId, String)> = proj
             .items

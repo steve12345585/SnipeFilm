@@ -54,7 +54,7 @@ fn failure_message_for(error: &str, failed: &[(Mode, String)], log: Option<&Path
 pub fn enable_nvdec_vulkan(options: &mut eframe::NativeOptions) {
     use eframe::egui_wgpu::{WgpuSetup, wgpu};
 
-    if std::env::var_os("SNIPEMOTION_NVDEC_VULKAN").as_deref() != Some(std::ffi::OsStr::new("1")) || std::env::var_os("SNIPEMOTION_CPU_COMPOSITE").is_some() {
+    if std::env::var_os("SNIPEFILM_NVDEC_VULKAN").as_deref() != Some(std::ffi::OsStr::new("1")) || std::env::var_os("SNIPEFILM_CPU_COMPOSITE").is_some() {
         return;
     }
     let setup = &options.wgpu_options.wgpu_setup;

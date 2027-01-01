@@ -68,7 +68,7 @@ fn import_picked(app: &mut SnipeFilmApp, picked: Picked, bin: Option<Value>) {
 }
 
 /// Runs `command` with the first picked path as `path`, sending an error to the status line.
-fn run_on_first(app: &mut SnipeFilmApp, picked: &Picked, command: &str) {
+fn run_on_first(app: &mut SnipeFilmApp, picked: &Picked, command: &str, mut params: Value) {
     let Some(path) = picked_paths(picked).into_iter().next() else { return };
     params["path"] = json!(path);
     let r = app.session.execute(command, params).map_err(|e| e.to_string());
@@ -124,7 +124,7 @@ impl SnipeFilmApp {
                     .chain(snipefilm_media::AUDIO_EXTENSIONS)
                     .chain(snipefilm_media::STILL_EXTENSIONS)
                     .chain(&snipefilm_engine::interchange::EXTENSIONS)
-                    .chain(&["srt", "vtt", "scc", "prfpset", "snipefilm", "fcproj"])
+                    .chain(&["srt", "vtt", "scc", "prfpset", "fcproj"])
                     .copied()
                     .collect();
                 let bin = params.get("bin").cloned();
@@ -139,15 +139,19 @@ impl SnipeFilmApp {
             }
             // File or Project panel ▸ Import Image Sequence: choose the first numbered still.
             "file.importImageSequence" => {
+                let bin = params.get("bin").cloned();
                 let request = PickRequest::open("import").filter(tl!("Media"), snipefilm_media::STILL_EXTENSIONS);
-                self.pick(request, |app, picked| run_on_first(app, &picked, "file.importImageSequence"))
+                self.pick(request, move |app, picked| {
+                    let bin = bin.unwrap_or_else(|| json!(app.import_bin().0));
+                    run_on_first(app, &picked, "file.importImageSequence", json!({"bin": bin}));
+                })
             }
             "file.saveAs" | "file.save" | "file.saveCopy" => {
                 let suggested =
                     if id == "file.saveCopy" { format!("{} copy.fcproj", self.session.project.name) } else { format!("{}.fcproj", self.session.project.name) };
                 let cmd = if id == "file.saveCopy" { "file.saveCopy" } else { "file.saveAs" };
                 let request =
-                    PickRequest::save("project").filter(tl!("SnipeFilm Project"), &["snipefilm", "fcproj"]).file_name(suggested).suggested_extension("snipefilm").save_as(true);
+                    PickRequest::save("project").filter(tl!("SnipeFilm Project"), &["fcproj"]).file_name(suggested).suggested_extension("fcproj").save_as(true);
                 self.pick_save(ctx, request, "/projects", move |app, picked| {
                     let Some(path) = picked_paths(&picked).into_iter().next() else { return };
                     let r = app.session.execute(cmd, json!({"path": path})).map_err(|e| e.to_string());
@@ -161,7 +165,7 @@ impl SnipeFilmApp {
             "file.open" => {
                 // where the system's type database lacks `.fcproj`, "All files" keeps saved projects reachable
                 // By reference: a browser answers with the file's handle, which opens like a dropped project.
-                let request = PickRequest::open("project").filter(tl!("SnipeFilm Project"), &["snipefilm", "fcproj"]).filter(tl!("All files"), &["*"]).by_reference();
+                let request = PickRequest::open("project").filter(tl!("SnipeFilm Project"), &["fcproj"]).filter(tl!("All files"), &["*"]).by_reference();
                 let ctx = ctx.clone();
                 self.pick_by_reference(
                     request,

@@ -15,7 +15,7 @@ use craft::font_catalog::Catalog;
 use craft::font_manager::picker::FontPicker;
 use craft::host::{PickRequest, Picked};
 use craft::theme::{Mode, ModeChoice, Rgba, Srgba, ThemeId};
-use craft::theme_store::SelectionChange;
+use craft::theme_store::{Scope, SelectionChange};
 use craft::theme_store::ui::AppearancePage;
 use craft::ui::buttons::Button;
 #[cfg(not(target_arch = "wasm32"))]
@@ -150,19 +150,19 @@ fn mode_choice(mode: Mode) -> ModeChoice {
 pub fn set_theme(app: &mut SnipeFilmApp, ctx: &egui::Context, saved: &str) {
     let (id, mode) = appearance::theme_for(saved);
     let slot = if mode == Mode::Light { SelectionChange::theme_light(id) } else { SelectionChange::theme_dark(id) };
-    app.theme.change(SelectionChange::mode(mode_choice(mode)).then(slot));
+    app.theme.change(Scope::Suite, SelectionChange::mode(mode_choice(mode)).then(slot));
     ctx.request_repaint();
 }
 
 /// The header's appearance button and View ▸ Appearance ▸ Next Appearance Mode: System, Light, Dark,
 /// then System again. The light and dark theme choices are kept.
 pub fn cycle_appearance(app: &mut SnipeFilmApp, ctx: &egui::Context) {
-    let next = match app.theme.shown().mode {
+    let next = match app.theme.shown(&Scope::Suite).mode {
         Some(ModeChoice::Light) => ModeChoice::Dark,
         Some(ModeChoice::Dark) => ModeChoice::System,
         _ => ModeChoice::Light,
     };
-    app.theme.change(SelectionChange::mode(next));
+    app.theme.change(Scope::Suite, SelectionChange::mode(next));
     ctx.request_repaint();
 }
 
@@ -174,7 +174,7 @@ pub fn appearance_context_menu(app: &mut SnipeFilmApp, ui: &mut Ui) {
         app.ui.status = error;
     }
     let favorites = app.session.prefs.appearance.favorite_themes.clone();
-    let shown = app.theme.shown();
+    let shown = app.theme.shown(&Scope::Suite);
     for options in [settings::LIGHT_THEMES, settings::DARK_THEMES] {
         let group: Vec<_> = options.iter().filter(|(id, _)| favorites.iter().any(|saved| saved == id)).collect();
         if !group.is_empty() {
@@ -595,7 +595,8 @@ impl<'a> SettingsModel<'a> {
 
     /// The Appearance page over the suite's selection; the favourites are the saved `favoriteThemes`.
     fn appearance(&mut self, ui: &mut Ui) -> bool {
-        let view = self.app.theme.view();
+        let app = craft::theme::AppId::parse(crate::appearance::APP_ID).expect("the app id has the id form");
+        let view = self.app.theme.app_view(&app);
         let saved: Vec<String> = serde_json::from_value(get(&self.draft.values, "appearance.favoriteThemes").clone()).unwrap_or_default();
         let favorites: Vec<ThemeId> = saved.iter().map(|name| appearance::theme_for(name).0).collect();
         let output = AppearancePage::new(&view, Bind::bound(&mut self.draft.selection)).favorites(&favorites).size(false).text_size(false).show(ui);
@@ -906,7 +907,7 @@ impl PreferencesDraft for SettingsModel<'_> {
         }
         let selection = std::mem::take(&mut self.draft.selection);
         if !selection.is_empty() {
-            self.app.theme.change(selection);
+            self.app.theme.change(Scope::Suite, selection);
         }
         self.app.apply_prefs(&self.ctx);
         Ok(())
@@ -1275,16 +1276,16 @@ mod tests {
         let mut app = SnipeFilmApp::new(snipefilm_engine::Session::default(), &egui::Context::default());
         set_theme(&mut app, &ctx, "dark");
         let (dark, _) = appearance::theme_for("dark");
-        assert_eq!(app.theme.shown().mode, Some(ModeChoice::Dark));
+        assert_eq!(app.theme.shown(&Scope::Suite).mode, Some(ModeChoice::Dark));
         for mode in [ModeChoice::System, ModeChoice::Light, ModeChoice::Dark, ModeChoice::System] {
             cycle_appearance(&mut app, &ctx);
-            assert_eq!(app.theme.shown().mode, Some(mode));
-            assert_eq!(app.theme.shown().theme_dark, Some(dark.clone()), "the dark theme choice survives the cycle");
+            assert_eq!(app.theme.shown(&Scope::Suite).mode, Some(mode));
+            assert_eq!(app.theme.shown(&Scope::Suite).theme_dark, Some(dark.clone()), "the dark theme choice survives the cycle");
         }
         // View ▸ Appearance picks a theme and fixes the mode to its family
         set_theme(&mut app, &ctx, "light");
-        assert_eq!(app.theme.shown().mode, Some(ModeChoice::Light));
-        assert_eq!(app.theme.shown().theme_dark, Some(dark));
+        assert_eq!(app.theme.shown(&Scope::Suite).mode, Some(ModeChoice::Light));
+        assert_eq!(app.theme.shown(&Scope::Suite).theme_dark, Some(dark));
     }
 
     /// An app whose preferences are not persisted keeps its theme pick to itself: another such app opened
@@ -1304,10 +1305,10 @@ mod tests {
             }
         };
         settle(&mut picker, |app| !app.theme.is_pending());
-        assert_eq!(picker.theme.shown().mode, Some(ModeChoice::Light));
+        assert_eq!(picker.theme.shown(&Scope::Suite).mode, Some(ModeChoice::Light));
         let mut other = SnipeFilmApp::new(snipefilm_engine::Session::default(), &ctx);
         settle(&mut other, |app| app.theme.selection_read());
-        assert_ne!(other.theme.shown().mode, Some(ModeChoice::Light), "the other app took up the first one's pick");
+        assert_ne!(other.theme.shown(&Scope::Suite).mode, Some(ModeChoice::Light), "the other app took up the first one's pick");
     }
 
     #[test]

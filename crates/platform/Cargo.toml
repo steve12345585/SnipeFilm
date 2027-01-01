@@ -76,9 +76,14 @@ pollster = "1"
 wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "wgsl"] }
 
 [dev-dependencies]
+# The VP8 encoder, for the real key frame the VA-API front end is tested with.
+craft-video = { workspace = true, features = ["vp8-encode"] }
 snipefilm-testkit = { workspace = true }
 tempfile = "3"
 snipefilm-media = { workspace = true }
 snipefilm-frame = { workspace = true }
 snipefilm-project = { workspace = true }
 snipefilm-render = { workspace = true }
+
+[target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dev-dependencies]
+pollster = "1"

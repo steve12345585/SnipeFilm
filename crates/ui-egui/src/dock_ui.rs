@@ -565,6 +565,11 @@ impl SnipeFilmApp {
 
 /// SnipeFilm's side of the dock area for one pass.
 struct FilmPanels<'a> {
+    deferred_scopes: Vec<(PanelKind, egui::Ui, Rect)>,
+    /// Program's picture and whether it asked for a plan, as the last pass left them.
+    previous_program: (Option<crate::frames::FrameKey>, Option<i64>),
+    scopes_ran_early: bool,
+    program_visited: bool,
     app: &'a mut SnipeFilmApp,
     /// The open sequences, `(project item id, name)`, in tab order.
     open: Vec<(u64, String)>,

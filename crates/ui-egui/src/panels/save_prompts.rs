@@ -7,6 +7,7 @@ use craft::quit::{CloseAnswer, CloseGuard, CloseScope, GuardStep};
 use craft::ui::dialog::{DialogId, HostedUnsavedChangesDialog, UnsavedChangesDialog};
 use serde_json::{Value, json};
 
+use crate::panels::new_project;
 use crate::{SnipeFilmApp, state::Mode};
 
 /// The operation waiting for the decision.
@@ -93,8 +94,8 @@ fn open(app: &mut SnipeFilmApp, ctx: &egui::Context, after: After, guard: CloseG
     app.save_prompt = Some(SavePrompt { guard, after, id, saved: false });
 }
 
-/// Routes commands that require a save decision.
-pub(crate) fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Result<Value, String>> {
+/// Routes commands that require a save decision. `menu`: the command comes from the interface, not `engine.execute`.
+pub(crate) fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, id: &str, params: &Value, menu: bool) -> Option<Result<Value, String>> {
     if id == "file.open" {
         return params.get("path").and_then(Value::as_str).and_then(|path| ask_before_open(app, ctx, path, false, Vec::new()));
     }
@@ -122,8 +123,15 @@ pub(crate) fn route(app: &mut SnipeFilmApp, ctx: &egui::Context, id: &str, param
     }
 }
 
-/// Asks before replacing a dirty project, or returns `None` when it is clean.
-pub(crate) fn ask_before_open(app: &mut SnipeFilmApp, ctx: &egui::Context, path: &str, edit_after_open: bool) -> Option<Result<Value, String>> {
+/// Asks before replacing a dirty project, or returns `None` when it is clean. Once the project at `path` is open,
+/// `media` is imported into it.
+pub(crate) fn ask_before_open(
+    app: &mut SnipeFilmApp,
+    ctx: &egui::Context,
+    path: &str,
+    edit_after_open: bool,
+    media: Vec<String>,
+) -> Option<Result<Value, String>> {
     if !app.session.is_dirty() {
         return None;
     }
@@ -131,13 +139,14 @@ pub(crate) fn ask_before_open(app: &mut SnipeFilmApp, ctx: &egui::Context, path:
     Some(Ok(json!({"dialog": "openProject"})))
 }
 
-/// Asks before a Home card's `command` starts a project in place of a dirty one, or returns `None` when it is clean.
-pub(crate) fn ask_before_start(app: &mut SnipeFilmApp, ctx: &egui::Context, command: &'static str) -> Option<Result<Value, String>> {
-    if !app.session.is_dirty() {
-        return None;
-    }
-    ask(app, ctx, After::Start(command));
-    Some(Ok(json!({"dialog": command.trim_start_matches("file.")})))
+/// Asks before `request`'s project replaces a dirty one.
+pub(crate) fn ask_before_create(app: &mut SnipeFilmApp, ctx: &egui::Context, request: Arc<new_project::Request>) {
+    ask(app, ctx, After::Create(request));
+}
+
+/// Whether a save prompt still holds `request`.
+pub(crate) fn waiting_to_create(app: &SnipeFilmApp, request: &Arc<new_project::Request>) -> bool {
+    app.save_prompt.as_ref().is_some_and(|prompt| matches!(&prompt.after, After::Create(held) if Arc::ptr_eq(held, request)))
 }
 
 /// Holds a window close until the save decision is answered.
@@ -193,12 +202,22 @@ fn finish(app: &mut SnipeFilmApp, ctx: &egui::Context, after: After, discard: bo
         (Ok(_), After::Create(request)) => request.finish(app, Ok(())),
         (Ok(_), _) => {}
         (Err(snipefilm_engine::EngineError::UnsavedChanges(_)), after) => ask(app, ctx, after),
+        // The form is open behind the prompt and shows why.
+        (Err(e), After::Create(request)) => request.finish(app, Err(e.to_string())),
         (Err(e), _) => app.ui.status = e.to_string(),
     }
 }
 
 /// Takes this pass's answer and advances the pending operation once.
 pub(crate) fn pump(app: &mut SnipeFilmApp, ctx: &egui::Context) {
+    let asked = app.save_prompt.is_some();
+    advance(app, ctx);
+    if asked && app.save_prompt.is_none() && !app.os_files.is_empty() {
+        ctx.request_repaint(); // the next pass opens the files that waited for the answer
+    }
+}
+
+fn advance(app: &mut SnipeFilmApp, ctx: &egui::Context) {
     let Some(mut prompt) = app.save_prompt.take() else { return };
     let host = super::dialogs::host(ctx);
     if prompt.guard.current().is_some_and(|epoch: &u64| *epoch != app.session.document_epoch) {
@@ -247,7 +266,7 @@ pub(crate) fn pump(app: &mut SnipeFilmApp, ctx: &egui::Context) {
                 retry(app, ctx, prompt, Some(tl!("A file dialog is already open").into()));
                 return;
             }
-            let request = PickRequest::save("project").file_name(format!("{}.snipefilm", app.session.project.name)).filter(tl!("SnipeFilm Project"), &["snipefilm", "fcproj"]);
+            let request = PickRequest::save("project").file_name(format!("{}.fcproj", app.session.project.name)).filter(tl!("SnipeFilm Project"), &["fcproj"]);
             let context = ctx.clone();
             app.save_prompt = Some(prompt);
             // In a browser, which picks no save path, this saves at once, as File ▸ Save As does.
@@ -338,7 +357,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("other.fcproj").to_string_lossy().into_owned();
         snipefilm_engine::Session::default().execute("file.saveAs", json!({"path": path})).unwrap();
-        let all = [After::Start("file.newProject"), After::Start("file.openDemoProject"), After::Close, After::Open { path, edit_after_open: false }];
+        let all = [
+            After::Start("file.openDemoProject"),
+            After::Close,
+            After::Open { path, edit_after_open: false, media: Vec::new() },
+            After::Create(Arc::new(new_project::Request::unsaved("Next"))),
+        ];
         for after in all.clone() {
             let mut app = saved_with_a_mask_key_to_come();
             let epoch = app.session.document_epoch;

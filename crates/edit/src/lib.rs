@@ -26,7 +26,7 @@ pub mod transitions;
 
 use std::collections::{HashMap, HashSet};
 
-use snipefilm_project::{ClipId, ItemId, Sequence, Track, TrackId, TrackItem, Transition, TransitionAlign, TransitionId};
+use snipefilm_project::{ClipId, ItemId, Sequence, Track, TrackId, TrackItem, TrackKind, Transition, TransitionAlign, TransitionId};
 use snipefilm_time::{Tick, TimeRange};
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

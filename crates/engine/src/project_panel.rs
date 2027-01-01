@@ -21,7 +21,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use snipefilm_project::{Bin, BinEntry, BinId, ItemId, ItemKind, MediaRef, Project, ProjectItem, TrackKind};
+use snipefilm_project::{Bin, BinEntry, BinId, ItemId, ItemKind, MediaRef, Project, ProjectItem, TrackKind, marked_end};
 use snipefilm_time::{Tick, TimeDisplay, format_time};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -330,12 +330,10 @@ pub enum SortKey {
     Text(String),
 }
 
-fn media_of<'a>(p: &'a Project, it: &'a ProjectItem) -> Option<&'a snipefilm_project::MediaClip> {
-    match &it.kind {
-        ItemKind::Media(m) => Some(m),
-        ItemKind::Subclip { parent, .. } => p.item(*parent).and_then(|x| x.as_media()),
-        _ => None,
-    }
+/// The media an item shows: a media item its own, a subclip the media its chain of subclips ends
+/// in, as the Info and Metadata panels read it; other items have none.
+fn media_of<'a>(p: &'a Project, it: &ProjectItem) -> Option<&'a snipefilm_project::MediaClip> {
+    p.resolve_media(it.id).map(|(_, m, _)| m)
 }
 
 /// How often an item is used in the project's sequences: (video uses, audio uses).

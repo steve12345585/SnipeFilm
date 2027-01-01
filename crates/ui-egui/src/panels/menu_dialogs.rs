@@ -5,7 +5,8 @@ use craft::ui::display::{Divider, Shade, Text};
 use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDialog, Param, ParamDialog, ParamKind, ParamResult};
 use craft::ui::runtime::env::UnitKind;
 use craft::ui::value_drag::SliderScale;
-use snipefilm_project::{FindOp, find::COLUMNS};
+use snipefilm_engine::panels::LOG_FIELDS;
+use snipefilm_project::{FindOp, Label, find::COLUMNS};
 use serde_json::{Value, json};
 
 use super::command_forms::{self, Accepted, FormOwner};

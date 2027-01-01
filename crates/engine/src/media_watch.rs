@@ -45,13 +45,15 @@
 //! undo of Make Offline), also when the media went offline or came back while a look ran.
 //!
 //! [`MediaInfo`]: snipefilm_media::MediaInfo
+//! [`MediaClip::last_read`]: snipefilm_project::MediaClip::last_read
+//! [`MediaClip::proxy_is_stale`]: snipefilm_project::MediaClip::proxy_is_stale
 
 use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use snipefilm_project::{ItemId, ItemKind, MediaRef, Project};
+use snipefilm_project::{FileRecord, ItemId, ItemKind, MediaRef, Project};
 use serde_json::{Value, json};
 
 use crate::media_pool::{Identify, OfflineChange};
@@ -415,9 +417,7 @@ impl Session {
                 }
             }
         }
-        // A file that can't be opened (still being written, or not media SnipeFilm reads) keeps its
-        // new stamp: it is tried again once it changes again, not on every look.
-        if fresh.is_empty() {
+        if reads.is_empty() {
             return Ok(json!({"refreshed": []}));
         }
         let p = Arc::make_mut(&mut self.project);

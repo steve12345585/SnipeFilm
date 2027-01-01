@@ -199,10 +199,8 @@ pub(crate) fn sequence_drop_frame(info: &snipefilm_dng::Info, rate: FrameRate) -
 
 /// The embedded start timecode expressed in frames at the sequence's playback rate.
 pub(crate) fn sequence_timecode(info: &snipefilm_dng::Info, rate: FrameRate) -> Option<i64> {
-    info.timecode.map(|t| {
-        let drop = t.drop_frame && rate.supports_drop_frame();
-        snipefilm_time::fields_to_frames(i64::from(t.hours), i64::from(t.minutes), i64::from(t.seconds), i64::from(t.frames), rate, drop)
-    })
+    let drop = sequence_drop_frame(info, rate);
+    info.timecode.map(|t| snipefilm_time::fields_to_frames(i64::from(t.hours), i64::from(t.minutes), i64::from(t.seconds), i64::from(t.frames), rate, drop))
 }
 
 #[cfg(test)]

@@ -245,28 +245,33 @@ fn rtmd_without_usable_sample_is_ignored() {
 fn huge_claimed_rtmd_sample_does_not_exhaust_memory() {
     // The stsz size claims 16 MiB but only the header bytes exist: only the fixed-size header is
     // read, so a corrupt size cannot drive a huge allocation during open (issue #460 review).
-    let file = file_with_rtmd_claimed(&rtmd_sample(1, 2, 3, 4, 0), 16 * 1024 * 1024);
+    let file = file_with_rtmd_claimed(&rtmd_sample(1, 2, 3, 4, 0), 16 * 1024 * 1024, 60_000);
     let src = snipefilm_codecs::open_bytes("big.mp4", Arc::from(file.into_boxed_slice())).unwrap();
     assert_eq!(src.info().start_timecode, Some(223_384)); // 01:02:03:04 at 59.94
 }
 
 #[test]
 fn damaged_timecode_fields_are_not_published() {
-    // Frame 60 at 59.94 fps (valid range is 0–59): unusable metadata, not a fabricated time.
-    let file = file_with_rtmd(&rtmd_sample(3, 37, 12, 60, 0));
-    let src = snipefilm_codecs::open_bytes("bad.mp4", Arc::from(file.into_boxed_slice())).unwrap();
-    assert_eq!(src.info().start_timecode, None);
+    for (h, m, s, f) in [(24, 0, 0, 0), (3, 60, 0, 0), (0, 0, 60, 0), (3, 37, 12, 60)] {
+        let file = file_with_rtmd(&rtmd_sample(h, m, s, f, 0));
+        let src = snipefilm_codecs::open_bytes("bad.mp4", Arc::from(file.into_boxed_slice())).unwrap();
+        assert_eq!(src.info().start_timecode, None, "{h:02}:{m:02}:{s:02}:{f:02}");
+    }
 }
 
 #[test]
 fn drop_frame_skipped_labels_are_not_published() {
-    // 00:01:00;00 at 59.94 fps: frames 00-03 of a non-tenth minute don't exist in drop-frame
-    // counting, so this metadata is unusable rather than a start time.
-    let file = file_with_rtmd(&rtmd_sample(0, 1, 0, 0, 1));
-    let src = snipefilm_codecs::open_bytes("df_bad.mp4", Arc::from(file.into_boxed_slice())).unwrap();
-    assert_eq!(src.info().start_timecode, None);
-    // The first real label of that minute (frame 04) is accepted.
-    let file = file_with_rtmd(&rtmd_sample(0, 1, 0, 4, 1));
-    let src = snipefilm_codecs::open_bytes("df_ok.mp4", Arc::from(file.into_boxed_slice())).unwrap();
-    assert_eq!(src.info().start_timecode, Some(3600));
+    for (timescale, first_label, first_frame) in [(30_000, 2, 1800), (60_000, 4, 3600)] {
+        let start = |m, s, f| {
+            let sample = rtmd_sample(0, m, s, f, 1);
+            let file = file_with_rtmd_claimed(&sample, sample.len() as u32, timescale);
+            let src = snipefilm_codecs::open_bytes("df.mp4", Arc::from(file.into_boxed_slice())).unwrap();
+            src.info().start_timecode
+        };
+        assert_eq!(start(1, 0, 0), None);
+        assert_eq!(start(1, 0, first_label - 1), None);
+        assert_eq!(start(1, 0, first_label), Some(first_frame));
+        assert!(start(10, 0, 0).is_some());
+        assert!(start(1, 1, 0).is_some());
+    }
 }

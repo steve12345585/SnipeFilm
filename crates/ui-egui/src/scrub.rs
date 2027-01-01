@@ -15,6 +15,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use snipefilm_project::ItemId;
 use snipefilm_time::Tick;
 
 use crate::SnipeFilmApp;
@@ -113,7 +114,7 @@ impl ScrubAudio {
 }
 
 impl SnipeFilmApp {
-    /// Once a frame: play a grain when the playhead moved under a held mouse button.
+    /// Once a frame: play a grain when a playhead moved under a held mouse button, with the setting on or Alt held.
     pub(crate) fn scrub_audio(&mut self, ctx: &egui::Context) {
         // The linger counts frames' own time (egui's clock), not the host clock, so a slow
         // frame cannot close a stream the next press would reuse.
@@ -123,7 +124,7 @@ impl SnipeFilmApp {
         }
     }
 
-    /// `SnipeFilmApp::scrub_audio` with the clock and the button state given. Returns whether
+    /// `SnipeFilmApp::scrub_audio` with the clock, the button and the hold key's state given. Returns whether
     /// the scrub stream is still open.
     pub fn scrub_tick(&mut self, now: f64, down: bool, hold: bool) -> bool {
         let ph = self.session.playhead();

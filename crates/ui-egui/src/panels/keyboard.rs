@@ -137,6 +137,9 @@ pub const COMMANDS: &[UiCommand] = &[
     uic!("graphics.beginTextEditing", "Begin Text Editing for a Graphic Layer", [], Some("Cmd+Alt+'")),
     uic!("help.snipefilmHelp", "SnipeFilm Help…", ["Help"], Some("F1")),
     uic!("app.quit", "Quit SnipeFilm", [], Some("Cmd+Q")),
+    // Last: on a key two commands share, the first one listed runs. A shortcut set saved while Ctrl+` was Toggle Full
+    // Screen's may have given the key to another command, which keeps it.
+    uic!("view.fullScreenProgram", "Full Screen Program Monitor", ["View"], Some("Ctrl+`")),
 ];
 
 /// SnipeFilm's documentation (Help ▸ SnipeFilm Help…, F1).
@@ -854,7 +857,7 @@ fn text_panel(app: &mut SnipeFilmApp, op: &str) -> Result<Value, String> {
     let para_of = |i: usize| paras.iter().position(|p| p.contains(&i)).unwrap_or(0);
     // a selection left over from a longer transcript (e.g. after `transcript.extract` over the control channel) counts as none, as when drawing
     let (anchor, cur) = selected.filter(|(a, b)| *a < n && *b < n).unwrap_or_else(|| {
-        let i = snipefilm_edit::transcript::word_at(words, app.session.playhead()).unwrap_or(0);
+        let i = content.word_at(app.session.playhead()).unwrap_or(0);
         (i, i)
     });
     let line = |i: usize, d: i64| -> usize {

@@ -15,8 +15,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use snipefilm_geom::Vec2;
 use snipefilm_media::MediaInfo;
-use snipefilm_project::{ItemId, ItemKind, MediaIdentity, MediaRef, Project};
+use snipefilm_project::{ClipId, FileRecord, ItemId, ItemKind, MediaIdentity, MediaRef, ParamValue, Project};
 use snipefilm_time::Tick;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

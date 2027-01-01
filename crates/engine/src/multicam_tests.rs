@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use snipefilm_media::DemoScene;
-use snipefilm_project::{ItemId, Marker, MarkerId, MarkerKind, MulticamAudio, Sequence, TrackItem};
+use snipefilm_project::{ClipId, ItemId, Marker, MarkerId, MarkerKind, MulticamAudio, Sequence, TrackItem};
 use snipefilm_time::{FrameRate, TICKS_PER_SECOND, Tick};
 use serde_json::{Value, json};
 
@@ -819,11 +819,7 @@ fn video_only_recording_preserves_the_rendered_audio_fades() {
     for edge in ["in", "out"] {
         s.execute("sequence.applyAudioTransition", json!({"clip": clip, "edge": edge, "frames": 40})).unwrap();
     }
-    let mix = |s: &Session| {
-        let provider = s.media.provider(s.project.clone(), s.services.clone());
-        snipefilm_render::audio::mix_sequence(&s.project, s.active_sequence().unwrap(), 0, 4 * 48_000, &provider).channels
-    };
-    let before = mix(&s);
+    let before = multicam_fade_mix(&s);
     assert!(before[0].iter().any(|sample| sample.abs() > 1e-3));
     s.execute("multicam.audioFollowsVideo", json!({"enabled": true})).unwrap();
     s.execute("multicam.recordStart", json!({"frame": 0})).unwrap();

@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use snipefilm_project::effect::StabilizerAnalysis;
 use snipefilm_project::{EffectInstance, TrackMethod};
 use rayon::prelude::*;
 
@@ -560,6 +561,7 @@ pub fn stabilizer_path_with(
             track_step(a, b, &region, method).map(|s| s.transform).unwrap_or(Affine::IDENTITY)
         },
         snipefilm_media::cancel::cancelled,
+        on_frame,
     )?;
     // A stop that arrived during the last block still has to win: do not publish its path.
     if snipefilm_media::cancel::cancelled() {

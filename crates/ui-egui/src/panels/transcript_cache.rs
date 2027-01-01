@@ -3,7 +3,7 @@
 use std::ops::Range;
 use std::sync::{Arc, Weak};
 
-use snipefilm_edit::transcript::{SeqWord, paragraphs, search};
+use snipefilm_edit::transcript::{SeqWord, WordLookup, paragraphs, search};
 use snipefilm_engine::Session;
 use snipefilm_project::{ItemId, Project};
 use snipefilm_time::Tick;

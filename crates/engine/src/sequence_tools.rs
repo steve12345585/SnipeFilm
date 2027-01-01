@@ -32,7 +32,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use snipefilm_edit as edit;
 use snipefilm_media::MediaKind;
-use snipefilm_project::{AudioChannels, ClipId, ItemId, Label, Marker, MarkerId, MarkerKind, Project, Sequence, SplitMarks, TrackId, TrackItem, TrackKind};
+use snipefilm_project::{
+    AudioChannels, ClipId, ItemId, Label, Marker, MarkerId, MarkerKind, Project, Sequence, SplitMarks, TrackId, TrackItem, TrackKind, marked_end,
+};
 use snipefilm_time::{FrameRate, Tick, TimeRange};
 use serde_json::{Value, json};
 

@@ -4,7 +4,7 @@
 
 use std::sync::mpsc::channel;
 
-use crate::support::{Drive, build, builder, demo_session, driver, start};
+use crate::support::{Drive, build, builder, demo_session, driver, painted_rects, start};
 use snipefilm_ui_egui::SnipeFilmApp;
 use serde_json::{Value, json};
 

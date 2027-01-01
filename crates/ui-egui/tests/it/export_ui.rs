@@ -11,6 +11,7 @@ use std::sync::{Arc, mpsc::channel};
 use crate::support::{Drive, builder, demo_session, driver, save_snapshot, start, with_snapshots};
 use craft::host::{Picked, ScriptedFiles};
 use craft::window::system::NoWindows;
+use egui_kittest::kittest::{NodeT, Queryable};
 use snipefilm_ui_egui::{
     SnipeFilmApp,
     framework::{self, HostServices},

@@ -5,8 +5,8 @@
 //! reports them (read from the bitstream the same way), random-access samples, and in-band changes
 //! of the stream's parameters.
 
-use snipefilm_color::{ColorInfo, Primaries, Transfer};
-use snipefilm_isobmff::{CodecConfig, SampleEntry};
+use snipefilm_color::{ColorAssumed, ColorInfo, Primaries, Transfer};
+use snipefilm_isobmff::{CodecConfig, SampleEntry, VpcConfig};
 
 use crate::video::primaries_from_code;
 use crate::{CodecError, Result};
@@ -154,7 +154,7 @@ pub(crate) fn vp9_color(width: u32, height: u32, color_space: u8, full_range: bo
 /// AV1 colour as our decoder reports it. (Shared with `Av1Decoder`.)
 pub(crate) fn av1_color(width: u32, height: u32, matrix_coefficients: u8, transfer: u8, primaries: u8, full_range: bool) -> ColorInfo {
     let mut color = ColorInfo::REC709;
-    color.matrix = snipefilm_color::Matrix::from_code(matrix_coefficients).unwrap_or_else(|| snipefilm_frame::default_matrix(width, height));
+    color.matrix = crate::stream_color::matrix_from_code(matrix_coefficients).unwrap_or_else(|| snipefilm_frame::default_matrix(width, height));
     if let Some(t) = Transfer::from_code(transfer) {
         color.transfer = t;
     }
@@ -242,8 +242,7 @@ impl FrameStreamInfo {
     }
 
     fn from_av1(c: &snipefilm_isobmff::Av1Config, entry_size: (u32, u32)) -> Result<Self> {
-        let seq =
-            obus(&c.config_obus).into_iter().find(|(t, _)| *t == 1).map(|(_, p)| p).ok_or_else(|| CodecError::Decode("av1C has no sequence header".into()))?;
+        let seq = sequence_header(&c.config_obus).ok_or_else(|| CodecError::Decode("av1C has no sequence header".into()))?;
         let h = craft_video::av1::decode::SequenceHeader::parse(seq).map_err(|e| CodecError::Decode(e.to_string()))?;
         let size = (h.max_frame_width, h.max_frame_height);
         if entry_size != (0, 0) && entry_size != size {

@@ -310,7 +310,7 @@ impl PeakCache {
 
 /// Takes the finished peak jobs into the cache; once per pass before the Timeline is shown (`clips::pump`).
 pub(super) fn pump_peaks(app: &mut SnipeFilmApp, ctx: &egui::Context) {
-    let PeakCache { shown, made_from, lane, .. } = &mut app.tl.peaks;
+    let PeakCache { shown, made_from, failed, partial, lane, .. } = &mut app.tl.peaks;
     let Some(queue) = lane.ready(ctx) else { return };
     // without threads (wasm32) the queue runs nothing by itself: one job a pass
     #[cfg(target_arch = "wasm32")]
@@ -486,7 +486,7 @@ impl Waveform {
 /// Display gain for a clip's waveform: clip gain and, if requested, up to +12 dB of source boost.
 pub(super) fn waveform_display_gain(source_peak: f32, clip_gain_db: f64, boost_quiet: bool) -> f32 {
     const MAX_BOOST: f32 = 3.981_072; // +12 dB
-    let boost = (1.0 / source_peak.max(1e-9)).min(MAX_BOOST);
+    let boost = if boost_quiet { (1.0 / source_peak.max(1e-9)).clamp(1.0, MAX_BOOST) } else { 1.0 };
     snipefilm_render::audio::db_to_gain(clip_gain_db) * boost
 }
 
@@ -548,8 +548,40 @@ fn grid_peaks(sr: u32, samples: i64, mut read: impl FnMut(i64, usize) -> Option<
     Some(out)
 }
 
-/// Min/max peaks (one per 256 samples at 48 kHz) of audio stream `stream` of `src`, `dur` long.
-pub(super) fn source_peaks(src: &dyn snipefilm_media::MediaSource, stream: usize, dur: Tick) -> Vec<(f32, f32)> {
+/// How a source-peak scan ended.
+pub(super) enum ScanResult {
+    Made(Vec<(f32, f32)>),
+    /// A read deferred because media data is still loading (`pending`): retry once it
+    /// has arrived; do not settle the key. Carries the peaks made so far and the next
+    /// unread sample so the retry resumes there instead of restarting at sample zero.
+    Retry {
+        peaks: Vec<(f32, f32)>,
+        next: usize,
+    },
+    /// A read failed permanently: settle the key; do not cache the incomplete prefix.
+    Failed,
+}
+
+/// [`source_peaks_outcome_from`] starting at sample zero.
+#[cfg(test)]
+pub(super) fn source_peaks_outcome(src: &dyn snipefilm_media::MediaSource, stream: usize, dur: Tick) -> ScanResult {
+    source_peaks_outcome_from(src, stream, dur, None)
+}
+
+/// Min/max peaks (one per 256 samples at 48 kHz) of audio stream `stream` of `src`, `dur` long,
+/// optionally resuming a deferred scan at `resume` (next unread sample and the peaks made for
+/// the samples before it). The peaks made so far are an incomplete prefix either way: `Retry`
+/// when a read deferred because data is still loading, `Failed` when it failed for any other
+/// reason. Any `snipefilm_media::pending` mark left by an earlier scan on this (reused) worker
+/// thread is consumed first, so only this scan's own reads can turn its failure into a retry;
+/// a mark this scan sets is left for the caller to consume.
+pub(super) fn source_peaks_outcome_from(
+    src: &dyn snipefilm_media::MediaSource,
+    stream: usize,
+    dur: Tick,
+    resume: Option<(usize, Vec<(f32, f32)>)>,
+) -> ScanResult {
+    let _ = snipefilm_media::pending::take();
     let sr = 48_000u32;
     // clamp in i64 before narrowing, and saturate so the limit itself fits a 32-bit usize
     let total = dur.to_units_floor(sr as i64).max(0).min(MAX_PEAKS.saturating_mul(256) as i64) as usize;

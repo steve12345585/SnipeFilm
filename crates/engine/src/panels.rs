@@ -189,8 +189,8 @@ pub fn metadata_target(s: &Session, p: &Value) -> Option<ItemId> {
     s.state.project_selection.first().copied().or_else(|| s.state.selection.first().and_then(|c| clip_item(*c)))
 }
 
-fn tc(t: Tick, rate: snipefilm_time::FrameRate) -> String {
-    format_time(t, rate, false, TimeDisplay::Timecode, 48000)
+fn tc(t: Tick, rate: snipefilm_time::FrameRate, drop_frame: bool) -> String {
+    format_time(t, rate, drop_frame, TimeDisplay::Timecode, 48000)
 }
 
 /// Every Metadata panel row of an item (Clip section, then File section). `translate` gives the
@@ -235,6 +235,9 @@ pub fn metadata_fields(p: &Project, id: ItemId, translate: impl Fn(&'static str)
     if let Some(v) = media.and_then(|m| m.info.video.as_ref()) {
         add("Clip", "Video Info", format!("{} x {} ({:.4})", v.width, v.height, v.par.0 as f64 / v.par.1.max(1) as f64), false);
         add("Clip", "Video Codec", v.codec.clone(), false);
+        if let Some(dv) = &v.dolby_vision {
+            add("Clip", crate::dolby_vision::CAPTION, dv.label(&translate), false);
+        }
         let detected = snipefilm_color::ColorSpace::from_info(&v.color);
         let cs = media.and_then(|m| m.interpret.color_space).unwrap_or(detected);
         add("Clip", "Color Space", cs.label().to_string(), false);

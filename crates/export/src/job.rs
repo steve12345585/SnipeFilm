@@ -134,7 +134,7 @@ fn render_batch(
     let frames: Vec<Frame> = (f..end)
         .into_par_iter()
         .map(|fi| {
-            let frame = pipe.frame(fi, sources);
+            let frame = pipe.frame_for_encoder(fi, sources, accepts_gpu);
             if snipefilm_media::pending::take() {
                 pending.store(true, Ordering::Relaxed);
             }

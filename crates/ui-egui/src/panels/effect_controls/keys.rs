@@ -8,7 +8,7 @@ use craft::timeline::ui::{KeyEvents, KeyframeId, KeyframeInterpolation, Keyframe
 use craft::ui::contract::{Props as _, Show as _, ShowContainer as _};
 use craft::ui::display::Divider;
 use craft::ui::menu::{Menu, MenuItem};
-use snipefilm_project::{ClipId, EffectInstance, Interpolation, Param, TrackItem};
+use snipefilm_project::{ClipId, EffectInstance, Interpolation, Param, Project, TrackItem};
 use snipefilm_time::Tick;
 use serde_json::json;
 
@@ -156,6 +156,7 @@ impl KeyMoves {
 
 /// Removes keys that no longer exist or cannot be selected on the displayed clips.
 pub(crate) fn prune(app: &mut SnipeFilmApp, clips: &[ClipId]) {
+    app.key_moves.restore(&app.session, &mut app.ui.keyframe_selection);
     let ph = app.session.playhead();
     let Some(seq) = app.session.active_sequence() else {
         app.ui.keyframe_selection.clear();
@@ -173,8 +174,22 @@ pub(crate) fn prune(app: &mut SnipeFilmApp, clips: &[ClipId]) {
     app.ui.keyframe_selection = retained;
 }
 
-/// Applies only the key events reported by this pass.
-pub(crate) fn apply(app: &mut SnipeFilmApp, keys: &KeyEvents, refs: &[KeyframeRef]) {
+/// Delete the same editable keys whether the lane or the panel received the shortcut.
+pub(crate) fn delete_selection(app: &mut SnipeFilmApp) {
+    let clips: Vec<_> = super::selected_clips(app).iter().map(|(clip, _, _)| *clip).collect();
+    prune(app, &clips);
+    if !app.ui.keyframe_selection.is_empty() {
+        match app.session.execute("effects.deleteKeyframes", json!({"keyframes": app.ui.keyframe_selection})) {
+            Ok(_) => app.ui.keyframe_selection.clear(),
+            Err(error) => app.ui.status = error.to_string(),
+        }
+    }
+}
+
+/// Applies only the key events reported by this pass. When `copy` (Alt held for the
+/// drag) a commit duplicates the selected keys instead of moving them, as in Premiere's
+/// Effect Controls: originals stay, the drop creates copies, one undo step selects the copies.
+pub(crate) fn apply(app: &mut SnipeFilmApp, keys: &KeyEvents, refs: &[KeyframeRef], copy: bool) {
     let find = |id: KeyframeId| refs.iter().find(|r| key_id(r) == id).cloned();
     if let Some(change) = &keys.select {
         select(app, change, refs);

@@ -145,8 +145,10 @@ pub fn column_text(p: &Project, it: &ProjectItem, column: &str) -> String {
             }
         }
         "media duration" | "duration" => {
-            let rate = it.frame_rate();
-            snipefilm_time::format_timecode_frames(rate.frame_at(it.duration()), rate, false)
+            let rate = p.item_rate(it.id);
+            // in the media's own count, as the Project panel shows it
+            let drop_frame = media.is_some_and(|m| m.info.drop_frame_timecode);
+            snipefilm_time::format_timecode_frames(rate.frame_at(it.duration()), rate, drop_frame)
         }
         "video info" => media
             .and_then(|m| m.info.video.as_ref())

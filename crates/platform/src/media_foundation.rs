@@ -35,7 +35,7 @@ mod stream;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use snipefilm_codecs::hw::{NalCodec, StreamInfo};
+use snipefilm_codecs::hw::{FrameCodec, NalCodec, StreamInfo};
 use snipefilm_codecs::{CodecError, DecodedFrame, Result, VideoDecoder};
 
 use self::gpu::{Gpu, Readback, SurfaceFormat};
@@ -91,7 +91,7 @@ impl InFlight {
 }
 
 /// The stream description of a sample entry this backend could take (`avcC` / `hvcC` / `vpcC` /
-/// `av1C`), or `None` for other codecs and unreadable configuration records.
+/// `av1C`, or a `vp08` entry), or `None` for other codecs and unreadable configuration records.
 pub fn stream_info(entry: &snipefilm_isobmff::SampleEntry) -> Option<StreamInfo> {
     use snipefilm_codecs::hw::{FrameStreamInfo, NalStreamInfo};
     match NalStreamInfo::from_entry(entry) {

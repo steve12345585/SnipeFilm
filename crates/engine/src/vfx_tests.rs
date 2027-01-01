@@ -1,7 +1,7 @@
 //! M5.11: every video effect is listed with its folder and badges, applies by id or name through
 //! `effects.apply` (undoable), takes parameters through `effects.setParam`, and renders.
 
-use snipefilm_project::{EffectKind, effect_defs};
+use snipefilm_project::{ClipId, EffectKind, ParamValue, effect_defs};
 use serde_json::{Value, json};
 
 use crate::Session;

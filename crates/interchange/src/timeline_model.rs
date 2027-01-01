@@ -74,7 +74,7 @@ fn to_effect(effect: &film::EffectInstance) -> Result<shared::EffectInstance, se
         })
         .collect::<Result<_, serde_json::Error>>()?;
     // Shared OTIO emits extension fields after the shared fields; retain SnipeFilm's effect-only data.
-    let ext = serde_json::json!({"masks": effect.masks, "post_fader": effect.post_fader, "essential": effect.essential, "layer": effect.layer});
+    let ext = serde_json::json!({"masks": effect.masks, "post_fader": effect.post_fader, "essential": effect.essential, "layer": effect.layer, "analysis": effect.analysis});
     Ok(shared::EffectInstance { effect: effect.effect.clone(), enabled: effect.enabled, params, ext: Some(serde_json::to_string(&ext)?) })
 }
 
@@ -959,10 +959,14 @@ type SharedExport =
     fn(&shared::Project, shared::ItemId, &craft_timeline::ExportOptions, &mut craft_timeline::Report, Option<usize>) -> craft_timeline::Result<String>;
 
 /// Read `text` with a shared timeline reader, keeping its report notes, into SnipeFilm's model.
-fn import_shared(text: &str, opts: &crate::ImportOptions, report: &mut crate::Report, import: SharedImport) -> crate::Result<crate::Imported> {
-    let catalog = FilmCatalog;
-    let shared_opts =
-        craft_timeline::ImportOptions { base_dir: opts.base_dir.as_deref(), name: opts.name.as_deref(), catalog: &catalog, namespace: "snipefilm" };
+fn import_shared(
+    text: &str,
+    opts: &crate::ImportOptions,
+    report: &mut crate::Report,
+    catalog: &dyn shared::Catalog,
+    import: SharedImport,
+) -> crate::Result<crate::Imported> {
+    let shared_opts = craft_timeline::ImportOptions { base_dir: opts.base_dir.as_deref(), name: opts.name.as_deref(), catalog, namespace: "snipefilm" };
     let mut shared_report = craft_timeline::Report::default();
     let result = import(text, &shared_opts, &mut shared_report, Some(crate::MAX_REPORT_ENTRIES));
     merge_report(report, shared_report);

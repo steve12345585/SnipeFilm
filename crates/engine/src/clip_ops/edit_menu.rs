@@ -345,24 +345,18 @@ pub(super) fn paste_attributes(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 pub(super) fn remove_attributes(s: &mut Session, p: &Value) -> Result<Value> {
-    let sel = attr_sel(p);
-    let targets = with_links(s, &clips_p(s, p));
-    let seq = s.active_sequence().ok_or(EngineError::NoSequence)?;
-    let frame = (seq.settings.width, seq.settings.height);
-    let sizes: BTreeMap<ClipId, (u32, u32)> =
-        targets.iter().filter_map(|c| seq.find_item(*c).map(|(_, i)| (*c, snipefilm_render::source_size(&s.project, i.item).unwrap_or(frame)))).collect();
+    let sel = attr_sel("edit.removeAttributes", p)?;
+    let targets = with_links(s, &crate::commands::target_clips_p(s, p, "edit.removeAttributes")?.unwrap_or_else(|| s.state.selection.clone()));
+    let (frame, sizes) = clip_sizes(s, &targets)?;
     let n = s.edit_sequence("Remove Attributes", |q, _, _| {
         let mut n = 0;
         for c in &targets {
             let Some((_, it)) = q.find_item_mut(*c) else { continue };
             let before = it.clone();
-            for id in &sel.intrinsic {
-                if let Some(slot) = it.effects.iter_mut().find(|x| x.effect == *id)
-                    && let Some(def) = slot.def()
-                {
-                    let mut fresh = def.instance();
-                    snipefilm_project::resolve_auto_points(&mut fresh, frame, sizes.get(c).copied().unwrap_or(frame));
-                    *slot = fresh;
+            for (def, part) in &sel.intrinsic {
+                if it.effect(def.id).is_some() {
+                    let fresh = fresh_effect(def, frame, sizes.get(c).copied().unwrap_or(frame));
+                    put_attributes(it, fresh.clone(), part, || fresh);
                 }
             }
             it.effects.retain(|e| !(is_attribute_effect(e) && wants_effect(&sel, e)));

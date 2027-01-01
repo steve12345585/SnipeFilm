@@ -8,7 +8,7 @@ use craft::nightly::AppProfileSpec;
 pub const APP_ID: &str = "snipefilm";
 pub const DISPLAY_NAME: &str = "SnipeFilm";
 pub const STABLE_DIR_NAMES: &[&str] = &["snipefilm", "SnipeFilm", "snipefilm", "SnipeFilm"];
-pub const FORBIDDEN_ENV_VARS: &[&str] = &["SNIPEFILM_DATA_DIR", "SNIPEMOTION_DATA_DIR"];
+pub const FORBIDDEN_ENV_VARS: &[&str] = &["SNIPEFILM_DATA_DIR", "SNIPEFILM_DATA_DIR"];
 /// The portable marker `snipefilm_engine::autosave` looks for beside the executable.
 pub const PORTABLE_MARKERS: &[&str] = &["portable.txt"];
 /// Folders that must remain directories inside the profile root.

@@ -10,7 +10,9 @@ use std::sync::Arc;
 use snipefilm_geom::Vec2;
 use snipefilm_project::{ItemId, Project};
 use snipefilm_render::{Image, RenderOptions, SourceProvider};
-use snipefilm_time::FrameRate;
+use snipefilm_time::{FrameRate, Tick};
+use image::ImageDecoder;
+use image::metadata::Orientation;
 use rayon::prelude::*;
 
 use crate::settings::{ExportEffects, Placement, Scaling, TextOverlay};
@@ -90,7 +92,7 @@ impl RendererPool {
         let adjust_side = renderers.iter().map(|r| r.caps().adjust_side).min()?;
         Some(Self {
             capacity: renderers.len(),
-            caps: snipefilm_render::plan::DeviceCaps { adjust_side },
+            caps: snipefilm_render::plan::DeviceCaps { adjust_side, ..snipefilm_render::plan::DeviceCaps::NONE },
             renderers: std::sync::Mutex::new(renderers),
             available: std::sync::Condvar::new(),
             failed: std::sync::atomic::AtomicBool::new(false),
@@ -359,7 +361,10 @@ impl Pipeline {
         // complex transition, HDR) does not take a pooled renderer: it would render on the CPU
         // inside the pool, as many frames at a time as there are renderers instead of one per
         // export thread.
-        let pool = self.renderer.as_ref().filter(|pool| !snipefilm_render::plan::is_cpu_frame(&self.project, self.seq, t, self.opts, pool.caps));
+        self.renderer.as_ref().filter(|pool| !snipefilm_render::plan::is_cpu_frame(&self.project, self.seq, t, self.opts, pool.caps))
+    }
+
+    fn pixels(&self, t: Tick, sources: &dyn SourceProvider, pool: Option<&RendererPool>) -> (Vec<u8>, Vec<f32>) {
         if self.rgba8_direct
             && let Some(pool) = pool
         {
@@ -566,14 +571,8 @@ fn composite(dst: &mut Image, src: &Image, x: i64, y: i64, opacity: f32) {
 /// Load a PNG / JPEG overlay as premultiplied linear light, `width` pixels wide.
 fn load_overlay(path: &str, width: f32) -> Result<Image> {
     let bytes = snipefilm_media::reader::read_regular_file(std::path::Path::new(path)).map_err(|e| ExportError::Io(format!("image overlay {path}: {e}")))?;
-    let mut reader = image::ImageReader::new(Cursor::new(bytes));
-    let mut limits = image::Limits::default();
-    limits.max_image_width = Some(16_384);
-    limits.max_image_height = Some(16_384);
-    limits.max_alloc = Some((MAX_OVERLAY_PIXELS * 4) as u64);
-    reader.limits(limits);
-    let reader = reader.with_guessed_format().map_err(|e| ExportError::Unsupported(format!("image overlay {path}: {e}")))?;
-    let rgba = reader.decode().map_err(|e| ExportError::Unsupported(format!("image overlay {path}: {e}")))?.to_rgba8();
+    let decoded = decode_overlay(bytes).map_err(|e| ExportError::Unsupported(format!("image overlay {path}: {e}")))?;
+    let rgba = decoded.into_rgba8();
     let (iw, ih) = (rgba.width() as usize, rgba.height() as usize);
     bounded_overlay_dimensions(iw, ih)?;
     let mut img = Image::new(iw, ih);

@@ -15,7 +15,7 @@
 //! `offset` (frames) shifts every clip but the reference by that much (a known delay to correct).
 
 use snipefilm_audio_dsp::sync::{SyncOptions, SyncResult, find_offset, mixdown};
-use snipefilm_project::{ItemId, Project, TrackItem};
+use snipefilm_project::{ItemId, Project, TrackItem, marked_end};
 use snipefilm_time::{FrameRate, TICKS_PER_SECOND, Tick, TimeRange};
 use serde_json::{Value, json};
 
@@ -79,11 +79,6 @@ pub struct SyncClip {
 /// The media item behind an item (subclips resolve to their parent) and its subclip range.
 fn media_of(p: &Project, item: ItemId) -> Option<(ItemId, &snipefilm_project::MediaClip, Option<TimeRange>)> {
     p.resolve_media(item)
-}
-
-fn start_timecode(m: &snipefilm_project::MediaClip) -> Tick {
-    let rate = m.frame_rate();
-    m.info.start_timecode.map(|f| rate.tick_of(f)).unwrap_or(Tick::ZERO)
 }
 
 /// A project item as a sync clip (the whole media, or a subclip's range; In/Out marks).

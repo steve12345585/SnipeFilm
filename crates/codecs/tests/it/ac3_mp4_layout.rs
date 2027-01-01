@@ -9,7 +9,8 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use common::*;
-use snipefilm_isobmff::{Brand, CodecConfig, Mp4Writer, TrackConfig, WriteSample, WriterOptions};
+use snipefilm_isobmff::{Brand, CodecConfig, FourCc, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
+use snipefilm_media::MediaSource;
 
 const RATE: u32 = 48_000;
 

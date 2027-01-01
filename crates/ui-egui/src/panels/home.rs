@@ -44,7 +44,7 @@ const SOURCE_CARD_ASPECT: f32 = 16.0 / 9.0;
 /// A glyph card's glyph is this share of its picture's height, so it stands near the Demo project's poster in size.
 const SOURCE_GLYPH_SHARE: f32 = 0.7;
 
-/// The community footer: the Snipe wordmark, the Discord call to action and the other links on one centred line.
+/// The community footer: the ArtCraft wordmark, the Discord call to action and the other links on one centred line.
 /// Where the line does not fit at its links' gap it keeps one line at the tight gap rather than wrapping. Returns the
 /// link clicked.
 fn footer(ui: &mut egui::Ui, wordmark: &'static [u8], wide_id: egui::Id) -> Option<&'static str> {
@@ -56,7 +56,7 @@ fn footer(ui: &mut egui::Ui, wordmark: &'static [u8], wide_id: egui::Id) -> Opti
     Stack::new().fill_width().pad(Pad::Roomy).pad_edges(PadEdges::Block).show(ui, |ui, _| {
         Row::new().fill_width().align(RowAlign::Center).show(ui, |ui, _| {
             let line = Row::new().gap(gap).show(ui, |ui, _| {
-                Picture::svg("Snipe", wordmark).show(ui);
+                Picture::svg("ArtCraft", wordmark).show(ui);
                 Text::new(tl!("Community")).shade(Shade::Muted).show(ui);
                 for (i, (id, label, url)) in crate::links::ALL.iter().take(4).enumerate() {
                     let text = if i == 0 { tl!("Join us on Discord") } else { crate::i18n::t(label) };
@@ -132,25 +132,23 @@ fn close(app: &mut SnipeFilmApp, ctx: &egui::Context) {
     }
 }
 
-/// The red Close box in the top end corner of `anchor` (the open project's thumbnail, or its row), `side` across,
-/// flush with its edges and rounded as its corner is (`corner`). It shows while the pointer is over `area` (the card or
-/// row), or the card (`item`) or the box itself has keyboard focus, so Tab reaches it from the card. At rest it is a
-/// see-through dark tab with a grey cross, quiet on any picture; under the pointer (or with focus) the bad tone's solid
-/// red with a dark cross. Its start bottom corner is rounded, so it reads as a tab tucked into the corner. Returns
-/// whether it was pressed.
-pub(super) fn close_box(
-    ui: &mut egui::Ui,
-    (area, anchor): (egui::Rect, egui::Rect),
-    item: egui::Id,
-    (side, corner): (f32, f32),
-    name: &str,
-    key: &str,
-) -> bool {
-    let id = egui::Id::unique(("snipefilm.home.close", key));
-    let ctx = ui.ctx().clone();
-    let had_focus = ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
-    if !(ui.rect_contains_pointer(area) || ctx.memory(|m| m.has_focus(item)) || had_focus) {
-        return false;
+/// The demo card's boxes: Close while the demo is open, and the trash can that hides the card.
+const CLOSE_DEMO: &str = "home.close";
+const HIDE_DEMO: &str = "home.hideDemoProject";
+
+/// The egui id a corner box stands under, by its automation key.
+fn corner_id(key: &str) -> egui::Id {
+    egui::Id::unique(("snipefilm.home.corner", key))
+}
+
+/// Whether the corner boxes `keys` of the card or row `item` show: while the pointer is over it, or it or one of the
+/// boxes has keyboard focus, so Tab reaches them from the card and goes between them. `list` is the grid or table
+/// `item` is in (its id, and which place of its order `item` has): the keyboard's focus is on the list, whose lead is
+/// the card the keys are at.
+fn corner_shows(ui: &egui::Ui, item: (egui::Rect, egui::Id), list: (egui::Id, usize), keys: &[&str]) -> bool {
+    let ctx = ui.ctx();
+    if ui.rect_contains_pointer(item.0) || focus::has(ctx, item.1) {
+        return true;
     }
     if focus::has(ctx, list.0) && lead_position(ctx, list.0) == Some(list.1) {
         return true;
@@ -275,7 +273,10 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui) {
     let rows = recent::rows(&ctx, &app.session.prefs.general.recent_projects, &app.session.services);
     // The starting points, in order. Importing files, Bars and Tone and the demo footage are for a project already
     // open: they are on the Import tab, in File ▸ Import and File ▸ New, and dropping files on the window.
-    let cards = [("file.newProject", tl!("New Project"), "new_file"), (OPEN, tl!("Open Project…"), "folder"), (DEMO, tl!("Demo project"), "sequence")];
+    let mut cards = vec![("file.newProject", tl!("New Project"), "new_file"), (OPEN, tl!("Open Project…"), "folder")];
+    if !app.session.prefs.general.hide_demo_project {
+        cards.push((DEMO, tl!("Demo project"), "sequence"));
+    }
     let thumbnails = Thumbnails::<demo_poster::DemoPoster>::in_context(&ctx, "snipefilm.home.demoPoster", ThumbnailOptions::new());
     let poster = demo_poster::PosterSource;
     let mark = super::about::wordmark();

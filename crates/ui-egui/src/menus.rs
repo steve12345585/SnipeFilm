@@ -6,7 +6,7 @@
 use craft::menu::{LanguageChoice, ThemeChoice};
 use serde_json::{Value, json};
 
-use snipefilm_project::ClipId;
+use snipefilm_project::{ClipId, marked_end};
 
 use crate::SnipeFilmApp;
 use crate::dock::PanelKind;
@@ -199,9 +199,9 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("mode.import", "Import", [], None),
     uic!("mode.edit", "Edit", [], None),
     uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
-    uic!("help.discord", "Join the Snipe Discord…", ["Help"], None),
-    uic!("help.website", "Snipe Website", ["Help"], None),
-    uic!("help.appPage", "SnipeFilm on snipebrowser.com", ["Help"], None),
+    uic!("help.discord", "Join the ArtCraft Discord…", ["Help"], None),
+    uic!("help.website", "ArtCraft Website", ["Help"], None),
+    uic!("help.appPage", "SnipeFilm on getartcraft.com", ["Help"], None),
     uic!("help.github", "SnipeFilm on GitHub", ["Help"], None),
     uic!("help.reportIssue", "Report an Issue…", ["Help"], None),
     uic!("help.revealLogFiles", "Reveal Log Files…", ["Help"], None),
@@ -582,7 +582,11 @@ pub(crate) fn command_states(app: &SnipeFilmApp) -> craft::ui::runtime::commands
 
 /// The interface language `language`, saved as `pref` (`"system"` for Automatic).
 fn set_language(app: &mut SnipeFilmApp, ctx: &egui::Context, code: &str, pref: &str) -> Result<Value, String> {
-    if !crate::appearance::covers_language(ctx, code) {
+    // The Taiwan face is selected with the new language, so coverage of the current fonts cannot
+    // decide whether it will work. Use the same installation and fallback as Settings. A web font
+    // the host can still fetch is not a refusal: `apply_language` requests it.
+    let fetchable = crate::i18n::needs_web_font(app, code);
+    if code != "zh-tw" && !fetchable && !crate::appearance::covers_language(ctx, code) {
         if code == "hi" {
             let message =
                 tl!("no Hindi font is installed on this system (for example Nirmala UI or Noto Sans Devanagari); the interface language is unchanged");

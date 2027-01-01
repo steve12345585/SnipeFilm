@@ -10,6 +10,7 @@ use crate::Session;
 pub fn decode_json() -> Value {
     let g = snipefilm_codecs::gop_stats();
     let hw = snipefilm_codecs::hw::hw_stats();
+    let declines = snipefilm_codecs::hw::hw_declines();
     json!({
         "requests": g.hits + g.misses,
         "cacheHits": g.hits,
@@ -72,7 +73,7 @@ pub fn export_json() -> Value {
     let hw = snipefilm_export::hw_encode_stats();
     let stages: serde_json::Map<String, Value> =
         snipefilm_export::stage_times().into_iter().map(|(s, ns)| (format!("{}Ms", s.name()), json!(ns as f64 / 1e6))).collect();
-    json!({"hardware": {"frames": hw.frames, "sessions": hw.sessions, "declined": hw.declined}, "stages": stages})
+    json!({"hardware": {"frames": hw.frames, "residentFrames": hw.resident_frames, "sessions": hw.sessions, "declined": hw.declined}, "stages": stages})
 }
 
 /// The engine's `perf.stats`.

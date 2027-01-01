@@ -1,6 +1,6 @@
 use super::{
     AudioCodec, BitrateMode, ExportSettings, ExrCompression, FieldOrder, SnipeFilmApp, Format, FrameRate, GpuRendering, H264Profile, HardwareEncoding,
-    Multiplexer, MxfVideoCodec, Placement, SampleFormat, TextOverlay, apply_preset,
+    Multiplexer, MxfVideoCodec, Placement, SampleFormat, TextOverlay, UncompressedPixelFormat, apply_preset,
 };
 use craft::host::PickRequest;
 use craft::theme::variant::Tone;

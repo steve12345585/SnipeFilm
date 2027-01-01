@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use snipefilm_media::FrameRequest;
+use snipefilm_media::reader::{ByteReader, MemReader};
 use snipefilm_time::{TICKS_PER_SECOND, Tick};
 
 pub(crate) fn ffmpeg() -> Option<&'static str> {

@@ -1149,7 +1149,7 @@ fn import_source(
     path: &str,
     name: String,
     src: snipefilm_media::SharedSource,
-    identity: snipefilm_project::MediaIdentity,
+    record: snipefilm_project::FileRecord,
     bin: Option<snipefilm_project::BinId>,
 ) -> Result<ItemId> {
     // A file whose picture SnipeFilm can't show is not brought in to show only the slate.
@@ -1845,25 +1845,7 @@ fn build() -> Vec<CommandSpec> {
         r#"{"paths":[str],"bin":binId?,"imageSequence":bool?,"fps":f64? (image sequence only),"replace":bool?,"force":bool? (with replace)}"#;
     let mut v = vec![
         // ================= File =================
-        cmd!("file.newProject", "Project…", ["File", "New"], Some("Cmd+Alt+N"), r#"{"name":str,"force":bool?}"#, always, |s, p| {
-            let name = str_p(p, "name").unwrap_or("Untitled").to_string();
-            let snapshot = snapshot_if_dirty(s, bool_p(p, "force").unwrap_or(false))?;
-            crate::masks::discard_jobs(s);
-            s.project = std::sync::Arc::new(snipefilm_project::Project::new(&name));
-            s.project_instance = std::sync::Arc::new(());
-            s.document_epoch = s.document_epoch.wrapping_add(1);
-            s.history = Default::default();
-            s.history.limit = 200;
-            s.state = crate::Session::default().state;
-            if s.path.take().is_some() {
-                s.previews.reset_temp();
-            }
-            s.revision += 1;
-            s.saved_revision = s.revision;
-            s.events.push(crate::Event::ProjectChanged { revision: s.revision });
-            // the project as `project_inspect` names it (#1545: an agent needs no extra round trip)
-            Ok(json!({"name": name, "revision": s.revision, "snapshot": snapshot}))
-        }),
+        cmd!("file.newProject", "Project…", ["File", "New"], Some("Cmd+Alt+N"), r#"{"name":str?,"path":str?,"force":bool?}"#, always, new_project),
         cmd!("file.openDemoProject", "Demo Project", ["File", "New"], None, r#"{"force":bool?}"#, always, |s, p| {
             let snapshot = snapshot_if_dirty(s, bool_p(p, "force").unwrap_or(false))?;
             let (p, seq) = crate::demo::demo_project(&s.media);
@@ -4036,7 +4018,27 @@ fn build() -> Vec<CommandSpec> {
                 let stabilize_off = pid == "stabilize" && mask_arg.is_none() && val.as_bool() == Some(false);
                 let stabilize_on = pid == "stabilize" && mask_arg.is_none() && val.as_bool() == Some(true);
                 let (keyframes, value) = s.edit_sequence_as("Change Effect Parameter", merge.as_deref(), |q, _, _| {
+                    let fps = q.settings.frame_rate.as_f64();
                     let (_, it) = q.find_item_mut(c).ok_or(snipefilm_edit::EditError::NoItem(c))?;
+                    let ready = |it: &snipefilm_project::TrackItem, idx: usize| {
+                        let e = &it.effects[idx];
+                        let (method, detailed) = crate::stabilizer::method_of_effect(e);
+                        e.analysis.as_ref().is_some_and(|a| {
+                            snipefilm_render::vfx::analysis_usable(a, snipefilm_render::vfx::clip_key(it), method, detailed, fps, it.duration.seconds())
+                        })
+                    };
+                    if stabilize_on {
+                        let at_idx = match &eff {
+                            Value::Number(n) => n.as_u64().map(|n| n as usize),
+                            Value::String(sid) => it.effects.iter().position(|e| &e.effect == sid),
+                            _ => None,
+                        };
+                        if let Some(i) = at_idx.filter(|i| it.effects.get(*i).is_some_and(|e| e.effect == "warp_stabilizer"))
+                            && !ready(it, i)
+                        {
+                            return Err(bad("effects.setParam", "Warp Stabilizer has no analysis for this clip and its settings: run effects.stabilize"));
+                        }
+                    }
                     let mt = it.effect_time_at(at.unwrap_or_else(|| ph.clamp(it.start, (it.end() - Tick(1)).max(it.start))));
                     let e = match &eff {
                         Value::Number(n) => it.effects.get_mut(n.as_u64().unwrap_or(0) as usize),
@@ -4177,7 +4179,7 @@ fn build() -> Vec<CommandSpec> {
                         && !e.params.contains_key(&pid)
                         && let Some(v) = e.def().and_then(|d| d.param(&pid)).map(|d| e.missing_value(d).clone())
                     {
-                        e.params.insert(pid.clone(), snipefilm_project::Param::new(d.default.clone()));
+                        e.params.insert(pid.clone(), snipefilm_project::Param::new(v));
                     }
                     // Fill Alpha has no stopwatch. Other effects keep their existing command behavior.
                     let fill_alpha = u64_p(p, "mask").is_none() && e.effect == "lens_distortion" && pid == "fill_alpha";
@@ -5773,7 +5775,29 @@ pub fn inspect_project(s: &Session) -> Value {
     })
 }
 
-pub fn inspect_sequence(s: &Session, id: ItemId, q: &snipefilm_project::Sequence) -> Value {
+/// The `from`/`to` span a `sequence.inspect` call is limited to (ticks or time objects; an open end
+/// reaches the start of the sequence or the end of time), or `None` for the whole sequence.
+fn inspect_window(p: &Value, q: &snipefilm_project::Sequence) -> Result<Option<(Tick, Tick)>> {
+    let (rate, df) = (q.settings.frame_rate, q.settings.drop_frame);
+    let from = tick_or_time_p(p, "from", rate, df, "sequence.inspect")?;
+    let to = tick_or_time_p(p, "to", rate, df, "sequence.inspect")?;
+    if from.is_none() && to.is_none() {
+        return Ok(None);
+    }
+    let (from, to) = (from.unwrap_or(Tick::ZERO), to.unwrap_or(Tick(i64::MAX)));
+    if from >= to {
+        return Err(bad("sequence.inspect", "`from` must be before `to`"));
+    }
+    Ok(Some((from, to)))
+}
+
+/// Whether `start`..`start + duration` touches the window; a zero-length span (a point marker) counts at its start.
+fn in_window(window: Option<(Tick, Tick)>, start: Tick, duration: Tick) -> bool {
+    window.is_none_or(|(from, to)| start < to && start.0.saturating_add(duration.0.max(1)) > from.0)
+}
+
+/// The sequence as JSON; with a `window`, only the clips, transitions and markers that touch it.
+pub fn inspect_sequence(s: &Session, id: ItemId, q: &snipefilm_project::Sequence, window: Option<(Tick, Tick)>) -> Value {
     let rate = q.settings.frame_rate;
     let tr = |t: &snipefilm_project::Track| {
         json!({
@@ -5786,7 +5810,7 @@ pub fn inspect_sequence(s: &Session, id: ItemId, q: &snipefilm_project::Sequence
                 "enabled": i.enabled, "link": i.link, "label": i.label.name(), "customLabelColor": i.custom_label_color,
                 "effects": i.effects.iter().map(|e| json!({"effect": e.effect, "enabled": e.enabled, "masks": e.masks.len(), "params": e.params.iter().map(|(k, p)| (k.clone(), json!({"value": format!("{:?}", p.value), "keyframes": p.keyframes.len()}))).collect::<serde_json::Map<_, _>>()})).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
-            "transitions": t.transitions.iter().map(|x| json!({"id": x.id.0, "effect": x.effect.effect, "start": x.start.0, "duration": x.duration.0, "from": x.from.map(|c| c.0), "to": x.to.map(|c| c.0), "reverse": x.reverse, "align": snipefilm_edit::transitions::bounds(t, x).map(|b| snipefilm_edit::transitions::alignment(x, b.1, rate.frame_duration()).id()), "params": x.effect.params.iter().map(|(k, v)| (k.clone(), serde_json::to_value(&v.value).unwrap_or_default())).collect::<serde_json::Map<_, _>>()})).collect::<Vec<_>>(),
+            "transitions": t.transitions.iter().filter(|x| in_window(window, x.start, x.duration)).map(|x| json!({"id": x.id.0, "effect": x.effect.effect, "start": x.start.0, "duration": x.duration.0, "from": x.from.map(|c| c.0), "to": x.to.map(|c| c.0), "reverse": x.reverse, "align": snipefilm_edit::transitions::bounds(t, x).map(|b| snipefilm_edit::transitions::alignment(x, b.1, rate.frame_duration()).id()), "params": x.effect.params.iter().map(|(k, v)| (k.clone(), serde_json::to_value(&v.value).unwrap_or_default())).collect::<serde_json::Map<_, _>>()})).collect::<Vec<_>>(),
         })
     };
     // the frames export renders, a partial last frame included
@@ -5859,13 +5883,15 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
     let stored = crate::doc_path::project_for_document(&s.project, Some(path), |p| s.media.follow(p));
     let bytes = snipefilm_format::encode_with_view(&stored, Some(&view), false);
     let mut backup = None;
-    if adopt && s.path.as_deref() == Some(path) && s.loaded_schema < snipefilm_format::SCHEMA_VERSION {
-        let b = schema_backup_path(path, s.loaded_schema);
-        if s.services.read_file(&b).is_err()
-            && let Ok(old) = s.services.read_file_bounded(path, snipefilm_format::MAX_PROJECT_BYTES)
-        {
-            s.services.write_file(&b, &old).map_err(|e| EngineError::Other(format!("{b}: {e}")))?;
-            backup = Some(b);
+    let written = (|| -> Result<()> {
+        if adopt && s.path.as_deref() == Some(path) && s.loaded_schema < snipefilm_format::SCHEMA_VERSION {
+            let b = schema_backup_path(path, s.loaded_schema);
+            if s.services.read_file(&b).is_err()
+                && let Ok(old) = s.services.read_file_bounded(path, snipefilm_format::MAX_PROJECT_BYTES)
+            {
+                s.services.write_file(&b, &old).map_err(|e| EngineError::Other(format!("{b}: {e}")))?;
+                backup = Some(b);
+            }
         }
         s.services.write_file(path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))
     })();
@@ -5960,7 +5986,13 @@ fn schema_backup_path(path: &str, schema: u32) -> String {
 }
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).
-pub(crate) fn install_project(s: &mut Session, mut proj: snipefilm_project::Project, path: Option<String>, clean: bool) {
+pub(crate) fn install_project(s: &mut Session, proj: Project, path: Option<String>, clean: bool) {
+    install_with_migration(s, proj, path, clean, |_| {});
+}
+
+fn install_with_migration(s: &mut Session, mut proj: Project, path: Option<String>, clean: bool, before_change: impl FnOnce(&Project)) {
+    // analyses of the project that was open must not outlive it
+    snipefilm_render::vfx::clear_stabilizer_cache();
     // Stored paths become the files they name at load; what cannot be followed keeps its stored
     // path and the pool refuses it (#3067).
     crate::doc_path::absolutize(&mut proj, path.as_deref(), crate::doc_path::FindMedia::of(s));

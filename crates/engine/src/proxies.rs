@@ -15,9 +15,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use snipefilm_export::{ExportSettings, Format, Progress, Report};
+use snipefilm_export::{AudioSettings, ExportSettings, Format, Progress, Report};
 use snipefilm_media::{MediaKind, SharedSource};
-use snipefilm_project::{IngestAction, ItemId, ItemKind, MediaClip, MediaRef, Project, SequenceSettings, TrackKind};
+use snipefilm_project::{AudioChannels, FileRecord, IngestAction, ItemId, ItemKind, MediaClip, MediaRef, Project, ProjectItem, SequenceSettings, TrackKind};
 use snipefilm_time::{Tick, TimeRange};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -178,11 +178,15 @@ fn transcode_with_file(
     // counted as the source counts its timecode (the export keeps drop-frame only where the rate has it)
     st.drop_frame = drop_frame;
     st.sample_rate = info.audio().map_or(48_000, |a| a.sample_rate.max(8000));
-    let mut p = Project::new("transcode");
-    let mut c = clip.clone();
-    c.offline = false;
-    c.proxy = None;
-    let item = p.add_item(name, snipefilm_project::Label::Iris, ItemKind::Media(Box::new(c)), None);
+    // the channels the export can write as they are: mono, stereo and 5.1
+    let channels = match info.audio().map_or(2, |a| a.channels) {
+        1 => 1,
+        6 => 6,
+        _ => 2,
+    };
+    if channels == 6 {
+        st.audio_master = AudioChannels::Surround51;
+    }
     let has_v = info.video.is_some();
     let has_a = info.has_audio();
     let (format, _) = output_format(info, preset);
@@ -248,7 +252,11 @@ fn transcode_with_file(
     };
     let project = Arc::new(p);
     let provider = move |id: ItemId| (id == item).then(|| src.clone());
-    snipefilm_export::export(&project, seq, &settings, &provider, progress).map_err(|e| e.to_string())
+    let mut report = snipefilm_export::export(&project, seq, &settings, &provider, progress).map_err(|e| e.to_string())?;
+    if let Some(why) = tc_dropped {
+        report.warnings.push(format!("{name}: no timecode or reel written, {why}"));
+    }
+    Ok(report)
 }
 
 /// An output created exclusively while choosing its name. Unless kept after a successful
@@ -643,7 +651,7 @@ fn start_job(s: &mut Session, label: String, work: Vec<(ItemId, ReservedOutput, 
         ticket.wait(&waiting.cancel);
         #[cfg(target_arch = "wasm32")]
         let _ = &waiting;
-        snipefilm_export::on_own_threads(0, run);
+        run();
         #[cfg(not(target_arch = "wasm32"))]
         drop(ticket);
     };
@@ -653,7 +661,7 @@ fn start_job(s: &mut Session, label: String, work: Vec<(ItemId, ReservedOutput, 
         run();
         poll(s);
     } else {
-        std::thread::Builder::new().name("snipefilm-proxies".into()).spawn(run).map_err(|e| EngineError::Other(e.to_string()))?;
+        crate::export_tools::spawn_job(s, id, "snipefilm-proxies", run)?;
     }
     Ok(id)
 }

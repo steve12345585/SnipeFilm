@@ -6,8 +6,8 @@ use snipefilm_render::plan::{DeviceCaps, FramePlan};
 /// The normal Linux gate provides a Vulkan adapter and requires GPU tests.
 #[test]
 fn resident_program_scopes_draw_native_texture_without_cpu_frame_requests() {
-    if std::env::var_os("SNIPEMOTION_REQUIRE_GPU").is_none() {
-        eprintln!("Skipping the native scopes harness. Set SNIPEMOTION_REQUIRE_GPU=1 to require a wgpu device.");
+    if std::env::var_os("SNIPEFILM_REQUIRE_GPU").is_none() {
+        eprintln!("Skipping the native scopes harness. Set SNIPEFILM_REQUIRE_GPU=1 to require a wgpu device.");
         return;
     }
     let mut session = snipefilm_engine::Session::default();

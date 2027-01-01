@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use snipefilm_color::ColorInfo;
 use snipefilm_frame::{AudioBuffer, Region, VideoFrame};
-use snipefilm_isobmff::{ByteSource, CleanAperture, CodecConfig, Mp4File, Sample, TrackKind};
+use snipefilm_isobmff::{ByteSource, CleanAperture, CodecConfig, Mp4File, SONY_RTMD_TIMECODE_PREFIX_LEN, Sample, TrackKind, parse_sony_rtmd_timecode};
 use snipefilm_media::{AudioStreamInfo, FrameRequest, MediaError, MediaInfo, MediaKind, MediaSource, SharedSource, VideoStreamInfo};
 use snipefilm_time::{FrameRate, Tick};
 
@@ -213,72 +213,9 @@ fn clean_aperture(c: CleanAperture, (w, h): (u32, u32)) -> Option<Region> {
     (!r.is_full(w as usize, h as usize)).then_some(r)
 }
 
-/// Colour of a video sample entry. The `colr` box (`nclx` / `nclc`) wins; what it leaves
-/// unspecified, or all of it when there is none (ffmpeg writes MP4 without `colr` by default),
-/// comes from the stream's own description: `vpcC` / `apvC`, or the SPS VUI in `avcC` / `hvcC`
-/// and the sequence header in `av1C`. The rest defaults by frame size, and the second value says
-/// which values did.
-fn color_from(entry: &snipefilm_isobmff::SampleEntry, w: u32, h: u32) -> (ColorInfo, snipefilm_color::ColorAssumed) {
-    use crate::stream_color::ColorCodes;
-    use snipefilm_isobmff::ColorInfo as Colr;
-    let colr = match entry.video.as_ref().and_then(|v| v.color.as_ref()) {
-        Some(Colr::Nclx { primaries, transfer, matrix, full_range }) => {
-            Some(ColorCodes::from_wide((*primaries).into(), (*transfer).into(), (*matrix).into(), Some(*full_range)))
-        }
-        // QuickTime `nclc` has no range flag
-        Some(Colr::Nclc { primaries, transfer, matrix }) => Some(ColorCodes::from_wide((*primaries).into(), (*transfer).into(), (*matrix).into(), None)),
-        // an ICC profile, or no `colr`: no code points
-        _ => None,
-    };
-    let stream = match &entry.codec {
-        CodecConfig::Vp9(v) => Some(ColorCodes {
-            primaries: v.colour_primaries,
-            transfer: v.transfer_characteristics,
-            matrix: v.matrix_coefficients,
-            full_range: Some(v.full_range),
-        }),
-        CodecConfig::Apv(a) if a.color_description_present => Some(ColorCodes {
-            primaries: a.color_primaries,
-            transfer: a.transfer_characteristics,
-            matrix: a.matrix_coefficients,
-            full_range: Some(a.full_range),
-        }),
-        CodecConfig::Apv(_) => None,
-        codec => crate::stream_color::from_codec_config(codec),
-    };
-    let sources: Vec<ColorCodes> = [colr, stream].into_iter().flatten().collect();
-    (crate::stream_color::resolve(w, h, &sources), crate::stream_color::assumed(&sources))
-}
-
-/// First bytes of a Sony `rtmd` sample needed for the start-timecode block (`frames` is last).
-const RTMD_HEADER_LEN: usize = 0x12;
-
-/// Sony XAVC `rtmd` (real-time metadata) start timecode fields, read from the first sample: hours,
-/// minutes, seconds, a drop-frame flag and frames. Sony stores them as raw decimal bytes in the
-/// sample's fixed header. The layout is proprietary and undocumented, so it is reproduced here from
-/// real footage; it is the same block ffmpeg reports as the `timecode` tag of an `rtmd` stream.
-///
-/// Fields outside SMPTE bounds — including the labels drop-frame counting skips — are rejected
-/// (no fabricated start time from damaged metadata).
-fn rtmd_fields(sample: &[u8], rate: FrameRate) -> Option<(i64, i64, i64, i64, bool)> {
-    let f = sample.get(0x0d..0x12)?;
-    let (h, m, s) = (f[0] as i64, f[1] as i64, f[2] as i64);
-    let frames = f[4] as i64;
-    let drop = f[3] != 0;
-    let base = rate.timecode_base();
-    if h > 23 || m > 59 || s > 59 || frames >= base {
-        return None;
-    }
-    // Drop-frame counting skips the first `base / 15` frame labels of every minute except each
-    // tenth minute, so those labels never occur in valid footage (SMPTE ST 12-1).
-    if drop && rate.supports_drop_frame() && s == 0 && m % 10 != 0 && frames < base / 15 {
-        return None;
-    }
-    Some((h, m, s, frames, drop))
-}
-
-/// Start timecode from a Sony `rtmd` track as a frame count at `rate` (issue #460), used when the
-/// file has no `tmcd` track. `None` if there is no `rtmd` track or it has no usable first sample.
+/// Start timecode from a Sony `rtmd` track as a frame count at `rate` (issue #460), and whether it
+/// counts drop-frame, used when the file has no `tmcd` track. `None` if there is no `rtmd` track or
+/// it has no usable first sample.
 /// Only the fixed-size header is read (a damaged `stsz` size can't drive a huge allocation).
 fn rtmd_start_timecode(file: &Mp4File, bytes: &crate::Src, rate: FrameRate) -> Option<(i64, bool)> {
     let t = file.tracks.iter().find(|t| t.entries.first().is_some_and(|e| e.format.0 == *b"rtmd"))?;
@@ -286,10 +223,15 @@ fn rtmd_start_timecode(file: &Mp4File, bytes: &crate::Src, rate: FrameRate) -> O
     if s.size < SONY_RTMD_TIMECODE_PREFIX_LEN as u32 {
         return None;
     }
-    let mut buf = [0u8; RTMD_HEADER_LEN];
-    bytes.read_at(s.offset, &mut buf).ok()?;
-    let (h, m, s, f, drop) = rtmd_fields(&buf, rate)?;
-    Some(snipefilm_time::fields_to_frames(h, m, s, f, rate, drop))
+    let mut buf = [0u8; SONY_RTMD_TIMECODE_PREFIX_LEN];
+    if let Err(e) = bytes.read_at(s.offset, &mut buf) {
+        log::debug!("rtmd timecode read at {} failed: {e:?}", s.offset);
+        return None;
+    }
+    let base = u32::try_from(rate.timecode_base()).unwrap_or(u32::MAX);
+    let tc = parse_sony_rtmd_timecode(&buf, base, rate.supports_drop_frame())?;
+    let frames = snipefilm_time::fields_to_frames(tc.hours.into(), tc.minutes.into(), tc.seconds.into(), tc.frames.into(), rate, tc.drop_frame);
+    Some((frames, tc.drop_frame))
 }
 
 impl Mp4Source {
@@ -342,13 +284,16 @@ impl Mp4Source {
             let (w, h) = aperture.map_or((w, h), |r| (r.w as u32, r.h as u32));
             // A rate that rounds to zero (one sample per huge duration) can't be divided by.
             let rate = nominal_rate(t.timescale, &t.samples).unwrap_or_default();
-            let assumed;
-            (color, assumed) = color_from(entry, w, h);
-            if entry
-                .video
-                .as_ref()
-                .is_some_and(|v| matches!(v.color, Some(snipefilm_isobmff::ColorInfo::Nclx { .. } | snipefilm_isobmff::ColorInfo::Nclc { .. })))
-            {
+            let (assumed, explicit);
+            // `playable` gives a track with a first sample; a damaged table (see `samples_held`)
+            // can still run it past the file, which reads empty and so states nothing
+            let first_sample_size = u64::from(t.samples[0].size);
+            let first_sample = || {
+                let s0 = &t.samples[0];
+                snipefilm_media::reader::read_range(&*bytes.0, s0.offset, s0.size as usize)
+            };
+            (color, assumed, explicit) = crate::stream_color::from_track(entry, w, h, first_sample_size, first_sample)?;
+            if explicit {
                 explicit_color = Some(color);
             }
             let bitrate = (t.samples.iter().map(|s| s.size as u64).sum::<u64>() * 8 * t.timescale as u64).checked_div(t.duration);
@@ -407,9 +352,7 @@ impl Mp4Source {
             let first_frame = || if first_sample_size > crate::MAX_SAMPLE_BYTES { Ok(None) } else { crate::unless_fetching(first_sample()) };
             if matches!(entry.codec, CodecConfig::Dnx { .. }) {
                 // the sample entry doesn't say which VC-3 compression ID it is: read the first frame header
-                let s0 = &t.samples[0];
-                if let Some(h) = snipefilm_media::reader::read_range(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| craft_video::dnx::probe(&d).ok())
-                {
+                if let Some(h) = first_frame()?.and_then(|d| craft_video::dnx::probe(&d).ok()) {
                     info.codec = craft_video::dnx::cid_name(h.cid);
                     let sub = match h.chroma {
                         craft_video::dnx::ChromaFormat::Yuv420 => "YUV 4:2:0",
@@ -422,10 +365,7 @@ impl Mp4Source {
             }
             if matches!(entry.codec, CodecConfig::ProRes { .. }) {
                 // a 4444 fourcc doesn't mean the frames carry alpha (alpha_channel_type does): read the first frame header
-                let s0 = &t.samples[0];
-                if let Some(h) =
-                    snipefilm_media::reader::read_range(&*bytes.0, s0.offset, s0.size as usize).ok().and_then(|d| craft_video::prores::probe(&d).ok())
-                {
+                if let Some(h) = first_frame()?.and_then(|d| craft_video::prores::probe(&d).ok()) {
                     info.has_alpha = h.alpha != craft_video::prores::AlphaType::None;
                     let sub = match h.chroma {
                         craft_video::prores::ChromaFormat::Yuv422 => "4:2:2 10-bit",
@@ -789,7 +729,7 @@ fn ac3_stream_info(t: &snipefilm_isobmff::Track, bytes: &crate::Src) -> Option<(
     } {
         return Some((rate, channels));
     }
-    let data = t.samples.first().and_then(|s| snipefilm_media::reader::read_range(&*bytes.0, s.offset, s.size as usize).ok());
+    let data = t.samples.first().and_then(|s| sample_head(bytes, s, MAX_AC3_SYNCFRAME).ok());
     let h = craft_audio::ac3::parse_header(data.as_deref()?).ok()?;
     // A dependent E-AC-3 substream doesn't describe the full program; report only if the first
     // packet is the primary independent substream.
@@ -811,11 +751,7 @@ fn audio_stream_info(t: &snipefilm_isobmff::Track, bytes: &crate::Src) -> Option
             {
                 // HE-AAC plays at twice the core rate the AudioSpecificConfig starts with
                 // an AAC access unit is at most 6144 bits per channel: a hostile `stsz` can't make us read more
-                let units = t
-                    .samples
-                    .iter()
-                    .take(8)
-                    .filter_map(|x| snipefilm_media::reader::read_range(&*bytes.0, x.offset, (x.size as usize).min(MAX_AAC_PROBE_UNIT)).ok());
+                let units = t.samples.iter().take(8).filter_map(|x| sample_head(bytes, x, MAX_AAC_PROBE_UNIT).ok());
                 let units: Vec<Vec<u8>> = units.collect();
                 match crate::audio::aac_output_rate(&a.asc, units.iter().map(Vec::as_slice)) {
                     Some(r) => r,
@@ -847,7 +783,7 @@ fn audio_stream_info(t: &snipefilm_isobmff::Track, bytes: &crate::Src) -> Option
     let codec = match &entry.codec {
         // these entries name no layer (ffmpeg stores MP2 as `mp4a` + 0x6B): the first frame does
         CodecConfig::Mp3 => {
-            let head = t.samples.first().and_then(|s| snipefilm_media::reader::read_range(&*bytes.0, s.offset, (s.size as usize).min(4)).ok());
+            let head = t.samples.first().and_then(|s| sample_head(bytes, s, 4).ok());
             match head.as_deref().and_then(crate::audio::mpeg_audio_layer) {
                 Some(1 | 2) => "MPEG Audio".into(),
                 _ => codec_label(&entry.codec),
@@ -1155,6 +1091,18 @@ fn presentation_duration(file: &Mp4File, t: &snipefilm_isobmff::Track) -> Tick {
         Ok(t) if t > 0 => Tick(t),
         _ => media,
     }
+}
+
+/// The source (reel) name of the timecode track the start timecode comes from (the first `tmcd`
+/// track with a start frame), cleaned with [`snipefilm_media::clean_reel`]: what the camera, or the
+/// tool that wrote the file, called the tape. A name on another timecode track is not this source's,
+/// so it is not used.
+fn timecode_reel(file: &Mp4File) -> Option<String> {
+    let tc = file.tracks.iter().find_map(|t| match t.codec() {
+        Some(CodecConfig::Timecode(tc)) if tc.start_frame.is_some() => Some(tc),
+        _ => None,
+    })?;
+    snipefilm_media::clean_reel(tc.name.as_deref()?)
 }
 
 /// [`snipefilm_media::ReaderOpener`] for MP4/MOV.

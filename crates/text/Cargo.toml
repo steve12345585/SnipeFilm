@@ -11,6 +11,8 @@ workspace = true
 
 [dependencies]
 craft = { workspace = true, features = ["font-catalog"] }
+# The ServedFace type of the table `build.rs` writes for web builds.
+craft-fonts-build = { workspace = true }
 snipefilm-color = { workspace = true }
 # Font tables, glyph outlines and metrics (MIT OR Apache-2.0). Rasterisation is our own.
 skrifa = { version = "0.44", default-features = false, features = ["std"] }

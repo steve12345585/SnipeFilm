@@ -17,7 +17,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use snipefilm_color::{ColorInfo, Matrix, Transfer};
+use craft_media::dolby_vision::DolbyVisionSummary;
+use snipefilm_color::{ColorInfo, Transfer};
 use snipefilm_frame::{AudioBuffer, VideoFrame};
 use snipefilm_isobmff::{AvcConfig, CodecConfig, FourCc, HevcConfig, PcmConfig, SampleEntry, VpcConfig};
 use snipefilm_matroska::{Codec, MkvFile, TrackKind};
@@ -88,8 +89,9 @@ pub struct MkvSource {
 ///
 /// `channels` is the stream's channel count, as [`MkvSource::audio_packet`] decodes PCM with it.
 ///
-/// Fails only while a FLAC frame header or the start of a Vorbis packet is still being fetched (a
-/// `WouldBlock` read, see [`snipefilm_media::pending`]), so that opening fails and is retried.
+/// Packet I/O errors on the Opus and first-packet sizing paths fail the open. Fails also while a
+/// FLAC frame header or the start of a Vorbis packet is still being fetched (a `WouldBlock` read,
+/// see [`snipefilm_media::pending`]), so that opening fails and is retried.
 fn audio_starts(file: &MkvFile, bytes: &crate::Src, ti: usize, rate: i64, channels: u32) -> crate::Result<Vec<i64>> {
     use crate::audio::{FixedFrames, PacketTime, contiguous_starts, fixed_packet_samples};
     let Some(t) = file.tracks.get(ti) else { return Ok(Vec::new()) };
@@ -438,9 +440,19 @@ fn hdr_metadata(c: &snipefilm_matroska::Color) -> Option<snipefilm_color::HdrMet
 
 /// Colour of a video track: the `Colour` element wins; what it leaves unspecified, or all of it
 /// when there is none, comes from the stream's own description (the SPS VUI in an `avcC` /
-/// `hvcC`, the sequence header in an `av1C`); the rest defaults by frame size, as the second value
-/// says. The flag says whether `Colour` signals anything that overrides the decoder.
-fn color_of(v: &snipefilm_matroska::VideoInfo, w: u32, h: u32, stream: Option<ColorCodes>) -> (ColorInfo, snipefilm_color::ColorAssumed, bool) {
+/// `hvcC`, the sequence header in an `av1C`, or either in the first block, read with `first_sample`:
+/// [`crate::stream_color::stated_by_stream`]), then from the base layer that the Dolby Vision record
+/// `dolby_vision` names; the rest defaults by frame size, as the second value says. The flag says
+/// whether `Colour` or the record signals anything that overrides the decoder.
+fn color_of(
+    v: &snipefilm_matroska::VideoInfo,
+    w: u32,
+    h: u32,
+    entry: Option<&snipefilm_isobmff::SampleEntry>,
+    dolby_vision: Option<DolbyVisionSummary>,
+    first_sample_size: u64,
+    first_sample: impl FnOnce() -> std::io::Result<Vec<u8>>,
+) -> crate::Result<(ColorInfo, snipefilm_color::ColorAssumed, bool)> {
     // H.273 code points; `Range`: 1 broadcast (limited), 2 full, 0 / 3 not signalled here
     let code = |c: Option<u64>| c.unwrap_or(2);
     let container = v.color.as_ref().map(|col| {

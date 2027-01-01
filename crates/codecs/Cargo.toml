@@ -21,7 +21,7 @@ snipefilm-isobmff = { workspace = true }
 snipefilm-matroska = { workspace = true }
 craft-media = { workspace = true, features = ["avi", "mpegts", "mxf", "ogg"] }
 snipefilm-bitstream = { workspace = true }
-craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "741a3f9e9e2cd585502ed4b3e78dafea5980ebc4" }
+craft-jpeg = { git = "https://github.com/steve12345585/snipe-libs", rev = "52b9746cbc2f5e2952f63bedda247643cd0614fa" }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
@@ -32,6 +32,8 @@ symphonia = { version = "0.5.5", default-features = false, features = ["aac", "m
 
 [dev-dependencies]
 snipefilm-testkit = { workspace = true }
+# real HEVC and AV1 pictures for the colour tests
+craft-video = { workspace = true, features = ["hevc-encode", "av1-encode"] }
 # synthetic DNG frames for the CinemaDNG-in-MXF tests
 snipefilm-dng = { workspace = true, features = ["writer"] }
 serde_json = { workspace = true }

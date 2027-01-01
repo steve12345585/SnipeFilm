@@ -259,8 +259,123 @@ impl EffectInstance {
     pub fn param_mut(&mut self, id: &str) -> Option<&mut Param> {
         self.params.get_mut(id)
     }
+    /// Whether this convolution reverb keeps early reflection times when changing room size.
+    pub fn uses_convolution_room_decay(&self) -> bool {
+        self.param(CONVOLUTION_ROOM_DECAY).and_then(|p| p.value.as_bool()) == Some(true)
+    }
+    /// Whether the hidden [`REFERENCE_SIGN`] flag is set.
+    pub fn has_reference_flag(&self) -> bool {
+        matches!(self.params.get(REFERENCE_SIGN).map(|p| &p.value), Some(ParamValue::Bool(true)))
+    }
+    /// Whether parameter `id` does anything on this instance. Lens Distortion's Fill Alpha and Fill
+    /// Color (#6510) belong to the reference model, so an instance saved before it (no flag) ignores them.
+    pub fn param_applies(&self, id: &str) -> bool {
+        !(self.effect == "lens_distortion" && matches!(id, "fill_alpha" | "fill_color") && !self.has_reference_flag())
+    }
+    /// Whether the Linear FFT Filter curve uses hertz rather than log frequency.
+    pub fn uses_linear_fft_hz(&self) -> bool {
+        self.param(FFT_LINEAR_HZ).and_then(|p| p.value.as_bool()) == Some(true)
+    }
+
+    /// Like [`Self::param_mut`], but `None` for a hidden flag such as [`REFERENCE_STEREO`]: an
+    /// effect that has a definition only hands out the parameters it declares.
+    pub fn declared_param_mut(&mut self, id: &str) -> Option<&mut Param> {
+        if self.def().is_some_and(|d| d.param(id).is_none()) {
+            return None;
+        }
+        self.params.get_mut(id)
+    }
+    /// Values for fields absent from a saved instance. Older Flicker transitions
+    /// sampled every frame and used only the shot chosen by the pattern.
+    pub fn missing_value<'a>(&self, pd: &'a ParamDef) -> &'a ParamValue {
+        match (self.effect.as_str(), pd.id) {
+            ("light_leaks", _) if !self.uses_light_leak_washes() => match pd.id {
+                "c1" => &ParamValue::Color([1.0, 0.45, 0.1, 1.0]),
+                "c2" => &ParamValue::Color([1.0, 0.15, 0.35, 1.0]),
+                "intensity" => &ParamValue::Float(70.0),
+                "direction" => &ParamValue::Float(30.0),
+                _ => &pd.default,
+            },
+            ("fft_filter", "interp") if !self.uses_linear_fft_hz() => &ParamValue::Choice(1),
+            ("flicker", "hold_frames") => &ParamValue::Float(1.0),
+            ("flicker", "blend") => &ParamValue::Float(100.0),
+            // Before Direction was available this transition always turned about the centre.
+            ("radial_wipe_legacy", "direction") => &ParamValue::Choice(4),
+            ("plateau_wipe" | "roll_3d", "style") => &ParamValue::Choice(0),
+            // Camera Blur and Edge Feather started at 0 before #6374; a saved instance without the field keeps that
+            ("camera_blur", "percent") => &ParamValue::Float(0.0),
+            ("edge_feather", "amount") => &ParamValue::Float(0.0),
+            // the Scientific Filter, Chorus/Flanger, Flanger and Phaser started at these before #6411; a saved instance or preset without the field keeps them
+            ("scientific_filter", "order") => &ParamValue::Float(6.0),
+            ("scientific_filter", "cutoff") => &ParamValue::Float(1000.0),
+            ("scientific_filter", "gain") => &ParamValue::Float(0.0),
+            ("chorus_flanger", "speed") => &ParamValue::Float(0.8),
+            ("chorus_flanger", "width") => &ParamValue::Float(50.0),
+            ("chorus_flanger", "intensity") => &ParamValue::Float(30.0),
+            ("chorus_flanger", "transience") => &ParamValue::Float(0.0),
+            ("flanger", "initial_delay") => &ParamValue::Float(1.0),
+            ("flanger", "final_delay") => &ParamValue::Float(5.0),
+            ("flanger", "stereo_phasing") => &ParamValue::Float(90.0),
+            ("flanger", "feedback") => &ParamValue::Float(50.0),
+            ("flanger", "rate") => &ParamValue::Float(0.5),
+            ("flanger", "sinusoidal") => &ParamValue::Bool(true),
+            ("flanger", "mix") => &ParamValue::Float(50.0),
+            ("phaser", "stages") => &ParamValue::Float(4.0),
+            ("phaser", "intensity") => &ParamValue::Float(100.0),
+            ("phaser", "rate") => &ParamValue::Float(0.5),
+            ("phaser", "phase_diff") => &ParamValue::Float(90.0),
+            ("phaser", "upper_freq") => &ParamValue::Float(2500.0),
+            // Dynamics and the DeEsser frequency took the reference panel's defaults in #6402. A saved instance without
+            // the field keeps what it rendered with before (a lone stored comp_threshold still compresses 2:1).
+            ("dynamics_rack", "gate_threshold") => &ParamValue::Float(-50.0),
+            ("dynamics_rack", "gate_attack") => &ParamValue::Float(2.0),
+            ("dynamics_rack", "gate_hold") => &ParamValue::Float(50.0),
+            ("dynamics_rack", "comp_on") => &ParamValue::Bool(true),
+            ("dynamics_rack", "comp_ratio") => &ParamValue::Float(2.0),
+            ("dynamics_rack", "comp_attack") => &ParamValue::Float(10.0),
+            ("dynamics_rack", "comp_release") => &ParamValue::Float(100.0),
+            ("dynamics_rack", "exp_threshold") => &ParamValue::Float(-60.0),
+            ("dynamics_rack", "exp_ratio") => &ParamValue::Float(2.0),
+            ("deesser", "frequency") => &ParamValue::Float(6000.0),
+            // the Notch Filter's notches started off before #6500 (and it had no parameters before M7.7)
+            ("notch", "n1_on" | "n2_on" | "n3_on" | "n4_on" | "n5_on" | "n6_on") => &ParamValue::Bool(false),
+            // ... and sat at 60, 120, …, 360 Hz with −30 dB before #6500, so a saved instance or preset that omits them keeps those
+            ("notch", "n1_freq") => &ParamValue::Float(60.0),
+            ("notch", "n2_freq") => &ParamValue::Float(120.0),
+            ("notch", "n3_freq") => &ParamValue::Float(180.0),
+            ("notch", "n4_freq") => &ParamValue::Float(240.0),
+            ("notch", "n5_freq") => &ParamValue::Float(300.0),
+            ("notch", "n6_freq") => &ParamValue::Float(360.0),
+            ("notch", "n1_gain" | "n2_gain" | "n3_gain" | "n4_gain" | "n5_gain" | "n6_gain") => &ParamValue::Float(-30.0),
+            // Lens Distortion saved before #6510 left the uncovered corners transparent
+            ("lens_distortion", "fill_alpha") => &ParamValue::Bool(false),
+            // Lighting Effects lights started at Major Radius 20, Angle 0° and Intensity 20, and the
+            // surface at Material 0, before #6370; an instance without the field keeps that
+            ("lighting_effects", "material") => &ParamValue::Float(0.0),
+            ("lighting_effects", id) if LIGHT_IDS.iter().any(|l| l[3] == id || l[6] == id) => &ParamValue::Float(20.0),
+            ("lighting_effects", id) if LIGHT_IDS.iter().any(|l| l[5] == id) => &ParamValue::Float(0.0),
+            // Highpass and Lowpass started at 80 Hz and 8 kHz before #6406; a saved instance or preset without the cutoff keeps that
+            ("highpass", "cutoff") => &ParamValue::Float(80.0),
+            ("lowpass", "cutoff") => &ParamValue::Float(8000.0),
+            // Burn Alpha burned orange before #6369; a saved transition without the colour keeps it
+            ("burn_alpha", "burn_color") => &ParamValue::Color([1.0, 0.45, 0.1, 1.0]),
+            // GuitarSuite started with 30 % compressor, 40 % distortion and the Clean Combo before #6467, and the Loudness Meter aimed at −23 LUFS
+            ("guitar_suite", "compressor") => &ParamValue::Float(30.0),
+            ("guitar_suite", "distortion") => &ParamValue::Float(40.0),
+            ("guitar_suite", "amp") => &ParamValue::Choice(1),
+            ("loudness_radar", "target") => &ParamValue::Float(-23.0),
+            // Only new Radial Wipes start as an iris. Earlier instances used their corner.
+            ("radial_wipe", "style") => &ParamValue::Choice(0),
+            _ => &pd.default,
+        }
+    }
+    /// Whether this Light Leaks instance uses the wash and streak model.
+    pub fn uses_light_leak_washes(&self) -> bool {
+        self.param(REFERENCE_LIGHT_LEAKS).and_then(|p| p.value.as_bool()) == Some(true)
+    }
+
     pub fn f64_at(&self, id: &str, t: snipefilm_time::Tick) -> f64 {
-        self.params.get(id).map(|p| p.f64_at(t)).or_else(|| self.def().and_then(|d| d.param(id)).and_then(|p| p.default.as_f64())).unwrap_or(0.0)
+        self.params.get(id).map(|p| p.f64_at(t)).or_else(|| self.def().and_then(|d| d.param(id)).and_then(|p| self.missing_value(p).as_f64())).unwrap_or(0.0)
     }
     pub fn vec2_at(&self, id: &str, t: snipefilm_time::Tick) -> Vec2 {
         self.params.get(id).map(|p| p.vec2_at(t)).unwrap_or_default()

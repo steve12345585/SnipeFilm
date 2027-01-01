@@ -31,8 +31,8 @@ use snipefilm_edit as edit;
 use snipefilm_edit::EditCtx;
 use snipefilm_edit::multicam::Cut;
 use snipefilm_project::{
-    BinEntry, Camera, ClipId, ItemId, ItemKind, Label, MergedClip, MulticamAudio, MulticamSel, MulticamSource, Project, Sequence, SequenceSettings, Track,
-    TrackId, TrackItem, TrackKind, resolve_auto_points,
+    BinEntry, Camera, ClipId, ItemId, Label, MergedClip, MulticamAudio, MulticamSel, MulticamSource, Project, Sequence, SequenceSettings, Track, TrackId,
+    TrackItem, TrackKind, resolve_auto_points,
 };
 use snipefilm_time::{FrameRate, Tick, TimeRange};
 use serde::{Deserialize, Serialize};

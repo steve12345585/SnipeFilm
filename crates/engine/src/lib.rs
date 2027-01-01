@@ -87,7 +87,7 @@ pub mod voiceover;
 use std::sync::Arc;
 
 use snipefilm_edit::EditCtx;
-use snipefilm_project::{ClipId, ItemId, Project, Sequence, TrackId, TrackKind};
+use snipefilm_project::{ClipId, ItemId, Project, Sequence, Track, TrackId, TrackItem, TrackKind};
 use snipefilm_time::{FrameRate, Tick, TimeRange};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -341,12 +341,16 @@ impl Services for FsServices {
                 error
             }
         })?;
-        match std::fs::symlink_metadata(path) {
-            Ok(_) => return Err(std::io::ErrorKind::AlreadyExists.into()),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e),
-        }
-        snipefilm_format::atomic_write_new(path, data)
+        publish_new(path, data)
+    }
+    fn write_file_new_in_folder(&self, path: &str, data: &[u8]) -> std::io::Result<()> {
+        publish_new(std::path::Path::new(path), data)
+    }
+    fn exclusive_writes(&self, _dir: &str) -> bool {
+        true
+    }
+    fn remove_file(&self, path: &str) -> std::io::Result<()> {
+        std::fs::remove_file(path)
     }
     fn file_size(&self, path: &str) -> std::io::Result<u64> {
         let m = std::fs::metadata(path)?;
@@ -545,6 +549,13 @@ pub struct EditorState {
     /// Timeline clipboard (serialized track items with their relative track index).
     #[serde(skip)]
     pub clipboard: Vec<(TrackKind, usize, snipefilm_project::TrackItem)>,
+    /// Goes up with every copy or cut that replaces the clipboard, so a window can tell that one came while it was open.
+    #[serde(skip)]
+    pub clipboard_copies: u64,
+    /// The Paste Attributes parameters kept for the clips on the clipboard ("Don't show until next copy"): the next
+    /// pastes use them without asking. Copying or cutting forgets them.
+    #[serde(skip)]
+    pub attribute_choice: Option<serde_json::Value>,
     pub default_video_transition: String,
     pub default_audio_transition: String,
     /// Selected edit points (trim mode).

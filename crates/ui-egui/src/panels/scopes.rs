@@ -1,9 +1,8 @@
 //! Video Scopes: Vectorscope YUV / HLS, Histogram, Parade (RGB / YUV / RGB-White) and Waveform
 //! (RGB / Luma / YC / YC no Chroma) of the Program frame, in a grid when several are shown.
 //!
-//! The maths is in `snipefilm-scopes` (count grids from the decimated frame); this module has them
-//! counted on the scope worker (`crate::scope_worker`, never in the UI pass, so open scopes do not
-//! stall playback) and hands the counts to the framework's `VideoScopes`, which draws the cells,
+//! On GPU devices, shared craft-scopes draws all five traces from the displayed Program texture
+//! or a separate signal. Software rendering uses the scope worker. VideoScopes owns the cells,
 //! graticules and targets. The panel chrome is the footer (colour space, wrench, Clamp Signal,
 //! 8 Bit / Float / HDR) and the settings menu (wrench or right-click: Presets, the scopes,
 //! Waveform / Parade Type, Colour Space, Brightness, Vectorscope Targets).
@@ -88,9 +87,10 @@ pub fn worker_signal_pq(app: &SnipeFilmApp, slot: &str) -> Option<bool> {
 
 /// The active sequence's frame `frame` for the scopes: the monitor picture (¼ resolution, from
 /// the frame workers at priority `prio`) or, for Rec. 2100 scopes of an HDR sequence, a small
-/// working-space render. Both are turned into a signal on the scope worker, never in the UI pass;
-/// until the new frame's signal is there the last one stays.
-pub fn frame_signal(app: &mut SnipeFilmApp, ctx: &egui::Context, slot: &str, frame: i64, st: &ScopesState, prio: u32) -> Option<ScopeFrame> {
+/// working-space render. Both are turned into a signal on the scope worker, never in the UI pass.
+/// Until the next one is ready, the previous signal of this document, sequence and encoding stays,
+/// so a seek or an edit keeps the last counts or traces until the new ones land.
+fn frame_signal(app: &mut SnipeFilmApp, ctx: &egui::Context, slot: &str, frame: i64, st: &ScopesState, prio: u32) -> Option<ScopeFrame> {
     let seq_id = app.session.state.active_sequence?;
     let q = app.session.active_sequence()?;
     let hdr_seq = q.settings.color.working.is_hdr();
@@ -121,7 +121,7 @@ pub fn frame_signal(app: &mut SnipeFilmApp, ctx: &egui::Context, slot: &str, fra
             app.scope_worker.submit(ctx, &wslot, key, move || {
                 let provider = pool.provider(project.clone(), services);
                 let signal = Arc::new(snipefilm_engine::scopes::scope_signal_of(&project, seq_id, &provider, t, 0.125, true));
-                Some(Arc::new(SignalOut { signal, pq: true }) as Done)
+                Some(Arc::new(SignalOut { source, signal, pq: true }) as Done)
             });
         }
     } else {
@@ -181,8 +181,8 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, rect: Rect) {
     let frame = app.session.state.active_sequence.map(|_| app.session.sequence_rate().frame_at(app.session.playhead()));
     // while playing, scopes come after the Program monitor's prefetch
     let prio = if app.playback.playing { 40 } else { 2 };
-    let sf = frame.and_then(|f| frame_signal(app, &ctx, "program", f, &st, prio));
-    let space = sf.as_ref().map_or_else(|| st.color_space.resolve(false), |s| s.space);
+    let picture = scope_picture(app, &ctx, "program", frame, &st.shown, &st, prio);
+    let space = picture.space;
     let viewer: &SnipeFilmApp = app;
     let mut footer_picks = Vec::new();
     let body = Stack::new().fill().gap(Gap::None).footer(|ui, _| footer_picks = footer(ui, &st, space)).show_at(ui, rect, |ui, _| {
@@ -508,9 +508,17 @@ pub struct ScopesView<'a> {
     pub outline: Option<Tone>,
 }
 
-/// The scopes `shown` of `sf` in `view`, counted on the scope worker in the view's slot. Until the counts of this
-/// frame and these settings land, the slot's last counts stay; with no frame the cells show they have no data.
-pub fn show_scopes(app: &SnipeFilmApp, ui: &mut egui::Ui, view: ScopesView<'_>, shown: &[ScopeKind], sf: Option<&ScopeFrame>, st: &ScopesState) -> Response {
+/// Draw the GPU traces or the latest completed software counts for this panel.
+pub(super) fn show_scopes(
+    app: &SnipeFilmApp,
+    ui: &mut egui::Ui,
+    view: ScopesView<'_>,
+    shown: &[ScopeKind],
+    picture: &ScopePicture,
+    st: &ScopesState,
+) -> Response {
+    let sf = picture.software.as_ref();
+    let live = !picture.textures.is_empty();
     let ScopesView { slot, key, outline } = view;
     // one slot per set of scopes shown, so a job for one set never replaces the last counts of another
     let wslot = format!("counts-{slot}-{:x}", hash_of(shown));

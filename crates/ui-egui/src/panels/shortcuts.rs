@@ -13,6 +13,7 @@ use snipefilm_engine::shortcuts::DroppedKey;
 use serde_json::Value;
 
 use crate::SnipeFilmApp;
+use crate::i18n::{I18N, lang};
 
 /// How the dialog looks: nearly the whole window, the drawn keyboard over the table, a taken shortcut moving at once, Show listing Application and each panel as production's
 /// Commands list did, and the shortcut files SnipeFilm reads.
@@ -50,6 +51,7 @@ pub(crate) fn open(app: &mut SnipeFilmApp, ctx: &egui::Context) -> Result<Value,
 
 /// Every pass: puts the dialog's edits in force, runs its file steps, and keeps or drops its keymap when it closed.
 pub(crate) fn poll(app: &mut SnipeFilmApp, ctx: &egui::Context) {
+    tell_dropped(app, ctx);
     let host = super::dialogs::host(ctx);
     match host.with(|host| host.take::<HostedShortcuts>()) {
         Some(DialogResult::Ok(answer)) => return app.session.shortcuts.accept(answer.keymap, answer.profiles),

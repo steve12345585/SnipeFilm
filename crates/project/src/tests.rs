@@ -1,12 +1,11 @@
 use super::*;
+use snipefilm_media::generators::GeneratorSource;
 use snipefilm_media::{DemoScene, MediaSource};
 
-fn demo_project() -> (Project, ItemId, ItemId) {
-    let mut p = Project::new("Test");
-    let src = snipefilm_media::generators::GeneratorSource::demo(DemoScene::OceanSunset);
-    let info = src.info().clone();
-    let clip = p.add_item(
-        "Ocean_Sunset.mp4",
+/// Adds a media item of what `src` generates, as a project holds a generated clip.
+pub(crate) fn add_generator_clip(p: &mut Project, name: &str, src: &GeneratorSource) -> ItemId {
+    p.add_item(
+        name,
         Label::Iris,
         ItemKind::Media(Box::new(MediaClip {
             media: MediaRef::Generator(src.generator.clone()),

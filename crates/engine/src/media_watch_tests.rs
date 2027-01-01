@@ -3,7 +3,13 @@
 //! picture, new identity) without an undo step, a file still being written is tried again, and
 //! the background look does the same.
 
-use snipefilm_media::DemoScene;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
+
+use snipefilm_media::{DemoScene, SharedSource};
+use snipefilm_project::{ItemId, Project};
+use snipefilm_render::SourceProvider;
 use serde_json::json;
 
 use crate::media_test_util::{frame_rgba, make_movie, psnr, session_with, tmp_dir};

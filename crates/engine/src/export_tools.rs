@@ -36,6 +36,8 @@ use serde_json::{Value, json};
 use crate::commands::{CommandSpec, always, bad, bool_p, f64_p, has_seq, str_p, time_p, u64_p};
 use crate::{EngineError, Event, Result, Session};
 
+mod bin;
+
 pub const FILE_FORMAT: &str = "snipefilm.export-presets";
 const LIBRARY_FILE: &str = "export-presets.json";
 
@@ -541,23 +543,69 @@ fn write_sidecar(s: &Session, project: &Project, seq: ItemId, settings: &ExportS
         return Ok(None);
     };
     let q = project.sequence(seq).ok_or(EngineError::NoSequence)?;
-    let Some(track) = q.caption_tracks.first() else { return Ok(None) };
-    let format = snipefilm_captions::Format::from_name(kind).ok_or_else(|| bad("export", format!("caption sidecar `{kind}`: srt | vtt")))?;
+    // A packet on every frame is asked for a continuous stream, so the MCC is written with or
+    // without a caption track (empty packets only, then); a sparse sidecar needs captions.
+    let track = q.caption_tracks.first();
+    if track.is_none() && !settings.caption_sidecar_every_frame {
+        return Ok(None);
+    }
+    let format = snipefilm_captions::Format::from_name(kind)
+        .ok_or_else(|| bad("export", format!("caption sidecar `{kind}`: srt | vtt | scc | mcc | stl | ttml | dfxp")))?;
     let range = snipefilm_export::export_range(project, seq, settings).map_err(|e| EngineError::Other(e.to_string()))?;
-    let mut doc = snipefilm_captions::document_from_track(track, range.start);
-    doc.cues.retain_mut(|cue| {
-        cue.end = cue.end.min(snipefilm_captions::Tick(range.duration.0));
-        cue.start < cue.end
-    });
-    let opts = snipefilm_captions::write_options(
+    let mut opts = snipefilm_captions::write_options(
         q.settings.drop_frame,
         Some(snipefilm_captions::FrameRate { num: q.settings.frame_rate.num, den: q.settings.frame_rate.den }),
     );
+    // With a packet on every frame (MCC, written at 29.97 fps, which the export must be too): one per
+    // frame the export writes, from its first frame `f0`. The range may start inside a frame, so
+    // count the frames the export writes, not the range's length.
+    let every_frame = if settings.caption_sidecar_every_frame {
+        let rate = settings.resolve(q.settings.width, q.settings.height, q.settings.frame_rate, q.settings.sample_rate).rate;
+        let (f0, f1) = snipefilm_export::frame_span(rate, range);
+        let until = crate::captions::every_frame_until("export", "captionSidecarEveryFrame", format, rate, rate.tick_of(f1 - f0))?;
+        opts.every_frame_until = Some(until);
+        Some(rate.tick_of(f0))
+    } else {
+        None
+    };
+    // SCC and MCC carry the master's time codes: they count from the sequence's start timecode, as
+    // `captions.export` writes them, so a ranged sidecar agrees with it frame for frame and with an
+    // MXF export's time code. Their cues keep their sequence times, except with a packet on every
+    // frame: the writer pads from the document's time zero, so there the cues count from the first
+    // exported frame, which is labelled with its master time code (the same labels). Other formats
+    // count from the first exported frame.
+    let timecoded = matches!(format, snipefilm_captions::Format::Scc | snipefilm_captions::Format::Mcc);
+    let offset = match every_frame {
+        Some(first_frame) => first_frame,
+        None if timecoded => Tick::ZERO,
+        None => range.start,
+    };
+    let mut doc = track.map_or_else(snipefilm_captions::Document::default, |track| snipefilm_captions::document_from_track(track, offset));
+    if timecoded {
+        doc.start_timecode = crate::captions::start_label(q);
+        if every_frame.is_some() {
+            // the master time code of the first exported frame, counted in the MCC's frames
+            let mcc = snipefilm_captions::mcc::RATE;
+            let frames = snipefilm_captions::label_frame(doc.start_timecode, mcc, opts.drop_frame) + mcc.frame_at(offset);
+            doc.start_timecode = snipefilm_captions::label_time(frames, mcc, opts.drop_frame);
+        }
+    }
+    let (first, end) = (range.start - offset, range.end() - offset);
+    doc.cues.retain_mut(|cue| {
+        cue.start = cue.start.max(first);
+        cue.end = cue.end.min(end);
+        cue.start < cue.end
+    });
     let warnings = snipefilm_captions::charset_warnings(&doc, format, opts);
-    let bytes = snipefilm_captions::write(&doc, format, opts);
-    let ext = if format == snipefilm_captions::Format::WebVtt { "vtt" } else { kind };
-    let path = format!("{}.{ext}", settings.path.rsplit_once('.').map_or(settings.path.as_str(), |x| x.0));
-    s.services.write_file(&path, &bytes).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
+    let path = sidecar_path(&settings.path, kind, format);
+    // An exclusive export (a bin sent to the queue) reserves its sidecar's name: the host creates it
+    // only if it is free, and may hold the bytes until the media succeeds.
+    let written = if settings.exclusive_output {
+        s.services.stage_export_sidecar(&path, &snipefilm_captions::write(&doc, format, opts))
+    } else {
+        crate::captions::write_streamed(s, &path, &doc, format, opts).map(drop)
+    };
+    written.map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
     Ok(Some(json!({"path": path, "format": format.name(), "captions": doc.cues.len(), "warnings": warnings})))
 }
 
@@ -583,7 +631,13 @@ pub fn spawn_export(
     }
     if s.services.export_in_memory() {
         let services = s.services.clone();
-        settings.sink = Some(snipefilm_export::OutputSink(Arc::new(move |path: &str, data: Vec<u8>| services.write_file(path, &data))));
+        let exclusive = settings.exclusive_output;
+        settings.sink =
+            Some(snipefilm_export::OutputSink(Arc::new(
+                move |path: &str, data: Vec<u8>| {
+                    if exclusive { services.write_file_new(path, &data) } else { services.write_file(path, &data) }
+                },
+            )));
     }
     if let Some(dir) = Path::new(&settings.path).parent().filter(|d| !d.as_os_str().is_empty() && !s.services.export_in_memory()) {
         let _ = std::fs::create_dir_all(dir);
@@ -640,7 +694,7 @@ fn start_export(s: &mut Session, project: Arc<Project>, seq: ItemId, settings: E
     if wait || cfg!(target_arch = "wasm32") {
         run();
     } else {
-        std::thread::Builder::new().name("snipefilm-export".into()).spawn(run).map_err(|e| EngineError::Other(e.to_string()))?;
+        spawn_job(s, id, "snipefilm-export", run)?;
     }
     Ok(id)
 }
@@ -721,14 +775,7 @@ fn file_name(path: &str) -> String {
 /// For an image sequence, the first and last numbered stills it writes: it never writes
 /// `settings.path` itself. They are counted the way `export.resolve` counts `frames` (#4009).
 fn sequence_files(project: &Project, seq: ItemId, settings: &ExportSettings) -> Option<(String, String)> {
-    if !settings.is_image_sequence() {
-        return None;
-    }
-    let q = project.sequence(seq)?;
-    let range = snipefilm_export::export_range(project, seq, settings).ok()?;
-    let r = settings.resolve(q.settings.width, q.settings.height, q.settings.frame_rate, q.settings.sample_rate);
-    let (f0, f1) = snipefilm_export::frame_span(r.rate, range);
-    let count = u64::try_from(f1.saturating_sub(f0)).ok().filter(|n| *n > 0)?;
+    let count = sequence_count(project, seq, settings)?;
     Some((snipefilm_export::image_sequence_path(&settings.path, 0, count), snipefilm_export::image_sequence_path(&settings.path, count - 1, count)))
 }
 

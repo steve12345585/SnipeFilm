@@ -18,7 +18,7 @@ use craft::ui::display::BadgeShape;
 use craft::ui::primitives::textures::{Revision, ThumbRender, ThumbRequest, ThumbSource};
 use craft::ui::tile_grid::{BadgeKind, BadgeSlot, TileBadge, TileStatus};
 use snipefilm_engine::project_panel as pp;
-use snipefilm_project::{BinEntry, BinId, ItemId, ItemKind, SearchBin};
+use snipefilm_project::{BinEntry, BinId, ItemId, ItemKind, SearchBin, marked_end};
 use snipefilm_time::Tick;
 use serde_json::{Value, json};
 
@@ -256,17 +256,13 @@ pub struct Badge {
     pub proxy_stale: bool,
 }
 
-/// An item's badges in the Project panel, read from its media (a subclip reads its parent's):
-/// offline, with the word the badge shows and, for an Unreadable file, the error the media pool
-/// recorded; then whether a proxy is attached and whether proxies are on.
+/// An item's badges in the Project panel, read from its media (a subclip reads the media its chain
+/// of subclips ends in, and the offline state recorded for that media item): offline, with the
+/// word the badge shows and, for an Unreadable file, the error the media pool recorded; then
+/// whether a proxy is attached, whether it is stale and whether proxies are on.
 pub fn media_badge(app: &SnipeFilmApp, it: &snipefilm_project::ProjectItem) -> Badge {
-    let mut b = Badge { offline: false, unreadable: false, offline_text: None, offline_reason: None, proxy: false, proxy_on: false };
-    let target = match &it.kind {
-        ItemKind::Subclip { parent, .. } => app.session.project.item(*parent),
-        _ => Some(it),
-    };
-    let Some(m) = target.and_then(|t| t.as_media()) else { return b };
-    let id = target.map(|t| t.id).unwrap_or(it.id);
+    let mut b = Badge { offline: false, unreadable: false, offline_text: None, offline_reason: None, proxy: false, proxy_on: false, proxy_stale: false };
+    let Some((id, m, _)) = app.session.project.resolve_media(it.id) else { return b };
     if m.offline {
         b.offline = true;
     } else if app.session.offline.missing.contains(&id) {
@@ -407,10 +403,10 @@ impl ThumbSource<ProjectKey> for FilmThumbs<'_> {
     }
 }
 
-/// Hover scrub: the media time at `fraction` across an item's picture, on a frame and before its
-/// last frame's end.
-pub fn hover_time(it: &snipefilm_project::ProjectItem, fraction: f32) -> Option<Tick> {
-    let duration = it.duration();
+/// Hover scrub: the media time at `fraction` across `item`'s picture, on a frame and before its
+/// last frame's end. A subclip's frames are those of the media its chain of subclips ends in.
+pub fn hover_time(project: &snipefilm_project::Project, item: ItemId, fraction: f32) -> Option<Tick> {
+    let duration = project.item(item)?.duration();
     if duration.0 <= 0 {
         return None;
     }

@@ -12,7 +12,8 @@ use std::time::Duration;
 
 use common::*;
 use snipefilm_codecs::VideoDecoder;
-use snipefilm_codecs::hw::NalStreamInfo;
+use snipefilm_codecs::hw::{FrameStreamInfo, NalStreamInfo};
+use snipefilm_isobmff::{CodecConfig, FourCc, SampleEntry};
 use snipefilm_platform::HybridDecoder;
 use snipefilm_platform::media_foundation::MfDecoder;
 

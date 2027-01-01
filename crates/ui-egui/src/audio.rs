@@ -44,6 +44,22 @@ pub(crate) fn shuttle_mix_rate(device_rate: u32, speed: f64) -> Option<u32> {
 /// active sequence at device rate `sr` from `device_frame`, with the live project snapshot (edits
 /// made while playing are heard), Output Mapping, the 5.1 mixdown and voice-over cues.
 pub fn playback_mix(session: &Session, seq_id: snipefilm_project::ItemId, sr: u32) -> impl FnMut(i64, &mut [f32], usize) + Send + 'static {
+    // Desktop Program playback resolves and decodes on its mix-ahead worker. Web mixes in
+    // the output callback, where switching to a cold source could open a file.
+    playback_mix_with_sources(session, seq_id, sr, !cfg!(target_arch = "wasm32"))
+}
+
+/// Scrubbing mixes directly in the output callback and keeps its startup sources.
+pub(super) fn scrub_mix(session: &Session, seq_id: snipefilm_project::ItemId, sr: u32) -> impl FnMut(i64, &mut [f32], usize) + Send + 'static {
+    playback_mix_with_sources(session, seq_id, sr, false)
+}
+
+fn playback_mix_with_sources(
+    session: &Session,
+    seq_id: snipefilm_project::ItemId,
+    sr: u32,
+    update_sources: bool,
+) -> impl FnMut(i64, &mut [f32], usize) + Send + 'static {
     let project = session.project.clone();
     let mut provider = session.media.provider(project.clone(), session.services.clone());
     let previews = session.previews.clone();

@@ -156,7 +156,7 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
             let discord = Button::new("Discord")
                 .icon(IconId::new("chat"))
                 .variant(Variant::Custom(DISCORD_PILL))
-                .tooltip(tl!("Join the Snipe Discord (discord.gg/vs3eh5YhX)").to_string())
+                .tooltip(tl!("Join the ArtCraft Discord (discord.gg/artcraft)").to_string())
                 .automation_key("header.discord")
                 .show(ui);
             if clicked(&discord) {
@@ -178,7 +178,7 @@ pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
             }
             // Appearance Mode: click for the next one (Auto, Light, Dark); the icon shows the current one.
             // The mode the theme selection shows, which a theme picked from any surface sets, not the saved preference.
-            let (icon, mode) = match app.theme.shown().mode {
+            let (icon, mode) = match app.theme.shown(&craft::theme_store::Scope::Suite).mode {
                 Some(craft::theme::ModeChoice::System) => ("monitor", tl!("Sync with system")),
                 Some(craft::theme::ModeChoice::Light) => ("sun", tl!("Light")),
                 _ => ("moon", tl!("Dark")),

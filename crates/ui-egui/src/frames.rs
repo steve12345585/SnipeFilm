@@ -1537,18 +1537,24 @@ fn run_job(sh: &Shared, job: &Job, pool: &Arc<MediaPool>, services: &Arc<dyn Ser
         snipefilm_media::cancel::with_catch_up(job.catch_up, || {
             snipefilm_media::cancel::with_draft(job.key.draft, || {
                 snipefilm_media::cancel::with_background(is_background(job), || {
+                    if job.cancel.load(Ordering::Relaxed) {
+                        return false;
+                    }
                     if let Target::SequencePlan(seq, caps) = job.key.target {
                         let (plan, pv) = plan_job(job, seq, caps, pool, services, previews);
                         loading = snipefilm_media::pending::take();
                         if !job.cancel.load(Ordering::Relaxed) && !loading {
                             // Convert texels for upload here, not on the UI thread when the frame is shown.
                             let prepared = snipefilm_gpu::prepare_with(&plan, sh.raw16.load(Ordering::Relaxed));
-                            sh.plans.lock().unwrap_or_else(PoisonError::into_inner).insert(job.key, GpuPlan { plan, prepared });
+                            if !job.cancel.load(Ordering::Relaxed) {
+                                sh.plans.lock().unwrap_or_else(PoisonError::into_inner).insert(job.key, GpuPlan { plan, prepared });
+                            }
                         }
                         pv
                     } else {
-                        let (img, pv) = render_job(job, pool, services, previews);
+                        let result = render_job(job, pool, services, previews);
                         loading = snipefilm_media::pending::take();
+                        let Some((img, pv)) = result else { return false };
                         if !job.cancel.load(Ordering::Relaxed) && !loading {
                             sh.done.lock().unwrap_or_else(PoisonError::into_inner).insert(job.key, Arc::new(img));
                         }
@@ -1660,6 +1666,9 @@ fn render_job(job: &Job, pool: &Arc<MediaPool>, services: &Arc<dyn Services>, pr
         && let Some(q) = job.project.sequence(seq)
     {
         let (w, h) = snipefilm_render::output_size(q, job.scale);
+        if job.cancel.load(Ordering::Relaxed) {
+            return None;
+        }
         let img = snipefilm_render::Image { w: f.width as usize, h: f.height as usize, px: f.to_linear_f32() };
         let mut img = if img.w == w && img.h == h {
             img
@@ -1677,8 +1686,8 @@ fn render_job(job: &Job, pool: &Arc<MediaPool>, services: &Arc<dyn Services>, pr
     let opts = snipefilm_render::RenderOptions { scale: job.scale, captions: true, ..Default::default() };
     let img = match job.key.target {
         Target::Sequence(seq) | Target::SequencePlan(seq, _) | Target::SequenceLive(seq) => {
-            let (w, h, px) = snipefilm_render::render_sequence_rgba8(&job.project, seq, job.time, opts, &provider);
-            return (Rgba { w, h, px }, false);
+            let (w, h, px) = snipefilm_render::try_monitor_rgba8(&job.project, seq, job.time, opts, &provider)?;
+            return Some((Rgba { w, h, px }, false));
         }
         Target::Item(item) => snipefilm_render::render_item(&job.project, item, job.time, job.scale, &provider),
         Target::MulticamGrid(item, side, page) => {

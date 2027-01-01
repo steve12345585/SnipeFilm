@@ -8,7 +8,7 @@
 use crate::common;
 
 use common::*;
-use snipefilm_codecs::hw::NalStreamInfo;
+use snipefilm_codecs::hw::{FrameStreamInfo, NalStreamInfo, StreamInfo};
 use snipefilm_codecs::{DecodedFrame, Result, VideoDecoder};
 use snipefilm_platform::HybridDecoder;
 
@@ -53,7 +53,7 @@ impl VideoDecoder for Failing {
 }
 
 fn hybrid(s: &Stream, fail_after: usize) -> HybridDecoder {
-    let info = NalStreamInfo::from_entry(&s.entry).unwrap().unwrap();
+    let info = stream_info(&s.entry);
     let inner = snipefilm_codecs::software_video_decoder(&s.entry).unwrap();
     HybridDecoder::new(Box::new(Failing { inner, fail_after, fed: 0 }), s.entry.clone(), info)
 }
@@ -210,7 +210,7 @@ fn damaged(sample: &[u8], nal_header: usize) -> Vec<u8> {
 #[test]
 fn a_sample_software_rejects_during_the_replay_loses_no_pictures() {
     let ff = snipefilm_testkit::require_ffmpeg!();
-    let mut checked = 0;
+    let (mut checked, mut nal) = (0, 0);
     for (name, _) in FIXTURES {
         let Some(path) = named(&ff, name) else { continue };
         let s = read_stream(&path);

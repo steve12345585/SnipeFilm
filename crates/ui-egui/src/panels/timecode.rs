@@ -3,7 +3,8 @@
 use craft::timeline::ui::{TimecodePanel, TimecodePanelSettings, TimecodeShown, TimecodeSource, TimecodeText};
 use craft::ui::contract::Bind;
 use egui::Rect;
-use snipefilm_project::ItemKind;
+use snipefilm_engine::clip_ops::source_view;
+use snipefilm_project::{MediaClip, marked_end};
 use snipefilm_time::{FrameRate, Tick, TimeDisplay, format_time};
 
 use crate::SnipeFilmApp;

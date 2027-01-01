@@ -236,26 +236,10 @@ fn h264_long_gop_with_b_frames_bit_exact() {
 /// Reordering B pictures reads only a short head of every picture, not the pictures.
 #[test]
 fn h264_long_gop_order_needs_only_the_slice_headers() {
-    use std::sync::Mutex;
-
-    /// Remembers the length of every read.
-    struct Counting(snipefilm_media::SharedReader, Arc<Mutex<Vec<usize>>>);
-    impl snipefilm_media::reader::ByteReader for Counting {
-        fn len(&self) -> u64 {
-            self.0.len()
-        }
-        fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
-            self.1.lock().unwrap().push(buf.len());
-            self.0.read_at(offset, buf)
-        }
-    }
-
     let ff = snipefilm_testkit::require_ffmpeg!();
     let f = make(&ff, "mxf_h264_bf2_720p.mxf");
-    let data = bytes(&f);
-    let reads = Arc::new(Mutex::new(Vec::new()));
-    let reader = Arc::new(Counting(Arc::new(snipefilm_media::reader::MemReader(data.clone())), reads.clone()));
-    let src = MxfSource::open_reader("bf2_720p.mxf", reader).unwrap();
+    let reader = Arc::new(RecordingReader::new(bytes(&f)));
+    let src = MxfSource::open_reader("bf2_720p.mxf", reader.clone()).unwrap();
     let t = &src.file().tracks[src.file().track_of_kind(craft_media::mxf::TrackKind::Picture).unwrap()];
     assert!(t.needs_reorder && !t.temporal_offsets);
     assert!(t.samples.iter().all(|s| s.size > 16 << 10), "the pictures must be longer than the long head read");

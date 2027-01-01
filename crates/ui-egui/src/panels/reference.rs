@@ -21,7 +21,7 @@ use craft::ui::pickers::Select;
 use craft::ui::style::TypeRole;
 use egui::{Pos2, Rect, vec2};
 use snipefilm_scopes::ScopeKind;
-use snipefilm_time::{Tick, TimeDisplay, format_time};
+use snipefilm_time::{Tick, format_time};
 
 use crate::SnipeFilmApp;
 use crate::frames::{FrameKey, Target};

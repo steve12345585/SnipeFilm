@@ -14,7 +14,7 @@ use std::sync::Arc;
 use snipefilm_isobmff::{Brand, Mp4Writer, SampleEntry, TrackConfig, WriteSample, WriterOptions};
 use snipefilm_matroska::{LacingMode, MkvWriter, MuxOptions, TrackKind, TrackSpec};
 use snipefilm_media::MediaSource;
-use snipefilm_media::reader::{ByteReader, MemReader};
+use snipefilm_media::reader::MemReader;
 
 use crate::audio::PacketDecoder;
 use crate::tests::FetchingOnce;
@@ -425,26 +425,6 @@ fn matroska_vorbis_codec_delay_with_coarse_timestamps() {
     }
 }
 
-/// A reader that fails the first read starting at `at` with `WouldBlock`, marking it pending, and
-/// serves it afterwards: the web build's Blob reads while a chunk is being fetched.
-struct FetchingOnce {
-    bytes: Arc<[u8]>,
-    at: u64,
-    fetched: AtomicBool,
-}
-
-impl ByteReader for FetchingOnce {
-    fn len(&self) -> u64 {
-        self.bytes.len() as u64
-    }
-    fn read_at(&self, offset: u64, buf: &mut [u8]) -> std::io::Result<()> {
-        if offset == self.at && !self.fetched.swap(true, Ordering::Relaxed) {
-            return Err(snipefilm_media::pending::would_block());
-        }
-        MemReader(self.bytes.clone()).read_at(offset, buf)
-    }
-}
-
 /// A FLAC frame header still being fetched when the file opens fails the open, which the media pool
 /// and the web import retry once the bytes are there, instead of leaving the frame after it at its
 /// millisecond stamp for as long as the source stays open.
@@ -454,7 +434,7 @@ fn matroska_flac_open_waits_for_a_frame_header_being_fetched() {
     let (mkv, want) = flac_mkv(rate);
     let index = snipefilm_matroska::open(crate::Src(Arc::new(MemReader(mkv.clone())))).unwrap();
     let at = index.tracks[0].samples[10].offset;
-    let reader = Arc::new(FetchingOnce { bytes: mkv, at, fetched: AtomicBool::new(false) });
+    let reader = Arc::new(FetchingOnce::new(mkv, at));
     let _ = snipefilm_media::pending::take();
     assert!(MkvSource::open_reader("flac.mkv", reader.clone()).is_err(), "opened while a frame header was being fetched");
     assert!(snipefilm_media::pending::take(), "the deferred read is left for the caller to retry");
@@ -471,7 +451,7 @@ fn matroska_vorbis_open_waits_for_a_packet_being_fetched() {
     let rate = 48_000;
     let (mkv, want) = vorbis_mkv(rate, true, 1_000_000);
     let at = snipefilm_matroska::open(&mkv[..]).unwrap().tracks[0].samples[10].offset;
-    let reader = Arc::new(FetchingOnce { bytes: mkv, at, fetched: AtomicBool::new(false) });
+    let reader = Arc::new(FetchingOnce::new(mkv, at));
     let _ = snipefilm_media::pending::take();
     assert!(MkvSource::open_reader("vorbis.mkv", reader.clone()).is_err(), "opened while a packet was being fetched");
     assert!(snipefilm_media::pending::take(), "the deferred read is left for the caller to retry");

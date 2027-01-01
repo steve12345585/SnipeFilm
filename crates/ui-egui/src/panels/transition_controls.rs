@@ -35,7 +35,7 @@ use craft::ui::popover::Popover;
 use craft::ui::style::TypeRole;
 use egui::Rect;
 use snipefilm_edit::transitions::{self as trn, Alignment};
-use snipefilm_project::{Transition, TransitionId};
+use snipefilm_project::{ParamValue, Transition, TransitionId};
 use snipefilm_time::Tick;
 use serde_json::json;
 
@@ -112,6 +112,92 @@ fn settings(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId) {
 }
 
 fn settings_form(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId) {
+    let Some((x, ..)) = lookup(app, id) else { return };
+    let seq_name = app.session.state.active_sequence.and_then(|i| app.session.project.item(i)).map(|i| i.name.clone()).unwrap_or_default();
+    Text::new(format!("{seq_name} · {}", name_of(&x))).shade(Shade::Muted).show(ui);
+    Stack::new().fill().scroll(Scroll::vertical()).show(ui, |ui, _| fields(app, ui, id, "effectControls.transition"));
+}
+
+fn mosaic_tiles(x: &Transition) -> bool {
+    x.effect.effect == "mosaic_transition" && matches!(x.effect.param("grid").map(|p| &p.value), Some(ParamValue::Choice(1)))
+}
+
+/// Hide inactive rows without clearing their saved settings.
+fn mosaic_row(x: &Transition, param: &str) -> bool {
+    if !mosaic_tiles(x) {
+        return matches!(param, "grid" | "block_size" | "dissolve");
+    }
+    let wipe = match x.effect.param("wipe").map(|p| &p.value) {
+        Some(ParamValue::Choice(n)) => *n,
+        _ => 0,
+    };
+    match param {
+        "block_size" => false,
+        "dissolve" => wipe == 0,
+        "direction" => wipe == 1,
+        "center" => wipe == 2,
+        "overlap" | "variation" => wipe != 0,
+        "light_angle" | "light_strength" => x.effect.f64_at("relief", Tick::ZERO) > 0.0,
+        "tint_color" | "tint_variation" => x.effect.f64_at("tint_amount", Tick::ZERO) > 0.0,
+        "outline_color" | "outline_opacity" => x.effect.f64_at("outline_width", Tick::ZERO) > 0.0,
+        _ => true,
+    }
+}
+
+fn tile_actions(app: &mut SnipeFilmApp, ui: &mut egui::Ui, x: &Transition, key: &str) {
+    use std::hash::{BuildHasher, RandomState};
+    let mut set = |params| {
+        if let Err(error) = app.session.execute("sequence.setTransition", json!({"transition": x.id.0, "params": params})) {
+            app.ui.status = error.to_string();
+        }
+    };
+    if Button::new(tl!("Reset Tile Count")).automation_key(format!("{key}.resetCount")).show(ui).clicks > 0 {
+        set(json!({"tile_count": 8}));
+    }
+    if (mosaic_row(x, "tint_color") || mosaic_row(x, "outline_color"))
+        && Button::new(tl!("Randomize Colors")).automation_key(format!("{key}.randomizeColors")).show(ui).clicks > 0
+    {
+        let random = RandomState::new();
+        let mut params = json!({});
+        for name in ["tint_color", "outline_color"] {
+            if mosaic_row(x, name) {
+                let rgb = random.hash_one(name).to_le_bytes();
+                params[name] = json!([rgb[0], rgb[1], rgb[2]].map(|v| f32::from(v) / 255.0));
+            }
+        }
+        set(params);
+    }
+}
+
+fn name_of(x: &Transition) -> String {
+    x.effect.def().map_or(x.effect.effect.as_str(), |d| d.name).to_string()
+}
+
+/// The popup a right-click on a transition in the Timeline opens at `anchor`: its settings. Whether it stays open.
+pub(super) fn popup(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId, anchor: &Anchor) -> bool {
+    let Some((x, ..)) = lookup(app, id) else { return false };
+    let mut open = true;
+    let popover = Popover::new(tl!("Transition settings"), Bind::bound(&mut open))
+        .automation_key("timeline.transitionSettings")
+        .overlay(|overlay| overlay.anchor(anchor.clone()))
+        .least_width(LeastWidth::Popover);
+    let _ = popover.show(ui, |ui, _| {
+        Text::new(name_of(&x)).role(TypeRole::Title).show(ui);
+        if mosaic_tiles(&x) {
+            Stack::new().scroll(Scroll::vertical()).show(ui, |ui, _| fields(app, ui, id, "timeline.transitionSettings"));
+        } else {
+            fields(app, ui, id, "timeline.transitionSettings");
+        }
+    });
+    open
+}
+
+/// The settings of transition `id`, each applied as it changes, with the automation keys under `key`.
+fn fields(app: &mut SnipeFilmApp, ui: &mut egui::Ui, id: TransitionId, key: &'static str) {
+    use snipefilm_project::{
+        ParamValue::{Bool, Choice},
+        vtransition::{STRETCH_CUSTOM, cube_field, plateau_lift, plateau_step_field, repeated_roll},
+    };
     let Some((x, align, max_frames)) = lookup(app, id) else { return };
     let Some(seq) = app.session.active_sequence() else { return };
     let (rate, drop_frame) = (seq.settings.frame_rate.sane(), seq.settings.drop_frame);

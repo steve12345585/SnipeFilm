@@ -3,8 +3,13 @@
 //! turns the timecode into a field where Enter goes to the typed time and Escape cancels. The
 //! Timecode panel's marked-span rows read the span the marks give everywhere else.
 
-use crate::support::{Drive, builder, demo_session, driver, launch, start};
-use snipefilm_time::{FrameRate, parse_timecode};
+use crate::support::{Drive, bars_and_subclip, builder, demo_session, driver, launch, start};
+use egui_kittest::kittest::Queryable as _;
+use snipefilm_project::{ClipId, ItemId};
+use snipefilm_time::{FrameRate, Tick, TimeDisplay, format_time, parse_timecode};
+use snipefilm_ui_egui::SnipeFilmApp;
+use snipefilm_ui_egui::panels::panel_state::{TcMode, TcSource, TimecodeRow};
+use snipefilm_ui_egui::panels::timecode::row_text;
 use serde_json::json;
 
 driver!(Driver);

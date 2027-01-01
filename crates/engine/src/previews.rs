@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex, RwLock};
 
 use snipefilm_frame::{AudioBuffer, VideoFrame};
 use snipefilm_media::{FrameRequest, SharedSource};
-use snipefilm_project::{ItemId, Project};
+use snipefilm_project::{ItemId, Project, marked_end};
 use snipefilm_render::preview::{AudioSegment, Need, Segment, segment_at, video_segments};
 use snipefilm_time::{FrameRate, Tick, TimeRange};
 use serde::Serialize;
@@ -743,7 +743,7 @@ pub fn render(s: &mut Session, mode: RenderMode, p: &Value) -> Result<Value> {
     if wait || cfg!(target_arch = "wasm32") {
         run();
     } else {
-        std::thread::Builder::new().name("snipefilm-render-previews".into()).spawn(run).map_err(|e| EngineError::Other(e.to_string()))?;
+        crate::export_tools::spawn_job(s, id, "snipefilm-render-previews", run)?;
     }
     Ok(json!({"job": id, "segments": nseg, "frames": frames}))
 }
@@ -803,7 +803,7 @@ pub fn render_audio(s: &mut Session, p: &Value) -> Result<Value> {
                     }
                     let n = (g.first_sample + g.samples - pos).min(sr) as usize;
                     let buf = snipefilm_render::audio::mix_sequence(&project, q, pos, n, &provider);
-                    chunk.clear();
+                    floats.clear();
                     for i in 0..n {
                         floats.push(buf.channels[0][i]);
                         floats.push(buf.channels[buf.channels.len().min(2) - 1][i]);
@@ -860,7 +860,7 @@ pub fn render_audio(s: &mut Session, p: &Value) -> Result<Value> {
     if p.get("wait").and_then(Value::as_bool).unwrap_or(false) || cfg!(target_arch = "wasm32") {
         run();
     } else {
-        std::thread::Builder::new().name("snipefilm-render-audio".into()).spawn(run).map_err(|e| EngineError::Other(e.to_string()))?;
+        crate::export_tools::spawn_job(s, id, "snipefilm-render-audio", run)?;
     }
     Ok(json!({"job": id, "segments": nseg, "samples": total}))
 }

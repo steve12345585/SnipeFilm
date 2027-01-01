@@ -1,5 +1,6 @@
 //! Distort and Transform effects (geometry).
 
+use snipefilm_color::{linear_to_srgb, srgb_to_linear};
 use snipefilm_project::EffectInstance;
 use rayon::prelude::*;
 

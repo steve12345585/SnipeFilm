@@ -32,7 +32,7 @@ fn legacy_roundtrips_match_ordinary_migration() {
     }
 }
 
-fn current() -> Value {
+pub(super) fn current() -> Value {
     let loaded = snipefilm_format::decode(&fixture("v1-edit.fcproj")).unwrap();
     let mut doc: Value = serde_json::from_slice(&snipefilm_format::encode(&loaded.project, false)).unwrap();
     doc["extra"] = json!({"unknown":[null,{}]});

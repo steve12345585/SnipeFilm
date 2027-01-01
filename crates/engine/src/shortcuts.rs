@@ -7,8 +7,8 @@
 //! one panel (panel shortcuts apply while that panel has focus and override application ones).
 //!
 //! Built-in sets: **SnipeFilm Default** (each command's default plus the Premiere-default audit,
-//! see [`Shortcuts::audit`]), **Premiere Pro Compatible**, **Final Cut Pro Compatible** and
-//! **Avid Media Composer Compatible** ([`crate::shortcut_presets`]); each is the overrides that
+//! see [`Shortcuts::audit`]), **Premiere Pro Compatible**, **Final Cut Pro Compatible**,
+//! **Avid Media Composer Compatible** and the A/B/T edit preset ([`crate::shortcut_presets`]); each is the overrides that
 //! apply its table to the defaults.
 //!
 //! Files written by earlier versions (`active.json` and one `PresetFile` per custom set) are read

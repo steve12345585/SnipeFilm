@@ -5,7 +5,7 @@ use crate::support::{Drive, builder, driver, start};
 use craft::host::{Picked, ScriptedFiles};
 use craft::window::system::NoWindows;
 use snipefilm_engine::Session;
-use snipefilm_time::{FrameRate, Tick};
+use snipefilm_time::{FrameRate, Tick, TimeDisplay};
 use snipefilm_ui_egui::{
     SnipeFilmApp,
     dock::PanelKind,

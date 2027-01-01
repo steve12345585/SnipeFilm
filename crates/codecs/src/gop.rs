@@ -655,7 +655,8 @@ fn decode_pool() -> Option<&'static rayon::ThreadPool> {
 /// of them asking for a cache's lock while it holds this one: it waits on a plain thread instead.
 fn isolated<T: Send>(f: impl FnOnce() -> crate::Result<T> + Send) -> crate::Result<T> {
     let ctx = snipefilm_media::cancel::Context::current();
-    let job = move || ctx.run(f);
+    let resident = snipefilm_frame::wants_resident_nv12();
+    let job = move || snipefilm_frame::with_resident_nv12(resident, || ctx.run(f));
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(pool) = decode_pool() {
         if rayon::current_thread_index().is_none() {
@@ -837,7 +838,26 @@ impl GopCache {
         drop(st);
         // the raw planes serve the next decoded pictures once nothing else holds them
         snipefilm_frame::pool::recycle(t.frame);
-        done
+        Ok(done)
+    }
+
+    /// A device can disappear after a resident frame enters the GOP cache.
+    /// Re-decode that request with CPU-backed output and replace the failed entry.
+    fn recover_cpu(&self, t: &Taken, s: &dyn VideoSamples, target: i64, cause: &str) -> crate::Result<Arc<VideoFrame>> {
+        let n = s.count();
+        let i = s.sample_at(target.max(0)).or_else(|| (n > 0).then(|| n - 1)).ok_or_else(|| CodecError::Decode(cause.to_owned()))?;
+        log::warn!("Downloading the NVDEC picture failed, decoding again: {cause}");
+        let want_pts = s.pts(i);
+        let (recovered, tolerance) = snipefilm_frame::with_resident_nv12(false, || self.private_decode(s, i, want_pts, n))?;
+        let mut st = self.shared.state.lock().unwrap_or_else(PoisonError::into_inner);
+        // Keep both a cached stand-in and a later request's replacement under their own timestamps.
+        if recovered.pts == want_pts && want_pts == t.pts && st.frames.get(&t.pts).is_some_and(|f| Arc::ptr_eq(f, &t.frame)) {
+            let draft = st.drafts.contains(&t.pts);
+            // the picture it replaces may have come from an exact decoder
+            st.inexact |= tolerance;
+            self.store_finished(&mut st, t.pts, recovered.frame.clone(), draft);
+        }
+        Ok(recovered.frame)
     }
 
     /// The small-frame reserve may use the configured cache budget, but may never enlarge it.
@@ -997,6 +1017,7 @@ impl GopCache {
             return self.private_frame(s, i, want_pts, n);
         }
         let draft = snipefilm_media::cancel::draft();
+        let exact = snipefilm_media::cancel::exact();
         // Idle caches' decoders released below. Declared before the lock guard, so it is dropped
         // after the guard on every return path: dropping a decoder can block (a hardware session
         // waits for its frames in flight) and must not hold this cache's lock.
@@ -1005,6 +1026,13 @@ impl GopCache {
         let _decoding = DecodingGuard::enter(me);
         st.last_used = Instant::now();
         st.pin = want_pts;
+        if exact && st.inexact {
+            // An export never takes a picture from a decoder with a tolerance (#6446): what such
+            // a decoder cached goes, and so does the decoder.
+            released.extend(st.release_decoder(&self.shared.pool));
+            st.release_frames(&self.shared.pool, || true);
+            st.inexact = false;
+        }
         let background = snipefilm_media::cancel::background();
         if let Some(frame) = st.cached(want_pts, draft).cloned() {
             HITS.fetch_add(1, Ordering::Relaxed);

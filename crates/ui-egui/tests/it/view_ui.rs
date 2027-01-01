@@ -1,6 +1,6 @@
 //! View menu and monitor behavior, driven through the control channel.
 
-use crate::support::{Drive, builder, demo_session, driver, first_media_item, launch, shots_dir, start, with_shots};
+use crate::support::{Drive, builder, demo_session, driver, first_media_item, launch, painted_rects, shots_dir, start, with_shots};
 use snipefilm_ui_egui::control::ControlRequest;
 use serde_json::{Value, json};
 

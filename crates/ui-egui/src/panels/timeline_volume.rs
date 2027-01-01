@@ -7,8 +7,8 @@
 
 use craft::behavior::GestureId;
 use craft::timeline::ValueKey;
-use snipefilm_project::{Param, TrackItem};
-use snipefilm_time::Tick;
+use snipefilm_project::{ClipId, Param, ParamValue, TrackItem};
+use snipefilm_time::{FrameRate, Tick};
 
 use super::mixer::{FADER_RANGE, FADER_SCALE};
 use super::timeline::lines::{LineData, sampled};
@@ -153,7 +153,7 @@ fn levels_at(it: &TrackItem, playhead: Tick, rate: FrameRate) -> Vec<Level> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snipefilm_project::{ClipId, ItemId, Label};
+    use snipefilm_project::{ItemId, Label};
 
     fn clip(speed: f64, reverse: bool) -> TrackItem {
         TrackItem {

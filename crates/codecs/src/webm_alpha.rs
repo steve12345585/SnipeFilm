@@ -16,6 +16,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 use snipefilm_frame::{PixelData, VideoFrame};
+use snipefilm_matroska::{Codec, MkvFile, Sample};
 
 use crate::video::{DecodedFrame, VideoDecoder};
 

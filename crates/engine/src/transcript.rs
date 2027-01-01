@@ -1853,8 +1853,13 @@ pub fn commands() -> Vec<CommandSpec> {
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_AUDIO_CHUNK_BYTES, audio_chunk_frames, audio_chunk_frames_with_usize_limit};
+    use super::{
+        AudioSource, Basis, Channel, MAX_AUDIO_CHUNK_BYTES, RangeWork, TranscribeWork, audio_chunk_frames, audio_chunk_frames_with_usize_limit,
+        run_transcription,
+    };
+    use crate::transcript_long::Mode;
     use snipefilm_media::MediaSource as _;
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
     fn audio_chunks_fit_the_buffer_budget_for_wide_sources() {

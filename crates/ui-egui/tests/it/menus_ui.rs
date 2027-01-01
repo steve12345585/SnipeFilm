@@ -7,7 +7,8 @@
 use std::sync::mpsc::channel;
 use std::{cell::RefCell, rc::Rc};
 
-use crate::support::{Drive, build, builder, demo_session, disclosure_click, driver, start};
+use crate::support::{Drive, Launch, build, builder, demo_session, disclosure_click, driver, start};
+use snipefilm_engine::autosave::Preferences;
 use snipefilm_engine::project::ItemId;
 use snipefilm_ui_egui::SnipeFilmApp;
 use serde_json::{Value, json};

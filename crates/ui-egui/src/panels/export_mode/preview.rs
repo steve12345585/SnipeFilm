@@ -1,4 +1,4 @@
-use super::{CUSTOM, ExportUi, SnipeFilmApp, FrameKey, Scaling, Target, Tick, Value, export_params, format_bytes, is_export_busy, json, output_path};
+use super::{CUSTOM, ExportUi, SnipeFilmApp, FrameKey, Scaling, Target, Tick, Value, are_settings_locked, export_params, format_bytes, json, output_path};
 use egui::{Rect, vec2};
 use snipefilm_project::marked_end;
 
@@ -104,6 +104,7 @@ const VIDEO_BLACK: egui::Color32 = egui::Color32::BLACK;
 const SQUARE: f32 = 0.0;
 
 pub(super) fn preview_column(app: &mut SnipeFilmApp, ui: &mut egui::Ui, seq_id: snipefilm_engine::project::ItemId) {
+    use craft::theme::variant::Tone;
     use craft::ui::buttons::Button;
     use craft::ui::contract::{LeastWidth, Politeness, Props as _, RowAlign, Show as _, ShowContainer as _, clicked};
     use craft::ui::layout_components::{Row, Stack};

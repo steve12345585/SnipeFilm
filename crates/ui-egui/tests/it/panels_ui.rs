@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use crate::support::{Drive, Launch, builder, demo_session, driver, with_snapshots};
-use egui_kittest::kittest::Queryable;
+use crate::support::{Drive, Launch, builder, demo_session, driver, save_snapshot, with_snapshots};
+use egui_kittest::kittest::{By, Queryable};
 use snipefilm_engine::Session;
 use serde_json::{Value, json};
 
@@ -104,7 +104,8 @@ fn every_panel_opens_from_the_window_menu() {
 #[test]
 fn panel_menu_maximize_restores_and_an_empty_dock_reopens() {
     use snipefilm_ui_egui::dock::PanelKind;
-    let mut d = Driver::demo();
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Driver::open(crate::support::in_browser_dir(crate::support::demo_session(), dir.path()), crate::support::builder());
     let layout = d.app().ui.dock.clone();
     d.click("panel.menu.Program");
     assert_eq!(d.label("panel.menu.Program.maximize"), "Maximize Frame");
@@ -775,7 +776,7 @@ fn metadata_custom_name_edits_without_renaming_clip() {
     assert_eq!(d.app().session.project.item(item).unwrap().metadata["Name"], "original");
     d.snapshot("panels-metadata-custom", Some("metadata."));
     // Engine-visible identities remain separate from their display labels.
-    let fields = snipefilm_engine::panels::metadata_fields(&d.app().session.project, item);
+    let fields = snipefilm_engine::panels::metadata_fields(&d.app().session.project, item, String::from);
     assert!(fields.iter().any(|f| f.id == "Name" && f.value == name));
     assert!(fields.iter().any(|f| f.id == "metadata:Name" && f.value == "original"));
 }

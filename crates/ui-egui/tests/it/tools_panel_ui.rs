@@ -4,8 +4,9 @@
 use crate::support::{Drive, Launch, builder, demo_session, driver, with_snapshots};
 use craft::behavior::dock::{Node, SplitSize};
 use craft::behavior::flow::Axis;
-use egui::Rect;
+use egui::{Event, Modifiers, PointerButton, Rect};
 use snipefilm_ui_egui::dock::{Layout, PanelKind};
+use snipefilm_ui_egui::state::Tool;
 use serde_json::json;
 use std::path::Path;
 

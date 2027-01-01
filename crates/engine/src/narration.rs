@@ -392,9 +392,9 @@ pub(crate) fn spawn(s: &mut Session, job: crate::Job, wait: bool, name: &str, ru
     Ok(id)
 }
 
-type JobResult = std::sync::Mutex<Option<std::result::Result<snipefilm_export::Report, String>>>;
+pub(crate) type JobResult = std::sync::Mutex<Option<std::result::Result<snipefilm_export::Report, String>>>;
 
-fn finish(prog: &snipefilm_export::Progress, res: &JobResult, r: std::result::Result<String, String>, t0: web_time::Instant) {
+pub(crate) fn finish(prog: &snipefilm_export::Progress, res: &JobResult, r: std::result::Result<String, String>, t0: web_time::Instant) {
     use std::sync::atomic::Ordering;
     let secs = t0.elapsed().as_secs_f64();
     let r = match r {

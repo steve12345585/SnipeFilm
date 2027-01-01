@@ -298,7 +298,7 @@ pub fn big_sequence(s: &mut Session, item: ItemId, name: &str, seed: u64) -> (It
 }
 
 fn timeline_sequence(s: &mut Session, item: ItemId, name: &str, seed: u64, everyday: bool) -> (ItemId, usize) {
-    let dense = name == "Timeline" && std::env::var("SNIPEMOTION_BENCH_DENSE").as_deref() == Ok("1");
+    let dense = name == "Timeline" && std::env::var("SNIPEFILM_BENCH_DENSE").as_deref() == Ok("1");
     let (video, audio, per_track, source_size) = if dense {
         (12, 8, 500, (640, 360))
     } else if everyday {
@@ -427,10 +427,10 @@ impl Ui {
 /// Timeline UI frame time with a 1000-clip / 20-track sequence: the real app under
 /// `egui_kittest` (no window), per frame: app update (layout + painting), tessellation, and the
 /// wgpu render of the frame when a GPU adapter exists.
-/// Set SNIPEMOTION_BENCH_EVERYDAY=1 for a 200-clip, 8-track 1080p edit.
+/// Set SNIPEFILM_BENCH_EVERYDAY=1 for a 200-clip, 8-track 1080p edit.
 pub fn timeline(o: &Opts) -> Vec<Value> {
-    let dense = std::env::var("SNIPEMOTION_BENCH_DENSE").as_deref() == Ok("1");
-    let everyday = !dense && std::env::var("SNIPEMOTION_BENCH_EVERYDAY").as_deref() == Ok("1");
+    let dense = std::env::var("SNIPEFILM_BENCH_DENSE").as_deref() == Ok("1");
+    let everyday = !dense && std::env::var("SNIPEFILM_BENCH_EVERYDAY").as_deref() == Ok("1");
     let Some(path) = fixture(if everyday { "a1080.mp4" } else { "clip360.mp4" }) else {
         eprintln!("timeline: skipped (fixture unavailable)");
         return Vec::new();
@@ -443,7 +443,7 @@ pub fn timeline(o: &Opts) -> Vec<Value> {
         let item = playback::import(&mut s, &path);
         let (_, clips) = timeline_sequence(&mut s, item, "Timeline", 7, everyday);
         // Export the identical generated project for native desktop checks.
-        if let Ok(path) = std::env::var("SNIPEMOTION_BENCH_SAVE_PROJECT") {
+        if let Ok(path) = std::env::var("SNIPEFILM_BENCH_SAVE_PROJECT") {
             assert!(!std::path::Path::new(&path).exists(), "choose a new benchmark output path");
             s.execute("file.saveAs", json!({"path": path})).expect("save generated timeline");
             return rows;
@@ -488,7 +488,7 @@ pub fn timeline(o: &Opts) -> Vec<Value> {
                 ui.frame();
                 std::thread::sleep(Duration::from_millis(5));
             }
-            if std::env::var_os("SNIPEMOTION_BENCH_WARM").is_some() && view.starts_with("fit:") {
+            if std::env::var_os("SNIPEFILM_BENCH_WARM").is_some() && view.starts_with("fit:") {
                 for _ in 0..8 {
                     let sample = ui.idle();
                     eprintln!("warming {sample}");
@@ -582,7 +582,7 @@ pub fn timeline(o: &Opts) -> Vec<Value> {
                 eprintln!("dragged clip {}, selected={}", id.0, ui.harness.state().session.state.selection.contains(&id));
             }
             eprintln!("timeline {view}: update p50 {:.2} ms, p95 {:.2} ms", pct(&upd, 0.5), pct(&upd, 0.95));
-            let idle = if std::env::var_os("SNIPEMOTION_BENCH_IDLE").is_some() && view.starts_with("fit:") && !gpu { Some(ui.idle()) } else { None };
+            let idle = if std::env::var_os("SNIPEFILM_BENCH_IDLE").is_some() && view.starts_with("fit:") && !gpu { Some(ui.idle()) } else { None };
             rows.push(json!({
                 "tiles":ui.harness.state().ui.timeline.show_thumbnails, "idle":idle, "input_hooks_per_step":1,
                 "registered_clip_nodes": visible, "volume_keys":if dense {12000} else {0}, "view": view, "clips": clips, "frames": frames, "gpu": gpu,

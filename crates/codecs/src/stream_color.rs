@@ -8,8 +8,10 @@
 //! what the container signals, which wins. Where neither says, a Dolby Vision record still names
 //! the base layer ([`base_layer_color`]).
 
+use craft_media::dolby_vision::{BaseLayer, DolbyVisionSummary};
+use snipefilm_bitstream::BitReader;
 use snipefilm_color::{ColorAssumed, ColorInfo, Matrix, Range, Transfer};
-use snipefilm_isobmff::{AvcConfig, CodecConfig, HevcConfig};
+use snipefilm_isobmff::{AvcConfig, CodecConfig, DolbyVisionConfig, HevcConfig, SampleEntry};
 
 use crate::video::primaries_from_code;
 
@@ -55,20 +57,126 @@ pub fn from_codec_config(codec: &CodecConfig) -> Option<ColorCodes> {
     }
 }
 
-fn avc(c: &AvcConfig) -> Option<ColorCodes> {
-    // NAL header byte: nal_unit_type 7 is an SPS
-    let nal = c.sps.iter().find(|n| n.first().is_some_and(|h| h & 0x1f == 7))?;
-    let sps = craft_video::h264::decode::params::Sps::parse(&snipefilm_bitstream::unescape_rbsp(nal.get(1..)?)).ok()?;
-    let v = sps.vui?;
-    Some(ColorCodes { primaries: v.colour_primaries, transfer: v.transfer_characteristics, matrix: v.matrix_coefficients, full_range: Some(v.full_range) })
+fn avc_sets(c: &AvcConfig) -> impl Iterator<Item = &[u8]> {
+    c.sps.iter().chain(&c.pps).map(Vec::as_slice)
 }
 
-fn hevc(c: &HevcConfig) -> Option<ColorCodes> {
-    // two-byte NAL header: nal_unit_type 33 is an SPS (whatever array the record files it under)
-    let nal = c.arrays.iter().flat_map(|a| &a.nalus).find(|n| n.first().is_some_and(|h| (h >> 1) & 0x3f == 33))?;
-    let sps = craft_video::hevc::decode::params::Sps::parse(&snipefilm_bitstream::unescape_rbsp(nal.get(2..)?)).ok()?;
-    let v = sps.vui?;
-    Some(ColorCodes { primaries: v.colour_primaries, transfer: v.transfer_characteristics, matrix: v.matrix_coefficients, full_range: Some(v.full_range) })
+fn hevc_sets(c: &HevcConfig) -> impl Iterator<Item = &[u8]> {
+    c.arrays.iter().flat_map(|a| &a.nalus).map(Vec::as_slice)
+}
+
+/// The colour the first SPS in an H.264 Annex B access unit signals (in-band parameter sets, as
+/// MXF carries them): `None` when the unit has no SPS, or its SPS has no VUI.
+pub fn from_avc_access_unit(au: &[u8]) -> Option<ColorCodes> {
+    first_sps_color(snipefilm_bitstream::annexb_nals(au).into_iter().filter_map(avc_unit))
+}
+
+/// What leads from a picture to its colour, as an H.264 or HEVC NAL unit states it.
+enum Unit {
+    Sps { id: u32, color: Option<ColorCodes> },
+    Pps { id: u32, sps_id: u32 },
+    Slice { pps_id: u32 },
+}
+
+/// `None` for a unit that leads nowhere and for a damaged one.
+fn avc_unit(nal: &[u8]) -> Option<Unit> {
+    let (header, rest) = nal.split_first()?;
+    // nal_unit_type
+    match header & 0x1f {
+        7 => {
+            let sps = craft_video::h264::decode::params::Sps::parse(&snipefilm_bitstream::unescape_rbsp(rest)).ok()?;
+            let color = sps.vui.map(|v| ColorCodes {
+                primaries: v.colour_primaries,
+                transfer: v.transfer_characteristics,
+                matrix: v.matrix_coefficients,
+                full_range: Some(v.full_range),
+            });
+            Some(Unit::Sps { id: sps.id, color })
+        }
+        8 => pps(rest),
+        1 | 5 => {
+            let start = rbsp_start(rest);
+            let mut r = BitReader::new(&start);
+            let _first_mb_in_slice = r.read_ue().ok()?;
+            let _slice_type = r.read_ue().ok()?;
+            Some(Unit::Slice { pps_id: r.read_ue().ok()? })
+        }
+        _ => None,
+    }
+}
+
+/// As [`avc_unit`], for HEVC.
+fn hevc_unit(nal: &[u8]) -> Option<Unit> {
+    let (&[high, low], rest) = nal.split_first_chunk()?;
+    // nuh_layer_id: the decoder skips what isn't the base layer's, as a spatial video's other eye
+    if (high & 1, low >> 3) != (0, 0) {
+        return None;
+    }
+    // nal_unit_type
+    match (high >> 1) & 0x3f {
+        33 => {
+            let sps = craft_video::hevc::decode::params::Sps::parse(&snipefilm_bitstream::unescape_rbsp(rest)).ok()?;
+            let color = sps.vui.map(|v| ColorCodes {
+                primaries: v.colour_primaries,
+                transfer: v.transfer_characteristics,
+                matrix: v.matrix_coefficients,
+                full_range: Some(v.full_range),
+            });
+            Some(Unit::Sps { id: sps.id, color })
+        }
+        34 => pps(rest),
+        kind @ (0..=9 | 16..=21) => {
+            let start = rbsp_start(rest);
+            let mut r = BitReader::new(&start);
+            let _first_slice_segment_in_pic = r.read_flag().ok()?;
+            // a random access picture also has no_output_of_prior_pics_flag
+            if kind >= 16 {
+                r.read_flag().ok()?;
+            }
+            Some(Unit::Slice { pps_id: r.read_ue().ok()? })
+        }
+        _ => None,
+    }
+}
+
+/// A PPS starts with its own id and its SPS's, in H.264 and HEVC.
+fn pps(payload: &[u8]) -> Option<Unit> {
+    let start = rbsp_start(payload);
+    let mut r = BitReader::new(&start);
+    Some(Unit::Pps { id: r.read_ue().ok()?, sps_id: r.read_ue().ok()? })
+}
+
+/// Enough of a unit's payload for the ids it starts with, so that a large slice isn't copied.
+fn rbsp_start(payload: &[u8]) -> Vec<u8> {
+    snipefilm_bitstream::unescape_rbsp(payload.get(..32).unwrap_or(payload))
+}
+
+fn first_sps_color(mut units: impl Iterator<Item = Unit>) -> Option<ColorCodes> {
+    units.find_map(|unit| if let Unit::Sps { color, .. } = unit { Some(color) } else { None })?
+}
+
+/// The colour of the SPS that the first picture among these units decodes with, `Some(None)` where
+/// that SPS states none, and `None` where the units lead to no SPS. A decoder keeps the parameter sets
+/// by id, each in place of the one before it; a slice names its PPS, and that names the SPS. Where the
+/// units end before a slice, the last SPS is the best guess.
+fn first_picture_color(units: impl Iterator<Item = Unit>) -> Option<Option<ColorCodes>> {
+    // the codecs have no more ids than these
+    let (mut sps_colors, mut pps_sps_ids) = ([None; 32], [None; 256]);
+    let mut last = None;
+    for unit in units {
+        match unit {
+            Unit::Sps { id, color } => {
+                *sps_colors.get_mut(id as usize)? = Some(color);
+                last = Some(color);
+            }
+            Unit::Pps { id, sps_id } => *pps_sps_ids.get_mut(id as usize)? = Some(sps_id),
+            Unit::Slice { pps_id } => {
+                let sps_id: u32 = (*pps_sps_ids.get(pps_id as usize)?)?;
+                return *sps_colors.get(sps_id as usize)?;
+            }
+        }
+    }
+    last
 }
 
 fn av1(config_obus: &[u8]) -> Option<ColorCodes> {
@@ -252,13 +360,13 @@ pub fn add_base_layer(sources: &mut Vec<ColorCodes>, record: Option<DolbyVisionS
 }
 
 /// Colour from the code points a file signals, most authoritative first (the container's colour
-/// box, then the bitstream's): the matrix, transfer, primaries and range each come from the first
-/// source that signals a value we know. What no source signals keeps the defaults: the matrix by
-/// frame size ([`snipefilm_frame::default_matrix`]: BT.601 for SD, BT.709 otherwise), BT.709
-/// transfer and primaries, limited range.
+/// box, then the bitstream's, then a Dolby Vision record's): the matrix, transfer, primaries and
+/// range each come from the first source that signals a value we know. What no source signals keeps
+/// the defaults: the matrix by frame size ([`snipefilm_frame::default_matrix`]: BT.601 for SD,
+/// BT.709 otherwise), BT.709 transfer and primaries, limited range.
 pub fn resolve(width: u32, height: u32, sources: &[ColorCodes]) -> ColorInfo {
     let mut c = ColorInfo { matrix: snipefilm_frame::default_matrix(width, height), ..ColorInfo::REC709 };
-    if let Some(m) = sources.iter().find_map(|s| Matrix::from_code(s.matrix)) {
+    if let Some((m, _)) = selected_matrix(sources) {
         c.matrix = m;
     }
     if let Some(t) = sources.iter().find_map(|s| Transfer::from_code(s.transfer)) {
@@ -273,8 +381,7 @@ pub fn resolve(width: u32, height: u32, sources: &[ColorCodes]) -> ColorInfo {
     c
 }
 
-/// Which values [`resolve`] takes from its defaults for `sources`: those no source signals with a
-/// code point SnipeFilm knows.
+/// Which fields are defaults or approximations in the resolved colour.
 pub fn assumed(sources: &[ColorCodes]) -> ColorAssumed {
     ColorAssumed {
         matrix: selected_matrix(sources).is_none_or(|(_, approximate)| approximate),

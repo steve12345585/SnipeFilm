@@ -118,12 +118,23 @@ fn lock(path: &Path, held: &[Handle], waiting: impl FnOnce()) -> Result<Option<H
 pub fn for_save(a: &Args) -> Vec<Handle> {
     let Some(project) = saved_in_place(a).unwrap_or_else(|e| crate::fail(e)) else { return Vec::new() };
     let shown = project.display();
-    let waiting = || crate::diag(format_args!("snipefilm-cli: waiting for another run saving {shown}"));
-    match lock(project, waiting) {
-        Ok(file) => Some(file),
-        Err(e) => {
-            crate::diag(format_args!("snipefilm-cli: warning: can't lock {shown} ({e}); another run saving it now could overwrite these edits"));
-            None
+    let mut locks = Vec::new();
+    for name in lock_names(project) {
+        let file = lock_path(&name);
+        let waiting = || crate::diag(format_args!("snipefilm-cli: waiting for another run saving {shown}"));
+        match lock(&file, &locks, waiting) {
+            Ok(Some(handle)) => {
+                locks.push(handle);
+                break;
+            }
+            Ok(None) => break,
+            Err(LockError::Open(e)) => crate::fail(format_args!(
+                "can't open the lock file {} ({e}), so this run can't take turns with others saving {shown}; nothing was saved",
+                file.display()
+            )),
+            Err(LockError::Lock(e)) => {
+                crate::diag(format_args!("snipefilm-cli: warning: can't lock {} ({e}); another run saving it now could overwrite these edits", file.display()))
+            }
         }
     }
     locks

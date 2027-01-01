@@ -173,9 +173,8 @@ fn output_file_name(ex: &ExportUi) -> String {
 
 /// Full output path of the current settings.
 pub fn output_path(ex: &ExportUi) -> String {
-    let name = if ex.file_name.trim().is_empty() { "Export" } else { ex.file_name.trim() };
     let dir = snipefilm_engine::export_tools::expand_home(ex.location.trim());
-    let file = format!("{name}.{}", ex.settings.extension());
+    let file = output_file_name(ex);
     if dir.is_empty() { file } else { std::path::Path::new(&dir).join(file).to_string_lossy().to_string() }
 }
 
@@ -190,6 +189,20 @@ pub fn export_params(app: &SnipeFilmApp) -> Value {
     p
 }
 
+/// [`snipefilm_engine::export_tools::default_export_dir`], worked out again only when the
+/// preference or the project path changes (it can stat `~/Movies`, and this runs every frame).
+pub(crate) fn default_dir(app: &mut SnipeFilmApp) -> std::path::PathBuf {
+    let key = (app.session.prefs.general.default_output_folder.clone(), app.session.path.clone());
+    if let Some((cached, dir)) = &app.ui.export.default_dir
+        && *cached == key
+    {
+        return dir.clone();
+    }
+    let dir = snipefilm_engine::export_tools::default_export_dir(&app.session);
+    app.ui.export.default_dir = Some((key, dir.clone()));
+    dir
+}
+
 fn sync_sequence(app: &mut SnipeFilmApp) {
     let Some(seq) = app.session.state.active_sequence else { return };
     if app.ui.export.for_sequence != Some(seq.0) || app.ui.export.file_name.is_empty() {
@@ -197,8 +210,9 @@ fn sync_sequence(app: &mut SnipeFilmApp) {
             snipefilm_engine::export_tools::file_safe(&app.session.project.item(seq).map(|i| i.name.clone()).unwrap_or_else(|| "Sequence".into()));
         app.ui.export.for_sequence = Some(seq.0);
     }
-    if app.ui.export.location.is_empty() {
-        app.ui.export.location = snipefilm_engine::export_tools::default_export_dir(&app.session).to_string_lossy().to_string();
+    if app.ui.export.location_uses_default || app.ui.export.location.trim().is_empty() {
+        app.ui.export.location = default_dir(app).to_string_lossy().into_owned();
+        app.ui.export.location_uses_default = true;
     }
     // As Premiere does: a sequence with In/Out marks exports that range unless another is chosen.
     // Only when the sequence or its marks change, so a Range picked by hand (or `ui.set`) stays.
@@ -210,8 +224,16 @@ fn sync_sequence(app: &mut SnipeFilmApp) {
     }
 }
 
+/// Export and Quick Export wait for the queue: two encodes at once would compete for the machine.
 pub(super) fn is_export_busy(app: &SnipeFilmApp) -> bool {
     crate::jobs::running_export(app).is_some() || app.session.export_queue.is_active()
+}
+
+/// The settings, the range and Send to Queue lock only while an Export runs (#2670). A queued
+/// item keeps its own copy of the settings and the project, so more can be queued while the queue
+/// encodes (#4040).
+pub(super) fn are_settings_locked(app: &SnipeFilmApp) -> bool {
+    crate::jobs::running_export(app).is_some()
 }
 
 pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui) {

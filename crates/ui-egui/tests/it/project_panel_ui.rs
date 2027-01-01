@@ -12,6 +12,7 @@
 use std::sync::mpsc::channel;
 
 use crate::support::{Drive, Launch, builder, current_crumb, demo_footage, demo_session, disclosure_click, driver, f32x4, snapshot_dir, with_snapshots};
+use egui_kittest::kittest::{NodeT, Queryable};
 use snipefilm_engine::Session;
 use snipefilm_engine::project_panel::{FREEFORM_POS, FREEFORM_STACK, ViewMode};
 use snipefilm_project::{BinEntry, ItemId};

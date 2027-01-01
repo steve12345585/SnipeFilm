@@ -31,7 +31,16 @@ fn pairs(values: &[(&str, &'static str)]) -> Vec<(String, craft::ui::runtime::en
 /// Open the Project Settings dialog the menu item `menu_id` names.
 pub(crate) fn open(app: &mut SnipeFilmApp, ctx: &egui::Context, menu_id: &str) -> Result<Value, String> {
     let settings = app.session.project.settings.clone();
-    let general = app.session.execute("file.projectSettings.general", json!({})).map_err(|e| e.to_string())?;
+    let mut general = app.session.execute("file.projectSettings.general", json!({})).map_err(|e| e.to_string())?;
+    // Show the same choice as Sequence Settings, including after a sequence-only change.
+    let document_epoch = app.session.document_epoch;
+    let revision = app.session.revision;
+    let sequence = app.session.state.active_sequence;
+    let (original_display, formats) = match app.session.active_sequence() {
+        Some(seq) => (seq.settings.display, TimeDisplay::VIDEO.as_slice()),
+        None => (settings.video_display, TimeDisplay::ALL.as_slice()),
+    };
+    general["videoDisplay"] = json!(original_display.label());
     let scratch = snipefilm_engine::project_tools::scratch_paths(&app.session);
     let ingest = serde_json::to_value(&settings.ingest).unwrap_or_default();
     let mut fields = DialogFields::new();
@@ -80,7 +89,7 @@ pub(crate) fn open(app: &mut SnipeFilmApp, ctx: &egui::Context, menu_id: &str) -
             choice(
                 "videoDisplay",
                 tl!("Display Format"),
-                pairs(&snipefilm_time::TimeDisplay::ALL.iter().map(|t| (t.label(), crate::i18n::t(t.label()))).collect::<Vec<_>>()),
+                pairs(&formats.iter().map(|t| (t.label(), crate::i18n::t(t.label()))).collect::<Vec<_>>()),
                 &general["videoDisplay"],
             ),
             Param::section(tl!("Audio")),
@@ -176,6 +185,10 @@ struct ProjectSettingsForm {
 
 impl FormOwner for ProjectSettingsForm {
     fn accept(&mut self, app: &mut SnipeFilmApp, _: &egui::Context, result: &ParamResult) -> Accepted {
+        // Sequence IDs can repeat across projects. Refuse before writing any settings.
+        if self.document_epoch != app.session.document_epoch {
+            return Accepted::Refused(tl!("The project changed. Cancel and open Project Settings again.").into());
+        }
         let fields = &result.fields;
         let text = |key| fields.text(key).unwrap_or_default();
         let display_changed = self.original_display.label() != text("videoDisplay");

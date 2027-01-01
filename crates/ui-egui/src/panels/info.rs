@@ -5,7 +5,7 @@ use craft::ui::display::{Divider, Elide, Text};
 use craft::ui::form::{Field, FieldGroup};
 use craft::ui::layout_components::Stack;
 use craft::ui::runtime::env::with_env;
-use snipefilm_time::{TimeDisplay, format_time};
+use snipefilm_time::format_time;
 
 use crate::SnipeFilmApp;
 
@@ -21,7 +21,12 @@ fn clip_names(tracks: &[snipefilm_project::Track], at: snipefilm_time::Tick) -> 
 
 /// Shows the selected item's metadata, sequence and UI statistics.
 pub fn show(app: &mut SnipeFilmApp, ui: &mut egui::Ui) {
-    let item = super::metadata::target(app).and_then(|id| app.session.project.item(id)).cloned();
+    let target = super::metadata::target(app);
+    let item = target.and_then(|id| app.session.project.item(id));
+    // A subclip has no media of its own: its rows describe the media its chain of subclips ends in, as the Metadata
+    // panel's do. Its Duration reads at that media's rate too; a subclip item's own rate is the default.
+    let media = target.and_then(|id| app.session.project.resolve_media(id)).map(|(_, media, _)| media);
+    let rate = target.map(|id| app.session.project.item_rate(id)).unwrap_or_default();
     let sequence = app.session.active_sequence();
     Stack::new().fill().pad(Pad::Regular).scroll(Scroll::vertical()).show(ui, |ui, _| {
         // One group holds every block, so their captions share one column, and the values stand in a column of their

@@ -2,7 +2,9 @@
 //! sorting, view presets, Freeform positions / stacks / arrangements (undoable, saved with the
 //! project) and bin renames.
 
-use snipefilm_project::{BinEntry, ItemId, ItemKind};
+use std::sync::Arc;
+
+use snipefilm_project::{BinEntry, ItemId, ItemKind, MediaClip, MediaRef};
 use serde_json::{Value, json};
 
 use crate::Session;

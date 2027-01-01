@@ -43,6 +43,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 craft-image-codecs = { workspace = true, features = ["avif-decode"] }
 
 [dev-dependencies]
+craft-zip = { workspace = true }
 snipefilm-testkit = { workspace = true }
 snipefilm-dng = { workspace = true, features = ["writer", "serde"] }
 serde_json = { workspace = true }

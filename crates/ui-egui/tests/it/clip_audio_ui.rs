@@ -5,7 +5,10 @@
 //! With `SNIPEFILM_UI_SHOTS=<dir>` the tests also render the UI with wgpu and write PNGs there.
 
 use crate::support::{Drive, Launch, builder, demo_session, driver, reveal_in_effect_controls, save_shot, with_shots};
+use egui::accesskit::Role;
+use egui_kittest::kittest::Queryable;
 use snipefilm_project::{ClipId, TrackItem};
+use snipefilm_ui_egui::i18n;
 use serde_json::json;
 
 driver!(Driver);

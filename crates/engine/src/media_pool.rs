@@ -16,7 +16,11 @@
 //! - Media that can't be opened (missing, unreadable) or was made offline renders the offline
 //!   slate ([`snipefilm_render::offline`]) instead of failing; the reason is kept for the UI. So
 //!   do the frames of a file that opens but whose picture SnipeFilm cannot decode (a codec or
-//!   profile without a decoder).
+//!   profile without a decoder), and every frame of one whose picture it decodes but can't show
+//!   right (Dolby Vision profile 5, [`crate::dolby_vision::refusal`]), whose reason is kept as
+//!   the file is opened. The sound of both still plays. A frame of a source kept from before the
+//!   item changed still shows its slate, but the item's own record is the current source's to
+//!   write ([`SourceState::bound`]): a replacement that cleared it stays cleared.
 //! - With proxies enabled ([`MediaPool::set_use_proxies`]) items with an attached proxy are read
 //!   from it, unless it is missing, unreadable or stale ([`MediaClip::proxy_is_stale`], decided
 //!   from the project alone). Proxy frames are smaller; the source still reports the
@@ -41,8 +45,8 @@ use snipefilm_frame::{AudioBuffer, VideoFrame};
 use snipefilm_media::generators::GeneratorSource;
 use snipefilm_media::raw::RawSettings;
 use snipefilm_media::sequence::ImageSequenceRate;
-use snipefilm_media::{FrameRequest, MediaError, MediaInfo, MediaSource, Opener, SharedSource};
-use snipefilm_project::{ItemId, MediaClip, MediaRef, Project};
+use snipefilm_media::{FrameRequest, MediaError, MediaInfo, MediaSource, Opener, SharedReader, SharedSource};
+use snipefilm_project::{FileRecord, FileStamp, ItemId, MediaClip, MediaRef, Project};
 use snipefilm_render::offline::OfflineReason;
 
 use crate::Services;
@@ -344,6 +348,22 @@ fn image_sequence_source(first: &str, services: &dyn Services, rate: ImageSequen
             }
             Arc::new(move |p: &str| files.get(p).map(|b| b.to_vec()).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, p.to_string())))
         }
+    };
+    let loader: snipefilm_media::sequence::FrameLoader = match read {
+        // the source's first load is the first frame, as it opens; every later one reads the file
+        Some(read) => {
+            let read = Mutex::new(Some(read));
+            let file = first.to_string();
+            Arc::new(move |p: &str| {
+                // only the file the bytes were read from gets them: `first`, which the frames always start with
+                let taken = if p == file { read.lock().unwrap_or_else(PoisonError::into_inner).take() } else { None };
+                match taken {
+                    Some(bytes) => Ok(bytes),
+                    None => loader(p),
+                }
+            })
+        }
+        None => loader,
     };
     Ok(Arc::new(snipefilm_media::sequence::ImageSequenceSource::with_rate(name, frames, rate, loader)?))
 }
@@ -714,10 +734,27 @@ impl MediaPool {
     /// Read and open a file through `services` (through its random-access reader when the host
     /// has one: containers then read only their index now and samples on demand).
     pub fn open_file(&self, path: &str, services: &dyn Services) -> Result<SharedSource, MediaError> {
-        let io = |e: std::io::Error| if e.kind() == std::io::ErrorKind::NotFound { MediaError::Offline(e.to_string()) } else { MediaError::Io(e.to_string()) };
-        if let Some(r) = services.reader(path) {
-            let openers = self.openers.read().unwrap_or_else(PoisonError::into_inner).clone();
-            return snipefilm_media::reader::open_reader(&file_name(path), r.map_err(io)?, &snipefilm_codecs::reader_openers(), &openers);
+        self.open_input(path, Input::open(path, services)?)
+    }
+
+    /// [`Self::open_file`], and what the source reads ([`Input::record`]): the record of a file the
+    /// app reads anew (an import, the watcher, a relink, a job's copy) comes from the very open the
+    /// source reads, never from another look at its path. The source is opened first, so a file
+    /// that opens is never refused for its identity alone where `identify` lets it be unknown.
+    pub(crate) fn open_file_recorded(&self, path: &str, services: &dyn Services, identify: Identify) -> Result<(SharedSource, FileRecord), MediaError> {
+        let input = Input::open(path, services)?;
+        let src = self.open_input(path, input.clone())?;
+        Ok((src, input.record(identify)?))
+    }
+
+    /// Open `input`, the file `path` as the host gives it.
+    pub(crate) fn open_input(&self, path: &str, input: Input) -> Result<SharedSource, MediaError> {
+        match input.bytes {
+            Bytes::Reader(r) => {
+                let openers = self.openers.read().unwrap_or_else(PoisonError::into_inner).clone();
+                snipefilm_media::reader::open_reader(&file_name(path), r, &snipefilm_codecs::reader_openers(), &openers)
+            }
+            Bytes::Whole(bytes) => self.open_bytes(&file_name(path), bytes),
         }
     }
 
@@ -740,10 +777,7 @@ impl MediaPool {
     /// original audio used when a proxy has fewer streams. This is for stable resume identities.
     pub fn audio_source_path(&self, p: &Project, item: ItemId, services: &dyn Services) -> Option<String> {
         let (root, media, _) = p.resolve_media(item)?;
-        if self.use_proxies()
-            && !media.offline
-            && !snipefilm_media::still::dng::is_camera_raw(&media.info)
-            && let Some(MediaRef::File { path }) = &media.proxy
+        if let Some(path) = proxy_in_use(media, self.use_proxies())
             && self.proxy_source(root, path, media, services).is_some()
             && let Some((_, _, audio_path)) = self.proxies.read().unwrap_or_else(PoisonError::into_inner).get(&root)
         {
@@ -821,11 +855,7 @@ impl MediaPool {
     fn resolve(&self, p: &Project, item: ItemId, services: &dyn Services, proxies: bool) -> Option<SharedSource> {
         let (item, m, _) = p.resolve_media(item)?;
         let it = p.item(item)?;
-        // a proxy of camera raw footage has the Source Settings of the day it was made baked in
-        if proxies
-            && !m.offline
-            && !snipefilm_media::still::dng::is_camera_raw(&m.info)
-            && let Some(MediaRef::File { path }) = &m.proxy
+        if let Some(path) = proxy_in_use(m, proxies)
             && let Some(s) = self.proxy_source(item, path, m, services)
         {
             return Some(s);
@@ -908,57 +938,79 @@ impl MediaPool {
             if self.commit(item, seen, CachedSource { key: key.clone(), source: src.clone(), reopened_for: None }, offline) {
                 return Some(src);
             }
-        };
-        let src: SharedSource = match &m.media {
-            MediaRef::Generator(g) => {
-                let v = m.info.video.as_ref();
-                let (w, h, r) = v.map(|v| (v.width, v.height, v.frame_rate)).unwrap_or((1920, 1080, Default::default()));
-                Arc::new(GeneratorSource::new(g.clone(), w, h, r, m.info.duration).with_name(&it.name))
-            }
-            MediaRef::File { path } if m.offline => {
-                self.set_offline(item, OfflineReason::MadeOffline, path, "made offline");
-                Arc::new(SlateSource::new(m.info.clone(), &file_name(path), OfflineReason::MadeOffline))
-            }
-            // Develop the refreshed or relinked file on first use. A numbered sequence still
-            // needs its own opener.
-            MediaRef::File { .. }
-                if m.info.kind != snipefilm_media::MediaKind::ImageSequence
-                    && let Some(opened) = reopened_file
-                    && let Some(raw) = &m.interpret.raw
-                    && let Some(developed) = opened.with_raw_settings(raw) =>
-            {
-                self.offline.write().unwrap_or_else(PoisonError::into_inner).remove(&item);
-                developed
-            }
-            MediaRef::File { path } => match self.follow_media(path).and_then(|file| {
-                if m.info.kind == snipefilm_media::MediaKind::ImageSequence {
-                    // The stored native rate is the effective playback rate chosen at import.
-                    // A sequence reference without a video description still uses embedded timing.
-                    let rate =
-                        m.info.video.as_ref().map_or(ImageSequenceRate::MetadataOr(Default::default()), |video| ImageSequenceRate::Override(video.frame_rate));
-                    open_image_sequence_with_rate(&file, services, rate, &it.name)
-                } else {
-                    self.open_file(&file, services)
-                }
-            }) {
-                Ok(s) => {
-                    self.offline.write().unwrap_or_else(PoisonError::into_inner).remove(&item);
-                    self.unsupported_as_slate(item, path, with_item_raw_settings(s, m, path))
-                }
-                Err(_) if snipefilm_media::pending::is_set() => {
-                    // the host is still fetching the file's bytes: show the slate for now, retry later
-                    return Some(Arc::new(SlateSource::new(m.info.clone(), &file_name(path), OfflineReason::Missing)));
-                }
-                Err(e) => {
-                    log::warn!("media offline: {path}: {e}");
-                    let reason = if matches!(e, MediaError::Offline(_)) { OfflineReason::Missing } else { OfflineReason::Unreadable };
-                    self.set_offline(item, reason, path, &e.to_string());
-                    Arc::new(SlateSource::new(m.info.clone(), &file_name(path), reason))
-                }
-            },
-        };
-        self.insert_keyed(item, key, src.clone());
-        Some(src)
+        }
+    }
+
+    /// Open `file`, the file of media `m` (named `name`), as the pool reads it.
+    fn open_media_file(&self, m: &MediaClip, file: &str, name: &str, services: &dyn Services) -> Result<SharedSource, MediaError> {
+        if m.info.kind == snipefilm_media::MediaKind::ImageSequence {
+            open_image_sequence_with_rate(file, services, sequence_rate(m), name)
+        } else {
+            self.open_file(file, services)
+        }
+    }
+
+    /// [`Self::open_media_file`], and what the opened source reads ([`Input::record`]): the file
+    /// opened by the opener its kind needs, as the pool opens it, so a sequence stays a sequence
+    /// at its rate. An image sequence reads each frame's file as it is shown, so what it reads is a
+    /// read of its first frame now, the file its item names.
+    pub(crate) fn open_recorded(
+        &self,
+        m: &MediaClip,
+        file: &str,
+        name: &str,
+        services: &dyn Services,
+        identify: Identify,
+    ) -> Result<(SharedSource, FileRecord), MediaError> {
+        if m.info.kind == snipefilm_media::MediaKind::ImageSequence {
+            // the first frame is decoded from the read the record is of, so the two describe the same bytes (#5863)
+            let input = Input::open(file, services)?;
+            // a host without lasting file access (the web) reads its files whole, within its limit
+            let max = if services.file_loader().is_none() { WHOLE_READ_MAX } else { u64::MAX };
+            let (record, first) = (input.record(identify)?, input.whole(max)?);
+            #[cfg(test)]
+            run_seam(&AFTER_SEQUENCE_READ);
+            return Ok((image_sequence_source(file, services, sequence_rate(m), name, Some(first))?, record));
+        }
+        self.open_file_recorded(file, services, identify)
+    }
+
+    /// The last change any item's source saw. A job takes it with its copy of the project: what the
+    /// job opens later is the item's own only while the item hasn't changed since
+    /// ([`Self::generation_as_of`]).
+    pub(crate) fn last_change(&self) -> u64 {
+        self.sources.read().unwrap_or_else(PoisonError::into_inner).last
+    }
+
+    /// A copy of `item`'s file for a job that makes a file from it (a proxy, a transcode), and
+    /// what the copy reads: the stamp and identity of the very file it opened, read through the
+    /// copy's own reader ([`Input::record`]). A file put at the path before or after the open is
+    /// not the one recorded, so the job's end tells it apart from the item's record of its file.
+    /// Unlike [`Self::own_source`] it never stands in the pool's source: that one may have been
+    /// opened before the file was written over, and the pool doesn't keep which bytes it reads. So
+    /// a file that won't open as it is now is an error, and a format without a streaming reader is
+    /// read whole, as the pool reads it. Nothing the pool keeps changes: a job's copy changes what
+    /// the monitors read only through the proxy it attaches. `as_of` is the [`Self::last_change`]
+    /// that the job took with `p`.
+    pub(crate) fn open_copy(&self, p: &Project, item: ItemId, services: &dyn Services, as_of: u64) -> Result<(SharedSource, FileRecord), MediaError> {
+        let not_file = || MediaError::Unsupported(format!("item {} is not file media", item.0));
+        let (item, m, _) = p.resolve_media(item).ok_or_else(not_file)?;
+        let MediaRef::File { path } = &m.media else { return Err(not_file()) };
+        if m.offline {
+            return Err(MediaError::Offline(format!("{path}: made offline")));
+        }
+        // read before the file opens: a replacement cached while it opens then leaves the copy
+        // bound to the older generation, so a copy of the replaced file never writes over the
+        // record of the file that replaced it
+        let seen = self.generation_as_of(item, as_of);
+        let file = self.follow_media(path)?;
+        #[cfg(test)]
+        run_seam(&BEFORE_COPY_OPENS);
+        let name = p.item(item).map_or_else(|| file_name(path), |it| it.name.clone());
+        let (src, record) = self.open_recorded(m, &file, &name, services, Identify::Required)?;
+        let (source, state, _) = self.unsupported_as_slate(item, path, with_item_raw_settings(src, m, path));
+        state.bound.store(seen, Ordering::Relaxed);
+        Ok((source, record))
     }
 
     /// A copy of `item`'s file for a background job: the file opened again through the host's
@@ -980,11 +1032,9 @@ impl MediaPool {
         let reader = services.reader(&file)?.ok()?;
         let openers = self.openers.read().unwrap_or_else(PoisonError::into_inner).clone();
         let src = snipefilm_media::reader::open_reader_within(&file_name(&file), reader, &snipefilm_codecs::reader_openers(), &openers, 0).ok()?;
-        Some(self.unsupported_as_slate(item, path, with_item_raw_settings(src, m, path)))
-    }
-
-    fn set_offline(&self, item: ItemId, reason: OfflineReason, path: &str, error: &str) {
-        self.offline.write().unwrap_or_else(PoisonError::into_inner).insert(item, OfflineStatus { reason, path: path.to_string(), error: error.to_string() });
+        let (source, state, _) = self.unsupported_as_slate(item, path, with_item_raw_settings(src, m, path));
+        state.bound.store(seen, Ordering::Relaxed);
+        Some(OwnCopy { source, state })
     }
 
     fn proxy_source(&self, item: ItemId, path: &str, m: &MediaClip, services: &dyn Services) -> Option<SharedSource> {
@@ -1138,27 +1188,19 @@ impl PoolProvider {
 
 impl snipefilm_render::SourceProvider for PoolProvider {
     fn source(&self, item: ItemId) -> Option<SharedSource> {
-        if let Some(used) = &self.used {
-            used.lock().unwrap_or_else(PoisonError::into_inner).insert(item);
-        }
-        if let Some(own) = &self.own
-            && let Some((media, _, _)) = self.project.resolve_media(item)
-        {
-            // opened under the lock: the job's threads open each file once
-            let mut own = own.lock().unwrap_or_else(PoisonError::into_inner);
-            let src = match own.get(&media) {
-                Some(src) => src.clone(),
-                None => {
-                    let src = self.pool.own_source(&self.project, media, &*self.services);
-                    // the host is still fetching the file's bytes (the browser): try again next time
-                    if src.is_some() || !snipefilm_media::pending::is_set() {
-                        own.insert(media, src.clone());
-                    }
-                    src
-                }
-            };
-            if let Some(src) = src {
-                return Some(src);
+        let media = self.project.resolve_media(item).map(|(media, _, _)| media);
+        let own = media.and_then(|media| self.own_copy(media));
+        let shared = own.is_none();
+        let src = match own {
+            Some(copy) => Some(copy.source),
+            None if self.full_res => self.pool.full_res_source(&self.project, item, &*self.services),
+            None => self.pool.source_for(&self.project, item, &*self.services),
+        };
+        if let (Some(used), Some(media)) = (&self.used, media) {
+            let mut used = used.lock().unwrap_or_else(PoisonError::into_inner);
+            let seen = used.entry(media).or_default();
+            if shared && seen.is_none() {
+                *seen = self.pool.offline_status(media);
             }
         }
         src
@@ -1329,7 +1371,7 @@ impl MediaSource for UnsupportedAsSlate {
         self.inner.info()
     }
     fn video_frame(&self, req: FrameRequest) -> snipefilm_media::Result<Arc<VideoFrame>> {
-        match self.inner.video_frame(req) {
+        match self.decode(|| self.inner.video_frame(req)) {
             Err(MediaError::Unsupported(why)) => {
                 self.record_unreadable(why);
                 self.slate.video_frame(req)
@@ -1340,7 +1382,7 @@ impl MediaSource for UnsupportedAsSlate {
     /// The inner source's unturned frame; an unsupported one goes through [`Self::video_frame`]
     /// (the slate, upright).
     fn video_frame_unturned(&self, req: FrameRequest) -> snipefilm_media::Result<(Arc<VideoFrame>, u8)> {
-        match self.inner.video_frame_unturned(req) {
+        match self.decode(|| self.inner.video_frame_unturned(req)) {
             Err(MediaError::Unsupported(_)) => self.video_frame(req).map(|f| (f, 0)),
             r => r,
         }

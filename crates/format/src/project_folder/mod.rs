@@ -157,9 +157,9 @@ fn encode_at(folder: &Path, records: ProjectRecords, destination: &Path) -> io::
     Ok(decode_at(folder, records, destination)?.0)
 }
 
-/// The standard document for `records` at `destination`, and the project the ordinary reader
-/// makes of it (with its repairs, such as a raised `next_id`).
-fn decode_at(folder: &Path, mut records: ProjectRecords, destination: &Path) -> io::Result<(Vec<u8>, snipefilm_project::Project)> {
+/// The standard document for `records` at `destination`, and what the ordinary reader makes of it
+/// (with its migrations, and its repairs such as a raised `next_id`).
+fn decode_at(folder: &Path, mut records: ProjectRecords, destination: &Path) -> io::Result<(Vec<u8>, Loaded)> {
     paths::rebase(&mut records, &folder.join(ROOT), destination)?;
     let bytes = serde_json::to_vec(&records.into_document().map_err(invalid)?)?;
     let loaded = crate::decode(&bytes).map_err(invalid)?;

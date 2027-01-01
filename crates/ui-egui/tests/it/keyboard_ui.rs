@@ -4,7 +4,9 @@
 use std::sync::mpsc::channel;
 
 use crate::support::{Drive, build, builder, demo_session, driver, start};
+use snipefilm_engine::Session;
 use snipefilm_engine::shortcut_presets as presets;
+use snipefilm_engine::shortcuts::Shortcuts;
 use snipefilm_ui_egui::SnipeFilmApp;
 use snipefilm_ui_egui::control::ControlRequest;
 use serde_json::{Value, json};
@@ -34,7 +36,6 @@ impl Driver {
         use craft::host::ScriptedFiles;
         use craft::window::system::NoWindows;
         use snipefilm_ui_egui::framework::{HostServices, install_headless_with};
-        let s = demo_session();
         let (tx, rx) = channel();
         let services = HostServices { files: std::sync::Arc::new(ScriptedFiles::held()), ..HostServices::headless() };
         let harness = builder().build_eframe(move |cc| {
@@ -83,6 +84,9 @@ fn premiere_table_has_no_dangling_ids_or_new_conflicts() {
     };
     for (id, keys, panel) in presets::premiere() {
         assert!(known(id), "Premiere table: `{id}` ({keys} {panel}) is not a command");
+    }
+    for (id, keys, panel) in presets::RESOLVE {
+        assert!(known(id), "Edit table: `{id}` ({keys} {panel}) is not a command");
     }
     for (id, _, _) in presets::SNIPEFILM_PANEL.iter().chain(presets::PREMIERE_PANEL) {
         assert!(known(id), "panel table: `{id}` is not a command");

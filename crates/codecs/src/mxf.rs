@@ -451,15 +451,19 @@ impl MxfSource {
                 pixel_format = crate::video::mpeg2_pixel_format(info, fo);
                 mpeg2_header = header.clone();
             }
-            let mut color = snipefilm_color::ColorInfo { matrix: snipefilm_frame::default_matrix(w, h), ..snipefilm_color::ColorInfo::REC709 };
             // CinemaDNG (developed: `dng` is set exactly when the probe succeeded)
             let (color, assumed) = if let Some(Ok((_, _, pf, _))) = &dng_probe {
                 pixel_format = pf.clone();
-                color = snipefilm_media::still::dng::LINEAR_709;
-            } else if p.full_range() {
-                color.range = snipefilm_color::Range::Full;
-                explicit_color = Some(color);
-            }
+                (snipefilm_media::still::dng::LINEAR_709, snipefilm_color::ColorAssumed::ALL)
+            } else {
+                let picture = bitstream_color(&file, &bytes, vi, mpeg.as_ref().map(|m| &m.0));
+                let (color, assumed, described) = picture_color(&p, picture, w, h);
+                // frames get the same colour as the stream info, unless nothing in the file describes it
+                if described {
+                    explicit_color = Some(color);
+                }
+                (color, assumed)
+            };
             let secs = vcount as f64 / rate.as_f64().max(1e-9);
             let bytes_total: u64 = t.samples.iter().map(|s| s.size as u64).sum();
             video = Some(VideoStreamInfo {
@@ -473,7 +477,9 @@ impl MxfSource {
                 has_alpha: p.alpha_depth > 0,
                 bitrate: (secs > 0.0).then(|| (bytes_total as f64 * 8.0 / (t.samples.len().max(1) as f64 / rate.as_f64().max(1e-9))) as u64),
                 hdr: None,
-                color_assumed: Some(snipefilm_color::ColorAssumed::ALL),
+                color_assumed: Some(assumed),
+                dolby_vision: None,
+                dolby_vision_switches: false,
             });
         }
         // Audio: all PCM sound tracks of the first track's rate, channels in track order

@@ -4,6 +4,7 @@ use super::{AUDIO_RETRY_S, AUDIO_STALL_S, SnipeFilmApp, Tick, json, panels, shut
 use crate::state;
 #[cfg(test)]
 use snipefilm_engine::Session;
+use snipefilm_project::marked_end;
 
 impl SnipeFilmApp {
     // ---------------------------------------------------------------- playback

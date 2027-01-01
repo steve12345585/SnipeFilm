@@ -7,6 +7,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 
 use snipefilm_frame::{PixelData, VideoFrame};
+use snipefilm_media::reader::{ByteReader, MemReader};
 
 pub fn dir() -> PathBuf {
     snipefilm_testkit::fixtures_dir("codecs")
@@ -14,17 +15,7 @@ pub fn dir() -> PathBuf {
 
 /// Generate `name` with `ffmpeg -y -v error <args> <out>` (cached).
 pub fn fixture(ff: &Path, name: &str, args: &[&str]) -> Option<PathBuf> {
-    let out = dir().join(name);
-    snipefilm_testkit::fixtures::generate(&out, |tmp| {
-        let st = Command::new(ff).args(["-y", "-v", "error"]).args(args).arg(tmp).stdin(Stdio::null()).status();
-        match st {
-            Ok(s) if s.success() => true,
-            other => {
-                eprintln!("fixture {name}: ffmpeg failed: {other:?}");
-                false
-            }
-        }
-    })
+    snipefilm_testkit::fixtures::generate_with_ffmpeg(ff, &dir().join(name), args)
 }
 
 pub fn bytes(p: &Path) -> Arc<[u8]> {

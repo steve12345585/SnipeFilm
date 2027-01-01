@@ -31,6 +31,7 @@ craft-media = { workspace = true, features = ["mpegts", "mxf", "ogg"] }
 snipefilm-automation = { workspace = true }
 serde_json = { workspace = true }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+same-file = "1.0.6"
 
 [dev-dependencies]
 snipefilm-testkit = { workspace = true }

@@ -1,5 +1,6 @@
 //! Support for hardware (OS) video decoders registered by `snipefilm-platform`: the
-//! Settings ▸ Playback ▸ Hardware decoding switch, the hardware counters `perf.stats` reports, and
+//! Settings ▸ Playback ▸ Hardware decoding switch, the hardware counters and the reasons for
+//! decoding in software that `perf.stats` reports, and
 //! what such a decoder needs from an `avcC` / `hvcC` sample entry to behave exactly like our
 //! software decoder for the same stream (parameter sets, cropping, colour, pixel aspect, reorder
 //! depth, random-access and disposable samples).
@@ -202,8 +203,14 @@ pub struct NalStreamInfo {
     pub interlaced: bool,
     /// H.264 `profile_idc` / HEVC `general_profile_idc`.
     pub profile_idc: u8,
-    /// Colour of every output picture, as the software decoder reports it.
+    /// Colour of every output picture, as the software decoder reports it (the bitstream's VUI).
     pub color: snipefilm_color::ColorInfo,
+    /// Which of `color`'s values the bitstream gives no tag for (they are the defaults).
+    pub color_assumed: snipefilm_color::ColorAssumed,
+    /// The colour the whole sample entry describes (its `colr` box over the bitstream's) and
+    /// which values no tag gives, for decoders that take container colour hints. `color` stays
+    /// the bitstream's: VideoToolbox picks its output pixel format (full or video range) from it.
+    pub hint_color: Option<(snipefilm_color::ColorInfo, snipefilm_color::ColorAssumed)>,
     /// Pixel aspect ratio, as the software decoder reports it.
     pub par: (u32, u32),
     /// Pictures that may precede a picture in decoding order and follow it in output order
@@ -595,6 +602,8 @@ mod tests {
             interlaced: false,
             profile_idc: 1,
             color: snipefilm_color::ColorInfo::REC709,
+            color_assumed: snipefilm_color::ColorAssumed::default(),
+            hint_color: None,
             par: (1, 1),
             reorder: 0,
         }

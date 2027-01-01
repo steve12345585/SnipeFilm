@@ -33,10 +33,10 @@ fn quick_presets(app: &SnipeFilmApp) -> Vec<String> {
     v
 }
 
-/// The Quick Export path for the preset's extension `ext`, or None when `path` already fits. No
-/// folder means the default one and no file name the sequence's; another format's extension is
-/// swapped and any other kept, so a typed or chosen name survives a preset change.
-fn quick_file(app: &SnipeFilmApp, path: &str, seq_name: &str, ext: &str) -> Option<String> {
+/// Resolve the Quick Export path and whether its folder follows the default. Keep the file name
+/// across folder and preset changes, swapping extensions that belong to another export format.
+fn quick_file(app: &SnipeFilmApp, default_dir: std::path::PathBuf, seq_name: &str, ext: &str) -> (Option<String>, bool) {
+    let path = &app.ui.export.quick_path;
     let p = std::path::Path::new(path);
     let folder = path.ends_with(['/', '\\']);
     let dir = if app.ui.export.quick_folder_uses_default { None } else { (if folder { Some(p) } else { p.parent() }).filter(|d| !d.as_os_str().is_empty()) };
@@ -55,8 +55,9 @@ fn quick_file(app: &SnipeFilmApp, path: &str, seq_name: &str, ext: &str) -> Opti
         }
         Some(n) => format!("{n}.{ext}"),
     };
-    let dir = dir.map(std::path::Path::to_path_buf).unwrap_or_else(|| snipefilm_engine::export_tools::default_export_dir(&app.session));
-    Some(dir.join(file).to_string_lossy().to_string())
+    let uses_default = dir.is_none();
+    let dir = dir.map(std::path::Path::to_path_buf).unwrap_or(default_dir);
+    (Some(dir.join(file).to_string_lossy().into_owned()), uses_default)
 }
 
 struct Rows<'a>(&'a [String]);

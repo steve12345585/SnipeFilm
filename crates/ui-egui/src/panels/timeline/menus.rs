@@ -9,7 +9,7 @@ use craft::ui::menu::Menu;
 use super::SnipeFilmApp;
 use super::model::{KEYFRAMES, track_label};
 use crate::i18n::{I18N, lang};
-use snipefilm_project::{ClipId, MarkerId, Sequence, TrackId, TrackItem};
+use snipefilm_project::{ClipId, MarkerId, Sequence, TrackId, TrackItem, TransitionId};
 use snipefilm_time::Tick;
 use serde_json::json;
 

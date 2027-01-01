@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use craft_video::apv::{RawAccessUnit, raw_access_units};
-use snipefilm_color::{ColorInfo, Matrix, Range, Transfer};
+use snipefilm_color::{ColorInfo, Range, Transfer};
 use snipefilm_frame::{AudioBuffer, VideoFrame};
 use snipefilm_media::{FrameRequest, MediaError, MediaInfo, MediaKind, MediaSource, SharedSource, VideoStreamInfo};
 use snipefilm_time::{FrameRate, Tick};

@@ -4,8 +4,11 @@
 //! is stale (not read, reported, rebuilt by Create Proxies), also when the replacing file won't
 //! open as media, after an undo, and in a project opened again.
 
-use snipefilm_media::DemoScene;
-use snipefilm_project::{ParamValue, find_effect};
+use std::path::{Path, PathBuf};
+
+use snipefilm_media::{DemoScene, FrameRequest, SharedSource};
+use snipefilm_project::{FileRecord, ItemId, MediaRef, ParamValue, find_effect};
+use snipefilm_time::Tick;
 use serde_json::json;
 
 use crate::Session;

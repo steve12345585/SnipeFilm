@@ -597,6 +597,7 @@ fn dynamic_names() -> Vec<String> {
     snipefilm_project::InputMap::ALL.iter().for_each(|m| push(&mut out, m.label()));
     snipefilm_engine::panels::LOG_FIELDS.iter().for_each(|f| push(&mut out, f));
     snipefilm_engine::project_panel::BUILTIN_COLUMNS.iter().for_each(|c| push(&mut out, c));
+    snipefilm_engine::project_panel::PROXY_WORDS.iter().for_each(|w| push(&mut out, w));
     snipefilm_project::find::COLUMNS.iter().for_each(|c| push(&mut out, c));
     snipefilm_project::FindOp::ALL.iter().for_each(|o| push(&mut out, o.label()));
     snipefilm_engine::media_browser::ALL_COLUMNS.iter().for_each(|c| push(&mut out, c));
@@ -640,7 +641,7 @@ fn dynamic_names() -> Vec<String> {
     let _ = s.execute("file.openDemoProject", serde_json::json!({}));
     for it in s.project.items.values() {
         push(&mut out, it.type_label());
-        for f in snipefilm_engine::panels::metadata_fields(&s.project, it.id) {
+        for f in snipefilm_engine::panels::metadata_fields(&s.project, it.id, String::from) {
             push(&mut out, f.section);
             push(&mut out, &f.name);
         }

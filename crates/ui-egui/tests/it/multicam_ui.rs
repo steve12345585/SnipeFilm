@@ -11,9 +11,9 @@ use std::sync::Arc;
 use super::media_ui::{make_movie, tmp_dir};
 use crate::support::{Drive, Launch, builder, driver, save_snapshot, with_snapshots};
 use snipefilm_engine::Session;
-use snipefilm_engine::project::SequenceSettings;
+use snipefilm_engine::project::{SequenceSettings, TrackKind};
 use snipefilm_media::DemoScene;
-use snipefilm_time::FrameRate;
+use snipefilm_time::{FrameRate, Tick, TimeRange};
 use serde_json::json;
 
 const W: u32 = 320;

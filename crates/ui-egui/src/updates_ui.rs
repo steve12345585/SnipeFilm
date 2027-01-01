@@ -21,7 +21,7 @@ pub(crate) struct Runtime {
     /// The desktop app turns the check at start on; tests and the web build leave it off.
     #[cfg(not(target_arch = "wasm32"))]
     startup_check: bool,
-    /// The Nightly channel is updated by Snipe Hub, never by this app's updater.
+    /// The Nightly channel is updated by ArtCraft Launcher, never by this app's updater.
     #[cfg(not(target_arch = "wasm32"))]
     disabled: bool,
     #[cfg(not(target_arch = "wasm32"))]
@@ -106,6 +106,51 @@ impl Default for Runtime {
     }
 }
 
+/// The updater's messages under the update prompt in the interface language: craft-update passes its
+/// English text and the values of its `{name}` placeholders each time it draws.
+#[cfg(not(target_arch = "wasm32"))]
+fn translate(text: &str, args: &[(&str, &str)]) -> String {
+    crate::i18n::fmt(crate::i18n::t(text), args)
+}
+
+/// The check dialog's words in the interface language. Two of them have their wording in the catalogs
+/// under SnipeFilm's own keys: the menu item with its ellipsis (the dialog's title has none) and the
+/// result message that names `{version}` and the app. They are bridged here to the dialog's
+/// `{app} {running}` placeholders; a language without those rows keeps the English.
+#[cfg(not(target_arch = "wasm32"))]
+fn update_words() -> UpdateWords {
+    use craft::i18n::{WordSet, Words};
+    fn own(key: &str) -> Option<&str> {
+        Some(crate::i18n::t(key)).filter(|text| *text != key)
+    }
+    UpdateWords::english().localized_in(&Words::new(|word| match word.english {
+        "Check for Updates" => own("Check for Updates…").map(|text| text.trim_end_matches('…').to_owned()),
+        "{app} {running} is the newest version." => own("SnipeFilm {version} is currently the newest version available.")
+            .map(|text| text.replace("SnipeFilm", "{app}").replace("{version}", "{running}")),
+        english => Some(crate::i18n::t(english).to_owned()),
+    }))
+}
+
+/// The English texts of the update dialogs, for the catalog scan (`i18n/tests.rs`): the check
+/// dialog's words, and the updater's own messages that `translate` handles. The update prompt's
+/// own words are drawn by craft-ui from the host's catalogs, which SnipeFilm does not use.
+#[cfg(test)]
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn update_texts() -> Vec<&'static str> {
+    use craft::i18n::WordSet;
+    // The two bridged words are looked up under SnipeFilm's own catalog keys (`update_words`).
+    let mut out: Vec<&'static str> = UpdateWords::WORDS
+        .iter()
+        .map(|word| match word.english {
+            "Check for Updates" => "Check for Updates…",
+            "{app} {running} is the newest version." => "SnipeFilm {version} is currently the newest version available.",
+            english => english,
+        })
+        .collect();
+    out.extend(["Couldn't start the update ({error})", "Save or close your open work first; the update restarts the app."]);
+    out
+}
+
 impl SnipeFilmApp {
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
     #[cfg(not(target_arch = "wasm32"))]
@@ -113,7 +158,7 @@ impl SnipeFilmApp {
         self.updates_rt.startup_check = on;
     }
 
-    /// Turn the updater off: a Nightly build is updated by Snipe Hub, and offering stable
+    /// Turn the updater off: a Nightly build is updated by ArtCraft Launcher, and offering stable
     /// releases here would replace it with a different channel.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn disable_updates(&mut self) {
@@ -126,7 +171,7 @@ pub(crate) fn check(app: &mut SnipeFilmApp) -> Result<Value, String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         if app.updates_rt.disabled {
-            return Err("Updates are managed by Snipe Hub.".into());
+            return Err("Updates are managed by ArtCraft Launcher.".into());
         }
         app.updates_rt.check_requested = true;
         app.updates_rt.manual_window_open = true;
@@ -443,13 +488,13 @@ mod tests {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod nightly_tests {
-    /// A Nightly build is updated by Snipe Hub: the stable updater must not run, and a
+    /// A Nightly build is updated by ArtCraft Launcher: the stable updater must not run, and a
     /// manual check says so instead of offering a release from another channel.
     #[test]
     fn a_nightly_app_never_asks_the_stable_updater() {
         let mut app = crate::SnipeFilmApp::new(snipefilm_engine::Session::default(), &egui::Context::default());
         app.set_startup_update_check(true);
         app.disable_updates();
-        assert!(super::check(&mut app).unwrap_err().contains("Snipe Hub"));
+        assert!(super::check(&mut app).unwrap_err().contains("ArtCraft Launcher"));
     }
 }

@@ -12,16 +12,7 @@
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipefilm.png")),
     accent: Some([0x8b, 0x5c, 0xf6]),
-    id: "snipefilm",
-    name: "SnipeFilm",
-    tagline: "Video editing, color and sound",
-    repo: "steve12345585/SnipeFilm",
-    former_ids: &["snipefilm"],
-    former_names: &["SnipeFilm"],
-    developer: "Snipe Group Limited",
-    bundle_id_override: Some("com.snipebrowser.snipefilm"),
-
-    ..craft::update::suite::SNIPEMOTION
+    ..craft::update::suite::FILMCRAFT
 };
 
 /// Raises the deliberate fault of `ui.debug.injectPanic` (`panic_next_frame`), which checks that the UI pass's
@@ -230,9 +221,13 @@ pub struct SnipeFilmApp {
     pub(crate) cut_chords: [bool; 2],
     /// The undo mark of each running value gesture, forgotten when it ends.
     pub(crate) edit_marks: HashMap<craft::behavior::GestureId, snipefilm_engine::UndoMark>,
+    /// Selection follows ordinary keyframe moves through the session's undo history.
+    pub(crate) key_moves: panels::effect_controls::keys::KeyMoves,
     /// Each running drag of a clip's Volume line between two keyframes: the level (dB) under the
     /// pointer when it began, and the media time and level of the two keyframes then.
     pub(crate) line_grabs: HashMap<craft::behavior::GestureId, (f64, Vec<(snipefilm_time::Tick, f64)>)>,
+    /// The running Shift drag of a Volume line, which moves every selected audio clip's level.
+    pub(crate) volumes_drag: Option<panels::timeline_volume::VolumesDrag>,
     /// The mask corners as the running roundness drag shows them: the mask is rounded once, on
     /// release, so the widget is bound to its own live radius until then.
     pub(crate) corner_drag: Option<Vec<craft::draw::ui::corner::CornerTarget>>,
@@ -346,7 +341,7 @@ pub struct SnipeFilmApp {
     /// How the `--control` listener came up (set by the host): `ui.inspect` reports it under
     /// `control`, so a port that failed to bind is visible to agents, not just stderr (#3313).
     pub control_status: Option<ControlStatus>,
-    /// Agents in the open window through the Snipe Hub's switch (set by the host).
+    /// Agents in the open window through the ArtCraft Launcher's switch (set by the host).
     #[cfg(not(target_arch = "wasm32"))]
     pub agents: agents::Agents,
     /// The workspace the dock area shows: `ui.dock` stays the saved source of truth, and this
@@ -455,6 +450,11 @@ pub struct SnipeFilmApp {
     /// the panels have drawn, so they are imported next frame.
     window_files: Vec<craft::ui::runtime::drag::OsFile>,
     timeline_view_last: Option<snipefilm_engine::project::SequenceView>,
+    /// The Timeline's setup as it was last read from or written to its file (see `keep_timeline_setup`); `None` before it
+    /// is read.
+    timeline_setup: Option<state::TimelineSetup>,
+    /// That write failed. It is tried again at the next change and when the app closes, not in every frame.
+    timeline_setup_unsaved: bool,
     pub fps: f32,
     last_time: f64,
     pub tl: panels::timeline::TlState,

@@ -8,7 +8,7 @@ use craft::host::{Files, Picked, ScriptedFiles};
 
 use crate::support::{Drive, Launch, driver};
 use egui::accesskit::Role;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use snipefilm_engine::project::{ItemKind, Label};
 use serde_json::{Value, json};
 

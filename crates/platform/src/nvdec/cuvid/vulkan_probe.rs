@@ -14,8 +14,8 @@ mod fixtures;
 
 #[test]
 fn h264_4k_nvdec_feeds_vulkan_plane_textures_without_host_pixels() {
-    if std::env::var_os("SNIPEMOTION_TEST_NVDEC_VULKAN").is_none() {
-        eprintln!("Set SNIPEMOTION_TEST_NVDEC_VULKAN=1 on Linux with NVIDIA to require the hardware oracle");
+    if std::env::var_os("SNIPEFILM_TEST_NVDEC_VULKAN").is_none() {
+        eprintln!("Set SNIPEFILM_TEST_NVDEC_VULKAN=1 on Linux with NVIDIA to require the hardware oracle");
         return;
     }
     let instance = Instance::new(InstanceDescriptor { backends: Backends::VULKAN, ..InstanceDescriptor::new_without_display_handle() });

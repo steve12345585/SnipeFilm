@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use snipefilm_frame::VideoFrame;
 use snipefilm_geom::Affine;
-use snipefilm_media::FrameRequest;
+use snipefilm_media::{FrameRequest, SharedSource};
 use snipefilm_project::{ItemId, ItemKind, Project, Sequence, TrackItem};
 use snipefilm_time::Tick;
 

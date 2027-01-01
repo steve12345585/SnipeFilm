@@ -7,6 +7,9 @@
 use std::path::PathBuf;
 
 use crate::support::{Drive, Launch, builder, demo_session, driver, save_snapshot, with_snapshots};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
+use snipefilm_engine::Session;
+use snipefilm_engine::autosave::Preferences;
 use snipefilm_ui_egui::state::Mode;
 use serde_json::{Value, json};
 

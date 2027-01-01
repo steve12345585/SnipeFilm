@@ -5,7 +5,7 @@
 //! another size must continue in software with the software decoder's exact output; what the
 //! hardware path does not take is declined; damaged samples give errors or fall back, never
 //! crash or hang. Skips without ffmpeg (fixture generator) or without an NVIDIA GPU; with
-//! `SNIPEMOTION_REQUIRE_NVDEC=1` (and `SNIPEMOTION_REQUIRE_ORACLES=1`, so a missing ffmpeg fails
+//! `SNIPEFILM_REQUIRE_NVDEC=1` (and `SNIPEFILM_REQUIRE_ORACLES=1`, so a missing ffmpeg fails
 //! too) a missing NVDEC decoder fails instead of skipping, so a named hardware run cannot pass
 //! without exercising the hardware path. Its own
 //! test binary: one test turns the process-wide Hardware decoding switch off and on.
@@ -22,10 +22,10 @@ use snipefilm_codecs::hw::{NalCodec, NalStreamInfo};
 use snipefilm_platform::HybridDecoder;
 use snipefilm_platform::nvdec::NvDecoder;
 
-/// A named hardware run (`SNIPEMOTION_REQUIRE_NVDEC=1`) must not skip: a missing NVDEC decoder
+/// A named hardware run (`SNIPEFILM_REQUIRE_NVDEC=1`) must not skip: a missing NVDEC decoder
 /// fails the test instead of letting it pass without exercising the hardware path.
 fn require_hardware() -> bool {
-    std::env::var_os("SNIPEMOTION_REQUIRE_NVDEC").is_some_and(|v| v == "1")
+    std::env::var_os("SNIPEFILM_REQUIRE_NVDEC").is_some_and(|v| v == "1")
 }
 
 fn hardware(s: &Stream) -> Option<Box<dyn VideoDecoder>> {
@@ -34,7 +34,7 @@ fn hardware(s: &Stream) -> Option<Box<dyn VideoDecoder>> {
         Some(Err(e)) => panic!("factory error: {e}"),
         None => {
             if require_hardware() {
-                panic!("SNIPEMOTION_REQUIRE_NVDEC is set but no NVDEC hardware decoder for {}", s.entry.codec.name());
+                panic!("SNIPEFILM_REQUIRE_NVDEC is set but no NVDEC hardware decoder for {}", s.entry.codec.name());
             }
             eprintln!("SKIPPED: no NVDEC hardware decoder for {}", s.entry.codec.name());
             None
@@ -178,7 +178,7 @@ fn bit_exact_with_the_software_decoder() {
         assert_same(&format!("{name} after resets"), &decode_all(hw.as_mut(), &s.samples), &decode_all(sw.as_mut(), &s.samples));
         assert!(hw.name().starts_with("NVDEC"), "{name}: stayed in hardware ({})", hw.name());
     }
-    assert!(!require_hardware() || vp8_selected, "SNIPEMOTION_REQUIRE_NVDEC is set but the VP8 stream never selected NVDEC");
+    assert!(!require_hardware() || vp8_selected, "SNIPEFILM_REQUIRE_NVDEC is set but the VP8 stream never selected NVDEC");
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn mid_stream_failure_continues_in_software() {
             Ok(_) => {}
             Err(e) => {
                 if require_hardware() {
-                    panic!("SNIPEMOTION_REQUIRE_NVDEC is set but no NVDEC hardware decoder for {name}: {e}");
+                    panic!("SNIPEFILM_REQUIRE_NVDEC is set but no NVDEC hardware decoder for {name}: {e}");
                 }
                 eprintln!("SKIPPED: no NVDEC hardware decoder for {name}");
                 continue;
@@ -210,7 +210,7 @@ fn mid_stream_failure_continues_in_software() {
             assert_same(&format!("{name} failing at sample {fail_at}"), &out, &reference);
         }
     }
-    assert!(!require_hardware() || vp8_ran, "SNIPEMOTION_REQUIRE_NVDEC is set but the VP8 stream never ran on NVDEC");
+    assert!(!require_hardware() || vp8_ran, "SNIPEFILM_REQUIRE_NVDEC is set but the VP8 stream never ran on NVDEC");
 }
 
 /// A later VP8 keyframe of another size than the sample entry's (the start of a smaller VP8
@@ -233,7 +233,7 @@ fn vp8_later_keyframe_size_change_continues_in_software() {
         Ok(_) => {}
         Err(e) => {
             if require_hardware() {
-                panic!("SNIPEMOTION_REQUIRE_NVDEC is set but no NVDEC hardware decoder for nv_vp8.ivf: {e}");
+                panic!("SNIPEFILM_REQUIRE_NVDEC is set but no NVDEC hardware decoder for nv_vp8.ivf: {e}");
             }
             eprintln!("SKIPPED: no NVDEC hardware decoder for nv_vp8.ivf");
             return;

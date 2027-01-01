@@ -240,7 +240,7 @@ fn choices(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which, source_drag:
     settings(app, ui, which);
 }
 
-fn timecode(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which, strip: &StripCtx) {
+fn timecode(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which, strip: &StripCtx) -> egui::Vec2 {
     let prefix = monitor_view::prefix(which);
     let minimum = if which == Which::Program { snipefilm_time::Tick::ZERO } else { strip.origin };
     let field = TimecodeField::new(tl!("Current Time"), Bind::given(strip.time), strip.format)
@@ -313,9 +313,15 @@ fn status_fits(ui: &egui::Ui, room: f32, field: f32, strip: &StripCtx) -> bool {
 }
 
 /// The controls `Bar` of `which` over the time strip `strip`: the current time at the start, the duration at the end
-/// and the view choices between them, on a centred line of their own when the three do not fit one line. It stands
-/// close under the picture and over the strip, as production's controls row did, so the picture keeps its height.
+/// and the view choices between them, on a centred line of their own when the three do not fit one line. The Program
+/// bar also holds the playback status in a slot after the current time, in words where they fit beside the time and the
+/// duration and as a mark otherwise. It stands close under the picture and over the strip, as production's controls
+/// row did, so the picture keeps its height.
 pub(crate) fn controls(app: &mut SnipeFilmApp, ui: &mut egui::Ui, which: Which, strip: &StripCtx) {
+    // Use the whole bar width, including during the bar's group measurement pass.
+    let room = ui.available_width();
+    let mut compact = false;
+    let mut slot = None;
     Bar::new(tl!("Monitor controls"), BarKind::Options).under_picture().show_middle_drops(ui, |ui, group| match group {
         BarGroup::Start => {
             let field = timecode(app, ui, which, strip);

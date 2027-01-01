@@ -43,6 +43,7 @@ mod profile_root;
 use args::{Cli, Launch};
 use chrono::TimeZone;
 use craft::gpu::startup::{self, Mode, Start, probe};
+use craft::platform::open::{FileIntake, Intake};
 use snipefilm_engine::Session;
 use snipefilm_engine::autosave::{AutosaveConfig, default_data_dir};
 use snipefilm_ui_egui::SnipeFilmApp;
@@ -365,6 +366,10 @@ fn main() -> eframe::Result {
         warning: session_health_warning,
         shown: unclean_notice_shown.clone(),
     });
+    // Before the event loop starts, so it hears of the files that launched the app too.
+    let os_requests = OsRequests::new();
+    #[cfg(target_os = "macos")]
+    let _apple_events = craft::platform::open::apple_events::install(os_requests.intake.sender());
     // A panic in a SnipeFilm started again for it saved the next mode for the next launch.
     let mut next_saved = false;
     let started = loop {
@@ -379,7 +384,7 @@ fn main() -> eframe::Result {
             graphics::enable_nvdec_vulkan(&mut options);
         }
         let app_created = Arc::new(AtomicBool::new(false));
-        let creator = app_creator(launch.clone(), graphics.clone(), Arc::clone(&app_created), session_notice.clone());
+        let creator = app_creator(launch.clone(), graphics.clone(), Arc::clone(&app_created), session_notice.clone(), os_requests.clone());
         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| eframe::run_native(snipefilm_ui_egui::os_window::name(), options, creator)));
         let app_created = app_created.load(Ordering::Relaxed);
         let result = match run {
@@ -681,7 +686,7 @@ fn app_creator(
             }
         }
         session.memory_probe = Some(snipefilm_platform::memory::available_physical_memory);
-        let mut app = SnipeFilmApp::new(session, &cc.egui_ctx).with_file_panels(panels);
+        let mut app = SnipeFilmApp::new(session, &cc.egui_ctx).with_file_panels(panels).with_os_requests(os_requests.intake);
         if show_home {
             app.show_home_without_project();
         } else if app.ui.mode == snipefilm_ui_egui::state::Mode::Home {

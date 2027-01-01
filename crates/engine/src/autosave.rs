@@ -200,7 +200,7 @@ pub struct Preferences {
     /// Media Browser: Favorites, recent directories, file types, view, columns.
     pub media_browser: crate::media_browser::MediaBrowserPrefs,
     /// Settings ▸ AI Integrations: whether agents may connect without the suite's `AI-MCP` flag
-    /// ([`Integrations::connect_agents`]; with the flag the Snipe Hub's switch decides), the
+    /// ([`Integrations::connect_agents`]; with the flag the ArtCraft Launcher's switch decides), the
     /// control port they connect on, the folders they open from and save to, and what
     /// `snipefilm-cli mcp` does while the app is closed. Only the person changes them: `prefs.set`
     /// and `prefs.reset` refuse this section ([`crate::Session::set_agent_settings`] is the dialog's
@@ -250,7 +250,7 @@ pub struct Integrations {
     /// on loopback for plain `snipefilm-cli mcp`, and starts or stops it at once when this changes.
     /// Off by default, also in a file saved before it existed (a saved Control Port alone doesn't
     /// turn it on); the `legacy` consent of `craft::control::agents::agents_allowed`. With the flag
-    /// the Snipe Hub's switch decides instead.
+    /// the ArtCraft Launcher's switch decides instead.
     pub connect_agents: bool,
 }
 
@@ -607,26 +607,19 @@ pub fn default_data_dir() -> Option<PathBuf> {
         return Some(root.to_path_buf());
     }
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    if let Some(d) = env("SNIPEFILM_DATA_DIR").or_else(|| env("SNIPEMOTION_DATA_DIR")) {
+    if let Some(d) = env("SNIPEFILM_DATA_DIR") {
         return Some(d);
     }
     if let Some(d) = std::env::current_exe().ok().and_then(|exe| exe.parent().and_then(portable_data_dir)) {
         return Some(d);
     }
-    // Adopt a SnipeFilm-era data directory when no SnipeFilm one exists yet.
-    let adopt = |new: PathBuf, legacy: PathBuf| if new.exists() || !legacy.exists() { new } else { legacy };
     if cfg!(target_os = "macos") {
-        return env("HOME").map(|h| {
-            adopt(h.join("Library/Application Support/SnipeFilm"), h.join("Library/Application Support/SnipeFilm"))
-        });
+        return env("HOME").map(|h| h.join("Library/Application Support/SnipeFilm"));
     }
     if cfg!(windows) {
-        return env("APPDATA").map(|h| adopt(h.join("SnipeFilm"), h.join("SnipeFilm")));
+        return env("APPDATA").map(|h| h.join("SnipeFilm"));
     }
-    env("XDG_DATA_HOME")
-        .map(|d| (d.join("snipefilm"), d.join("snipefilm")))
-        .or_else(|| env("HOME").map(|h| (h.join(".local/share/snipefilm"), h.join(".local/share/snipefilm"))))
-        .map(|(new, legacy)| adopt(new, legacy))
+    env("XDG_DATA_HOME").map(|d| d.join("snipefilm")).or_else(|| env("HOME").map(|h| h.join(".local/share/snipefilm")))
 }
 
 fn log_io<T>(what: &str, r: io::Result<T>) {
@@ -780,6 +773,11 @@ fn failed_pointer_sync_keeps_both_checkpoint_generations() {
 pub fn load_candidate(c: &RecoveryCandidate) -> Result<snipefilm_format::Loaded, String> {
     let b = snipefilm_media::reader::read_regular_file_bounded(&c.dir.join(SNAPSHOT), snipefilm_format::MAX_PROJECT_BYTES)
         .map_err(|e| format!("{}: {e}", c.dir.display()))?;
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(pointer) = b.strip_prefix(CHECKPOINT) {
+        let checkpoint = serde_json::from_slice(pointer).map_err(|e| e.to_string())?;
+        return snipefilm_format::project_folder::load_checkpoint(&c.dir, &checkpoint).map_err(|e| e.to_string());
+    }
     snipefilm_format::decode(&b).map_err(|e| e.to_string())
 }
 
@@ -1060,7 +1058,10 @@ impl Persistence {
             let meta_path = self.session_dir.join(META);
             if let Some(mut m) = read_meta(&meta_path) {
                 m.clean_exit = true;
-                let _ = snipefilm_format::atomic_write(&self.session_dir.join(META), &serde_json::to_vec_pretty(&m).unwrap_or_default());
+                match serde_json::to_vec_pretty(&m) {
+                    Ok(b) => log_io("mark clean exit", snipefilm_format::atomic_write(&meta_path, &b)),
+                    Err(e) => log::warn!("serialise journal meta failed: {:?}", e.classify()),
+                }
             }
         } else {
             log_io("remove session dir", fs::remove_dir_all(&self.session_dir));
@@ -1252,24 +1253,44 @@ impl Worker {
 
     fn write_journal(&mut self) -> Result<u64, String> {
         let Some(s) = &self.latest else { return Err("no unsaved recovery state to write".into()) };
-        let t0 = Instant::now();
-        // Recovery installs the snapshot with `meta.project_path` as its document: stored paths
-        // are relative to the project's own file (#3067).
-        let stored = crate::doc_path::project_for_document(&s.project, s.path.as_deref(), |p| s.media.follow(p));
-        let bytes = snipefilm_format::encode(&stored, false);
-        let serialize_ms = t0.elapsed().as_secs_f64() * 1000.0;
-        let t1 = Instant::now();
         let unix = unix_now();
         let mut meta = self.meta.clone();
         meta.saved_unix = unix;
         meta.revision = s.revision;
         meta.project_name = s.project.name.clone();
         meta.project_path = s.path.clone();
-        meta.bytes = bytes.len();
-        // Snapshot first, then the meta that makes it a candidate.
-        let r = snipefilm_format::atomic_write(&self.session_dir.join(SNAPSHOT), &bytes)
-            .and_then(|_| snipefilm_format::atomic_write(&self.session_dir.join(META), &serde_json::to_vec_pretty(&meta).unwrap_or_default()));
-        let write_ms = t1.elapsed().as_secs_f64() * 1000.0;
+        let start = Instant::now();
+        let mut serialize_ms = 0.0;
+        let r = (|| -> io::Result<usize> {
+            let path = self.session_dir.join(SNAPSHOT);
+            #[cfg(not(target_arch = "wasm32"))]
+            if s.path.as_deref().is_some_and(crate::folder_edit::is_manifest) {
+                let store = self.checkpoints.get_or_insert_with(|| snipefilm_format::project_folder::CheckpointStore::new(&self.session_dir));
+                // The record file is durable before publication. Serialization is interleaved
+                // with appends, so its elapsed time is included in write_ms.
+                let written = store.write(&s.project, |checkpoint| {
+                    let mut pointer = CHECKPOINT.to_vec();
+                    serde_json::to_writer(&mut pointer, checkpoint)?;
+                    publish_pointer(&path, &pointer, || {
+                        #[cfg(unix)]
+                        File::open(&self.session_dir)?.sync_all()?;
+                        Ok(())
+                    })
+                })?;
+                return Ok(written as usize);
+            }
+            let stored = crate::doc_path::project_for_document(&s.project, s.path.as_deref(), |p| s.media.follow(p));
+            let bytes = snipefilm_format::encode(&stored, false);
+            serialize_ms = start.elapsed().as_secs_f64() * 1000.0;
+            snipefilm_format::atomic_write(&path, &bytes)?;
+            Ok(bytes.len())
+        })()
+        .and_then(|bytes| {
+            meta.bytes = bytes;
+            snipefilm_format::atomic_write(&self.session_dir.join(META), &serde_json::to_vec_pretty(&meta)?)?;
+            Ok(bytes)
+        });
+        let write_ms = start.elapsed().as_secs_f64() * 1000.0 - serialize_ms;
         match r {
             Ok(bytes) => {
                 self.space_retry = Default::default();

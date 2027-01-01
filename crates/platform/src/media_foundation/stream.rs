@@ -344,6 +344,8 @@ mod tests {
             interlaced: false,
             profile_idc,
             color: snipefilm_color::ColorInfo::REC709,
+            color_assumed: snipefilm_color::ColorAssumed::default(),
+            hint_color: None,
             par: (1, 1),
             reorder: 2,
         }
